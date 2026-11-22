@@ -377,6 +377,122 @@ const CALC_PNEUMO = {
     }
   },
 
+  'sedacao-manut-iot': {
+    title: 'Manutenção pós-IOT — bomba e diluição',
+    wide: true,
+    html: `
+      <label>Peso (kg)</label>
+      <input name="peso" type="number" min="30" max="250" step="0.1" required placeholder="Ex.: 70">
+      <label>Idade (anos) — opcional, ajusta faixa inicial</label>
+      <input name="idade" type="number" min="0" max="120" step="1" placeholder="Ex.: 45">
+      <fieldset class="calc-fieldset">
+        <legend>Esquemas a calcular (diluição padrão MedHub)</legend>
+        <label class="calc-check"><input type="checkbox" name="use_propofol" checked> Propofol puro 10 mg/mL</label>
+        <label>Dose propofol (mg/kg/h)</label>
+        <input name="dose_propofol" type="number" min="0.3" max="5" step="0.1" value="1.5">
+        <label class="calc-check"><input type="checkbox" name="use_midazolam" checked> Midazolam 50 mg em 50 mL SF (1 mg/mL)</label>
+        <label>Dose midazolam (mg/kg/h)</label>
+        <input name="dose_midazolam" type="number" min="0.01" max="0.2" step="0.01" value="0.05">
+        <label class="calc-check"><input type="checkbox" name="use_fentanil" checked> Fentanil 500 mcg em 50 mL SF (10 mcg/mL)</label>
+        <label>Dose fentanil (mcg/kg/h)</label>
+        <input name="dose_fentanil" type="number" min="0.3" max="3" step="0.1" value="1">
+        <label class="calc-check"><input type="checkbox" name="use_cetamina"> Cetamina 250 mg em 50 mL SF (5 mg/mL)</label>
+        <label>Dose cetamina (mg/kg/h)</label>
+        <input name="dose_cetamina" type="number" min="0.05" max="1" step="0.05" value="0.2">
+      </fieldset>
+    `,
+    calculate (form) {
+      const peso = pNum(form, 'peso');
+      if (!peso || peso < 30) return alert('Informe o peso do paciente (≥ 30 kg).');
+      const idade = pNum(form, 'idade');
+      const schemes = [
+        {
+          id: 'propofol',
+          name: 'Propofol',
+          checked: pChk(form, 'use_propofol'),
+          unit: 'mg/kg/h',
+          dose: pNum(form, 'dose_propofol') || 1.5,
+          recipe: 'Puro 10 mg/mL na bomba (não diluir)',
+          concLabel: '10 mg/mL',
+          concMgMl: 10
+        },
+        {
+          id: 'midazolam',
+          name: 'Midazolam',
+          checked: pChk(form, 'use_midazolam'),
+          unit: 'mg/kg/h',
+          dose: pNum(form, 'dose_midazolam') || 0.05,
+          recipe: '50 mg + SF 0,9% qsp 50 mL → 1 mg/mL',
+          concLabel: '1 mg/mL',
+          concMgMl: 1
+        },
+        {
+          id: 'fentanil',
+          name: 'Fentanil',
+          checked: pChk(form, 'use_fentanil'),
+          unit: 'mcg/kg/h',
+          dose: pNum(form, 'dose_fentanil') || 1,
+          recipe: '500 mcg + SF 0,9% qsp 50 mL → 10 mcg/mL',
+          concLabel: '10 mcg/mL',
+          concMcgMl: 10
+        },
+        {
+          id: 'cetamina',
+          name: 'Cetamina',
+          checked: pChk(form, 'use_cetamina'),
+          unit: 'mg/kg/h',
+          dose: pNum(form, 'dose_cetamina') || 0.2,
+          recipe: '250 mg + SF 0,9% qsp 50 mL → 5 mg/mL',
+          concLabel: '5 mg/mL',
+          concMgMl: 5
+        }
+      ].filter(s => s.checked);
+
+      if (!schemes.length) return alert('Marque ao menos um esquema de manutenção.');
+
+      const rows = schemes.map(s => {
+        let dose = s.dose;
+        let note = '';
+        if (Number.isFinite(idade) && idade >= 65) {
+          if (s.id === 'propofol' && dose > 1) { dose = 1; note = 'Idoso — limitado a 1 mg/kg/h'; }
+          if (s.id === 'midazolam' && dose > 0.04) { dose = 0.04; note = 'Idoso — limitado a 0,04 mg/kg/h'; }
+          if (s.id === 'fentanil' && dose > 1) { dose = 1; note = 'Idoso — limitado a 1 mcg/kg/h'; }
+        }
+        let amountH;
+        let amountLabel;
+        let mlH;
+        if (s.concMcgMl) {
+          amountH = peso * dose;
+          amountLabel = `${rsiFormatNum(amountH, 0)} mcg/h`;
+          mlH = amountH / s.concMcgMl;
+        } else {
+          amountH = peso * dose;
+          amountLabel = `${rsiFormatNum(amountH, 1)} mg/h`;
+          mlH = amountH / s.concMgMl;
+        }
+        return `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${rsiFormatNum(dose, s.concMcgMl ? 1 : 2)} ${s.unit}<br><strong>${amountLabel}</strong>${note ? `<br><span class="rsi-drug-meta">${note}</span>` : ''}</td>
+          <td>${s.recipe}<br><span class="rsi-drug-meta">${s.concLabel}</span></td>
+          <td><strong>${rsiFormatNum(mlH, 2)} mL/h</strong></td>
+        </tr>`;
+      }).join('');
+
+      return `
+        <p class="rsi-patient-summary"><strong>Paciente:</strong> ${rsiFormatNum(peso, 1)} kg${Number.isFinite(idade) ? ` · ${Math.round(idade)} anos` : ''}</p>
+        <h4 class="rsi-result-title">Bombas de manutenção pós-IOT</h4>
+        <table class="emerg-table rsi-drug-table">
+          <tr><th>Fármaco</th><th>Dose</th><th>Diluição</th><th>Programar na bomba</th></tr>
+          ${rows}
+        </table>
+        <ul class="emerg-calc-alerts">
+          <li>Inicie logo após confirmar a via. Bolus de ponte se necessário (midazolam 2–5 mg · fentanil 50–100 mcg · propofol 20–40 mg).</li>
+          <li>Combinação usual: sedativo (propofol ou midazolam) + fentanil. Titular RASS −2 a −3.</li>
+          <li>Confirme ampolas e diluição do seu serviço antes de infundir.</li>
+        </ul>`;
+    }
+  },
+
   'rsi-farmacos': {
     title: 'Sequência rápida — doses, apresentações e fluxo',
     html: `
@@ -417,7 +533,7 @@ const CALC_PNEUMO = {
           `).join('')}`;
       }).join('');
 
-      const defaultChecked = ['etomidato', 'succinilcolina'];
+      const defaultChecked = ['etomidato', 'succinilcolina', 'propofol-manut', 'fentanil-manut'];
 
       RSI_DRUG_LIB.forEach(d => {
         const row = container.querySelector(`[data-rsi-drug="${d.id}"]`);
@@ -481,12 +597,13 @@ const CALC_PNEUMO = {
         const doseDecimals = /mcg/.test(drug.unit) ? 1 : 2;
         const volumeLabel = drug.infusion ? `${calc.volumeMl} mL/h` : `${calc.volumeMl} mL`;
         const doseNote = adjustNote ? `<br><span class="rsi-drug-meta">${adjustNote}</span>` : '';
+        const prep = calc.prepNote || drug.dilution;
         return `<tr>
           <td><strong>${drug.name}</strong><br><span class="rsi-drug-meta">${drug.catLabel}</span></td>
           <td>${rsiFormatNum(dosePerKg, doseDecimals)} ${unitLabel}<br><strong>${calc.doseLabel}</strong>${doseNote}</td>
           <td>${pres.label}</td>
           <td><strong>${volumeLabel}</strong>${calc.ampNote ? `<br>${calc.ampNote}` : ''}</td>
-          <td>${drug.dilution}</td>
+          <td>${prep}</td>
         </tr>`;
       }).join('');
 
@@ -643,11 +760,16 @@ const RSI_DRUG_LIB = [
     doseDefault: 1.5,
     doseRange: '0,5–3',
     unit: 'mg/kg/h',
-    dilution: 'Infusão contínua · titular RASS · reduzir se hipotensão',
+    dilution: 'Puro 10 mg/mL na bomba (não diluir) · titular RASS · reduzir se hipotensão',
+    bag: {
+      recipe: 'Usar puro 10 mg/mL — frasco/seringa na bomba (sem diluir)',
+      finalConcMgMl: 10,
+      bagMl: null
+    },
     presentations: [
-      { label: '10 mg/mL — frasco 20 mL (200 mg)', concMgMl: 10, ampMl: 20 },
-      { label: '10 mg/mL — frasco 50 mL (500 mg)', concMgMl: 10, ampMl: 50 },
-      { label: '10 mg/mL — frasco 100 mL (1000 mg)', concMgMl: 10, ampMl: 100 }
+      { label: '10 mg/mL — frasco 20 mL (200 mg) · puro', concMgMl: 10, ampMl: 20 },
+      { label: '10 mg/mL — frasco 50 mL (500 mg) · puro', concMgMl: 10, ampMl: 50 },
+      { label: '10 mg/mL — frasco 100 mL (1000 mg) · puro', concMgMl: 10, ampMl: 100 }
     ]
   },
   {
@@ -659,11 +781,17 @@ const RSI_DRUG_LIB = [
     doseDefault: 0.05,
     doseRange: '0,02–0,1',
     unit: 'mg/kg/h',
-    dilution: 'Diluir em SF 0,9% · infusão contínua · titular RASS',
+    dilution: '50 mg + SF 0,9% qsp 50 mL → 1 mg/mL',
+    bag: {
+      recipe: 'Aspirar 50 mg (ex.: 10 mL de 5 mg/mL) + SF 0,9% qsp 50 mL → 1 mg/mL',
+      finalConcMgMl: 1,
+      bagMl: 50
+    },
     presentations: [
-      { label: '5 mg/5 mL (1 mg/mL)', concMgMl: 1, ampMl: 5 },
-      { label: '15 mg/3 mL (5 mg/mL) — diluir conforme protocolo', concMgMl: 5, ampMl: 3 },
-      { label: '50 mg/10 mL (5 mg/mL) — diluir conforme protocolo', concMgMl: 5, ampMl: 10 }
+      { label: 'Bomba padrão 1 mg/mL (50 mg em 50 mL SF)', concMgMl: 1, ampMl: 50, useBag: true },
+      { label: 'Ampola 5 mg/5 mL (1 mg/mL) — usar como 1 mg/mL', concMgMl: 1, ampMl: 5 },
+      { label: 'Ampola 15 mg/3 mL (5 mg/mL) — diluir p/ 1 mg/mL', concMgMl: 5, ampMl: 3, useBag: true },
+      { label: 'Ampola 50 mg/10 mL (5 mg/mL) — diluir p/ 1 mg/mL', concMgMl: 5, ampMl: 10, useBag: true }
     ]
   },
   {
@@ -675,11 +803,17 @@ const RSI_DRUG_LIB = [
     doseDefault: 1,
     doseRange: '0,5–2',
     unit: 'mcg/kg/h',
-    dilution: 'Diluir em SF 0,9% · combinar com sedativo · titular dor/sincronia',
+    dilution: '500 mcg + SF 0,9% qsp 50 mL → 10 mcg/mL',
+    bag: {
+      recipe: 'Aspirar 500 mcg (10 mL de 50 mcg/mL) + SF 0,9% qsp 50 mL → 10 mcg/mL',
+      finalConcMcgMl: 10,
+      bagMl: 50
+    },
     presentations: [
-      { label: '50 mcg/mL — ampola 2 mL (100 mcg)', concMcgMl: 50, ampMl: 2 },
-      { label: '50 mcg/mL — ampola 5 mL (250 mcg)', concMcgMl: 50, ampMl: 5 },
-      { label: '50 mcg/mL — ampola 10 mL (500 mcg)', concMcgMl: 50, ampMl: 10 }
+      { label: 'Bomba padrão 10 mcg/mL (500 mcg em 50 mL SF)', concMcgMl: 10, ampMl: 50, useBag: true },
+      { label: 'Ampola 50 mcg/mL — 2 mL (100 mcg) — diluir p/ 10 mcg/mL', concMcgMl: 50, ampMl: 2, useBag: true },
+      { label: 'Ampola 50 mcg/mL — 5 mL (250 mcg) — diluir p/ 10 mcg/mL', concMcgMl: 50, ampMl: 5, useBag: true },
+      { label: 'Ampola 50 mcg/mL — 10 mL (500 mcg) — diluir p/ 10 mcg/mL', concMcgMl: 50, ampMl: 10, useBag: true }
     ]
   },
   {
@@ -691,11 +825,17 @@ const RSI_DRUG_LIB = [
     doseDefault: 0.2,
     doseRange: '0,1–0,5',
     unit: 'mg/kg/h',
-    dilution: 'Diluir em SF 0,9% · útil em broncoespasmo / choque',
+    dilution: '250 mg + SF 0,9% qsp 50 mL → 5 mg/mL',
+    bag: {
+      recipe: 'Aspirar 250 mg (5 mL de 50 mg/mL) + SF 0,9% qsp 50 mL → 5 mg/mL',
+      finalConcMgMl: 5,
+      bagMl: 50
+    },
     presentations: [
-      { label: '50 mg/mL — ampola 2 mL (100 mg)', concMgMl: 50, ampMl: 2 },
-      { label: '50 mg/mL — ampola 5 mL (250 mg)', concMgMl: 50, ampMl: 5 },
-      { label: '50 mg/mL — ampola 10 mL (500 mg)', concMgMl: 50, ampMl: 10 }
+      { label: 'Bomba padrão 5 mg/mL (250 mg em 50 mL SF)', concMgMl: 5, ampMl: 50, useBag: true },
+      { label: 'Ampola 50 mg/mL — 2 mL (100 mg) — diluir p/ 5 mg/mL', concMgMl: 50, ampMl: 2, useBag: true },
+      { label: 'Ampola 50 mg/mL — 5 mL (250 mg) — diluir p/ 5 mg/mL', concMgMl: 50, ampMl: 5, useBag: true },
+      { label: 'Ampola 50 mg/mL — 10 mL (500 mg) — diluir p/ 5 mg/mL', concMgMl: 50, ampMl: 10, useBag: true }
     ]
   }
 ];
@@ -754,33 +894,54 @@ function rsiPatientNotes (peso, idade, sexo) {
   return notes;
 }
 
+function rsiInfusionConc (drug, pres) {
+  if (drug.bag && (pres?.useBag || drug.bag.finalConcMgMl || drug.bag.finalConcMcgMl)) {
+    if (drug.bag.finalConcMcgMl) {
+      return { kind: 'mcg', conc: drug.bag.finalConcMcgMl, recipe: drug.bag.recipe };
+    }
+    if (drug.bag.finalConcMgMl) {
+      return { kind: 'mg', conc: drug.bag.finalConcMgMl, recipe: drug.bag.recipe };
+    }
+  }
+  if (pres?.concMcgMl) return { kind: 'mcg', conc: pres.concMcgMl, recipe: drug.dilution };
+  if (pres?.concMgMl) return { kind: 'mg', conc: pres.concMgMl, recipe: drug.dilution };
+  return { kind: 'mg', conc: 1, recipe: drug.dilution };
+}
+
 function rsiComputeDrugDose (drug, peso, dosePerKg, pres) {
   if (drug.infusion) {
-    if (drug.unit === 'mcg/kg/h') {
+    const bag = rsiInfusionConc(drug, pres);
+    if (drug.unit === 'mcg/kg/h' || bag.kind === 'mcg' && /mcg/.test(drug.unit)) {
       const mcgH = peso * dosePerKg;
-      const volumeMlH = mcgH / pres.concMcgMl;
+      const conc = bag.kind === 'mcg' ? bag.conc : (pres.concMcgMl || bag.conc);
+      const volumeMlH = mcgH / conc;
       return {
         doseLabel: `${rsiFormatNum(mcgH, 0)} mcg/h`,
         volumeMl: rsiFormatNum(volumeMlH, 2),
-        ampNote: `Infusão contínua · ≈ ${rsiFormatNum(volumeMlH * 24 / Math.max(pres.ampMl, 0.1), 1)} ampolas/dia (estimativa)`
+        ampNote: `Bomba <strong>${rsiFormatNum(volumeMlH, 2)} mL/h</strong>`,
+        prepNote: bag.recipe || drug.dilution
       };
     }
     if (drug.unit === 'mcg/kg/min') {
       const mcgMin = peso * dosePerKg;
       const mcgH = mcgMin * 60;
-      const volumeMlH = mcgH / pres.concMcgMl;
+      const conc = bag.kind === 'mcg' ? bag.conc : (pres.concMcgMl || 1);
+      const volumeMlH = mcgH / conc;
       return {
         doseLabel: `${rsiFormatNum(mcgMin, 1)} mcg/min (${rsiFormatNum(mcgH, 0)} mcg/h)`,
         volumeMl: rsiFormatNum(volumeMlH, 2),
-        ampNote: 'Infusão contínua'
+        ampNote: `Bomba <strong>${rsiFormatNum(volumeMlH, 2)} mL/h</strong>`,
+        prepNote: bag.recipe || drug.dilution
       };
     }
     const mgH = peso * dosePerKg;
-    const volumeMlH = mgH / pres.concMgMl;
+    const conc = bag.kind === 'mg' ? bag.conc : (pres.concMgMl || 1);
+    const volumeMlH = mgH / conc;
     return {
       doseLabel: `${rsiFormatNum(mgH, 1)} mg/h`,
       volumeMl: rsiFormatNum(volumeMlH, 2),
-      ampNote: `Infusão contínua · ≈ ${rsiFormatNum(volumeMlH, 1)} mL/h`
+      ampNote: `Bomba <strong>${rsiFormatNum(volumeMlH, 2)} mL/h</strong>`,
+      prepNote: bag.recipe || drug.dilution
     };
   }
 

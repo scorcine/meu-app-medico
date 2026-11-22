@@ -1,6 +1,6 @@
 /* Guia rápido de emergência — tópicos e conteúdo — build 98041d1 */
 
-const MEDHUB_EMERG_BUILD = 'meds-agora-avc-iam-v1';
+const MEDHUB_EMERG_BUILD = 'sedacao-bomba-iot-v1';
 
 const PARADA_PROTOCOLS = [
   {
@@ -1102,13 +1102,56 @@ const TRAUMA_PROTOCOLS = [
   }
 ];
 
+const EMERG_IOT_BOMBA_HTML = `
+      <div class="emerg-now-meds emerg-iot-bomba" role="region" aria-label="Sedação de manutenção em bomba">
+        <strong>Manutenção pós-IOT — montar a bomba agora</strong>
+        <p class="emerg-now-meds-hint">Inicie logo após confirmar a via (capnografia). Bolus de ponte se necessário: midazolam 2–5 mg · fentanil 50–100 mcg · ou propofol 20–40 mg IV.</p>
+        <table class="emerg-table">
+          <tr><th>Fármaco</th><th>Como diluir (seringa / equipo)</th><th>Concentração</th><th>Dose inicial</th><th>Ex. 70 kg → bomba</th></tr>
+          <tr>
+            <td><strong>Propofol</strong></td>
+            <td>Puro 10 mg/mL (não diluir) — frasco/seringa na bomba</td>
+            <td>10 mg/mL</td>
+            <td>0,5–3 mg/kg/h<br><em>começar 1–1,5</em></td>
+            <td>1,5 mg/kg/h = <strong>105 mg/h</strong> → <strong>10,5 mL/h</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Midazolam</strong></td>
+            <td>50 mg (ex.: 10 mL de 5 mg/mL) + SF 0,9% qsp <strong>50 mL</strong></td>
+            <td>1 mg/mL</td>
+            <td>0,02–0,1 mg/kg/h<br><em>começar 0,04–0,05</em></td>
+            <td>0,05 mg/kg/h = <strong>3,5 mg/h</strong> → <strong>3,5 mL/h</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Fentanil</strong></td>
+            <td>500 mcg (10 mL) + SF 0,9% qsp <strong>50 mL</strong></td>
+            <td>10 mcg/mL</td>
+            <td>0,5–2 mcg/kg/h<br><em>começar 1</em></td>
+            <td>1 mcg/kg/h = <strong>70 mcg/h</strong> → <strong>7 mL/h</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Cetamina</strong></td>
+            <td>250 mg (5 mL de 50 mg/mL) + SF 0,9% qsp <strong>50 mL</strong></td>
+            <td>5 mg/mL</td>
+            <td>0,1–0,5 mg/kg/h<br><em>começar 0,2</em></td>
+            <td>0,2 mg/kg/h = <strong>14 mg/h</strong> → <strong>2,8 mL/h</strong></td>
+          </tr>
+        </table>
+        <p><strong>Combinações práticas:</strong> propofol + fentanil (1ª escolha se estável) · midazolam + fentanil (se hipotensão / sem propofol) · cetamina adjuvante em choque ou broncoespasmo.</p>
+        <p class="emerg-now-meds-hint">Alvo inicial RASS −2 a −3 · titular a cada 10–15 min · reduzir se hipotensão · BNM contínuo só com sedação adequada.</p>
+      </div>`;
+
 const VIA_AEREA_PROTOCOLS = [
   {
     id: 'rsi-7-passos',
     icon: '💉',
     name: 'Sequência Rápida de Intubação em 7 Passos',
     html: `
-      <p>Sequência rápida de intubação — sedação + bloqueador neuromuscular, <strong>sem ventilação manual</strong> entre indução e laringoscopia (exceto se hipóxia).</p>
+      <p class="emerg-quick-banner"><strong>Pós-IOT:</strong> sedação/analgesia em bomba já na 1ª tela. Não deixe acordar sob paralisia.</p>
+
+      ${EMERG_IOT_BOMBA_HTML}
+
+      <p>Sequência rápida — sedação + bloqueador neuromuscular, <strong>sem ventilação manual</strong> entre indução e laringoscopia (exceto se hipóxia).</p>
 
       <div class="emerg-flow-v">
         <span class="emerg-flow-step emerg-flow-shock"><strong>1. PREPARE</strong> — preparo</span>
@@ -1137,7 +1180,7 @@ const VIA_AEREA_PROTOCOLS = [
         <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
         <span class="emerg-flow-step emerg-flow-shock"><strong>7. Pós-IOT</strong></span>
         <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">Ventilador · <strong>sedação/analgesia de manutenção</strong> · Rx tórax · DOPE se dessaturação</span>
+        <span class="emerg-flow-step">Ventilador · <strong>bomba de manutenção</strong> (tabela acima) · Rx tórax · DOPE se dessaturação</span>
       </div>
 
       <h4>Calculadora — doses, apresentações e fluxo</h4>
@@ -1188,19 +1231,72 @@ const VIA_AEREA_PROTOCOLS = [
         <tr><td>Cetamina</td><td>1–2 mg/kg</td><td>Hipotensão / asma / broncoespasmo</td></tr>
         <tr><td rowspan="2">BNM</td><td>Succinilcolina</td><td>1–1,5 mg/kg</td><td>Início rápido</td></tr>
         <tr><td>Rocurônio</td><td>1–1,2 mg/kg</td><td>Alternativa (via aérea difícil prevista)</td></tr>
-        <tr><td rowspan="4">Manutenção pós-IOT</td><td>Propofol (infusão)</td><td>0,5–3 mg/kg/h</td><td>Sedação contínua — titular pela RASS; reduzir se hipotensão</td></tr>
-        <tr><td>Midazolam (infusão)</td><td>0,02–0,1 mg/kg/h</td><td>Alternativa se propofol indisponível / hipotensão relativa</td></tr>
-        <tr><td>Fentanil (infusão)</td><td>0,5–2 mcg/kg/h</td><td>Analgesia contínua — combinar com sedativo</td></tr>
-        <tr><td>Cetamina (infusão)</td><td>0,1–0,5 mg/kg/h</td><td>Analgesia/sedação adjuvante; broncoespasmo / choque</td></tr>
       </table>
-      <h4>Pós-IOT — ponte até a infusão</h4>
+      <p class="emerg-note">Diluição e mL/h da manutenção estão no cartão <strong>montar a bomba</strong> no início deste protocolo e no protocolo dedicado. Adaptar ao choque, TCE, gravidez e idade. Plano B/C: Vortex.</p>
+    `
+  },
+  {
+    id: 'sedacao-manut-pos-iot',
+    icon: '🧴',
+    name: 'Manutenção pós-IOT — bomba e diluição',
+    html: `
+      <p class="emerg-quick-banner"><strong>Uso imediato:</strong> escolha o esquema → dilua → programe mL/h na bomba. Meta porta-sedação: logo após capnografia positiva.</p>
+
+      ${EMERG_IOT_BOMBA_HTML}
+
+      <h4>Calculadora — mL/h por peso</h4>
+      <p>Informe o peso e a dose desejada. O resultado usa as diluições padrão da tabela.</p>
+      <div class="calc-block calc-block-single emerg-calc-block emerg-calc-wide">
+        <form class="calc-form" data-emerg-calc="sedacao-manut-iot" data-emerg-calc-inject="1">
+          <button type="submit">Calcular bombas de manutenção</button>
+        </form>
+        <div class="calc-result" hidden></div>
+      </div>
+
+      <h4>Passo a passo da seringa / equipo</h4>
+      <div class="emerg-flow-v">
+        <span class="emerg-flow-step">Confirmar IOT (capnografia) → bolus de ponte se o paciente acordar / asincronia</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step">Montar <strong>sedativo + analgésico</strong> (propofol+fentanil ou midazolam+fentanil)</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step emerg-flow-shock">Programar bomba em <strong>mL/h</strong> conforme peso · titular RASS a cada 10–15 min</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step">Hipotensão → reduzir propofol/midazolam · preferir cetamina/fentanil · volume/vasopressor</span>
+      </div>
+
+      <h4>Receitas detalhadas (adulto)</h4>
+      <table class="emerg-table">
+        <tr><th>Esquema</th><th>Preparação</th><th>Velocidade</th></tr>
+        <tr>
+          <td><strong>Propofol puro</strong></td>
+          <td>Frasco 10 mg/mL na bomba (sem diluir). Trocar equipo conforme protocolo (lipídico).</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 10</td>
+        </tr>
+        <tr>
+          <td><strong>Midazolam 1 mg/mL</strong></td>
+          <td>Ampolas 5 mg/mL: aspirar 50 mg (10 mL) → completar SF 0,9% até 50 mL.</td>
+          <td>mL/h = mg/kg/h × peso (já em 1 mg/mL)</td>
+        </tr>
+        <tr>
+          <td><strong>Fentanil 10 mcg/mL</strong></td>
+          <td>Ampolas 50 mcg/mL: aspirar 500 mcg (10 mL) → completar SF 0,9% até 50 mL.</td>
+          <td>mL/h = (mcg/kg/h × peso) ÷ 10</td>
+        </tr>
+        <tr>
+          <td><strong>Cetamina 5 mg/mL</strong></td>
+          <td>Ampolas 50 mg/mL: aspirar 250 mg (5 mL) → completar SF 0,9% até 50 mL.</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 5</td>
+        </tr>
+      </table>
+
+      <h4>Cuidados</h4>
       <ul>
-        <li>Não deixe o paciente acordar sob paralisia: inicie sedação/analgesia <strong>logo após</strong> confirmar a via (capnografia).</li>
-        <li>Bolus de ponte se necessário: midazolam 2–5 mg IV · fentanil 50–100 mcg IV · ou propofol 20–40 mg IV — depois a infusão de manutenção.</li>
-        <li>Alvo prático: paciente confortável, sincronizado ao ventilador (RASS −2 a −3 no início; individualizar).</li>
-        <li>BNM contínuo só se refratário (ex.: hipoxemia grave / asincronia) — nunca sem sedação adequada.</li>
+        <li>Não usar BNM contínuo sem sedação/analgesia adequadas.</li>
+        <li>Idoso / choque: começar na faixa baixa; etomidato/cetamina na indução não dispensam manutenção.</li>
+        <li>Propofol: monitorar PA e triglicérides em uso prolongado; evitar dose alta prolongada (PRIS).</li>
+        <li>Validar ampolas e diluição do seu serviço — concentracões institucionais podem variar.</li>
       </ul>
-      <p class="emerg-note">Adaptar doses ao choque, TCE, gravidez e idade. Sempre ter plano de via aérea difícil (Vortex) — ver Trauma &amp; Suporte Avançado.</p>
+      <p class="emerg-note">Referência educacional (SCCM PADIS / prática de PS-UTI). Confirme protocolo institucional e alergias antes de infundir.</p>
     `
   },
   {
@@ -2504,7 +2600,15 @@ const EMERG_NEXT_PROTOCOLS = {
     { id: 'norepi-map', label: 'Hipotensão após volume → titular noradrenalina' },
     { id: 'lactato-reavaliacao', label: 'Lactato alto → reavaliação de lactato' }
   ],
-  'parada-cardio:acls-adulto': [{ id: 'rosc', label: 'Retorno da circulação → cuidados pós-PCR' }]
+  'parada-cardio:acls-adulto': [{ id: 'rosc', label: 'Retorno da circulação → cuidados pós-PCR' }],
+  'via-aerea:rsi-7-passos': [
+    { id: 'sedacao-manut-pos-iot', label: 'Manutenção pós-IOT — bomba e diluição' },
+    { id: 'dope-pos-iot', label: 'Hipoxemia pós-IOT → DOPE' }
+  ],
+  'via-aerea:sedacao-manut-pos-iot': [
+    { id: 'dope-pos-iot', label: 'Hipoxemia pós-IOT → DOPE' },
+    { id: 'ventilacao-mecanica', label: 'Ajustar ventilação mecânica' }
+  ]
 };
 
 /* Material de consulta (atlas de ECG): citar escore não significa recalculá-lo aqui */
@@ -2721,7 +2825,7 @@ function showEmergenciaTopic (topicId) {
     return;
   }
 
-  const expectedProtocols = { 'parada-cardio': 6, 'sca': 4, 'avc': 4, 'sepse': 3, 'trauma': 5, 'via-aerea': 4, 'reacoes-metabolicas': 5, 'obstetricia': 3, 'pediatrica': 3, 'toxicologia': 4, 'pressao-arritmias': 2, 'procedimentos': 3 };
+  const expectedProtocols = { 'parada-cardio': 6, 'sca': 4, 'avc': 4, 'sepse': 3, 'trauma': 5, 'via-aerea': 5, 'reacoes-metabolicas': 5, 'obstetricia': 3, 'pediatrica': 3, 'toxicologia': 4, 'pressao-arritmias': 2, 'procedimentos': 3 };
   if (expectedProtocols[topicId]) {
     contentEl.innerHTML = `
       <p class="coming-soon"><strong>Arquivo desatualizado no navegador.</strong> Os protocolos de <em>${topic.name}</em> já existem no projeto, mas o navegador carregou uma versão antiga de <code>emergency-guide.js</code>.</p>
