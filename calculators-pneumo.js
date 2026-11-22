@@ -416,6 +416,12 @@ const CALC_PNEUMO = {
       const cetaMg = bagMl === 250 ? 500 : 250;
       const cetaConc = cetaMg / bagMl; // 2.5 or 2
 
+      const midazAmps = 'Ampolas: 1× 50 mg/10 mL · ou 10× 5 mg/5 mL · ou 3–4× 15 mg/3 mL';
+      const fentAmps = 'Ampolas: 1× 10 mL (500 mcg) · ou 2× 5 mL (250 mcg) · ou 5× 2 mL (100 mcg)';
+      const cetaAmps = bagMl === 250
+        ? 'Ampolas: 1× 10 mL (500 mg) · ou 2× 5 mL (250 mg) · ou 5× 2 mL (100 mg)'
+        : 'Ampolas: 1× 5 mL (250 mg) · ou 2–3× 2 mL (100 mg) · ou ½× 10 mL (500 mg)';
+
       const schemes = [
         {
           id: 'propofol',
@@ -424,6 +430,7 @@ const CALC_PNEUMO = {
           unit: 'mg/kg/h',
           dose: pNum(form, 'dose_propofol') || 1.5,
           recipe: 'Puro 10 mg/mL na bomba (não diluir)',
+          amps: 'Frascos comuns: 20 mL (200 mg) · 50 mL (500 mg) · 100 mL (1000 mg)',
           concLabel: '10 mg/mL',
           concMgMl: 10
         },
@@ -434,6 +441,7 @@ const CALC_PNEUMO = {
           unit: 'mg/kg/h',
           dose: pNum(form, 'dose_midazolam') || 0.05,
           recipe: `50 mg + SF 0,9% qsp ${bagMl} mL → ${rsiFormatNum(midazConc, 1)} mg/mL`,
+          amps: midazAmps,
           concLabel: `${rsiFormatNum(midazConc, 1)} mg/mL`,
           concMgMl: midazConc
         },
@@ -444,6 +452,7 @@ const CALC_PNEUMO = {
           unit: 'mcg/kg/h',
           dose: pNum(form, 'dose_fentanil') || 1,
           recipe: `500 mcg + SF 0,9% qsp ${bagMl} mL → ${rsiFormatNum(fentConc, 0)} mcg/mL`,
+          amps: fentAmps,
           concLabel: `${rsiFormatNum(fentConc, 0)} mcg/mL`,
           concMcgMl: fentConc
         },
@@ -454,6 +463,7 @@ const CALC_PNEUMO = {
           unit: 'mg/kg/h',
           dose: pNum(form, 'dose_cetamina') || 0.2,
           recipe: `${cetaMg} mg + SF 0,9% qsp ${bagMl} mL → ${rsiFormatNum(cetaConc, 1)} mg/mL`,
+          amps: cetaAmps,
           concLabel: `${rsiFormatNum(cetaConc, 1)} mg/mL`,
           concMgMl: cetaConc
         }
@@ -484,7 +494,7 @@ const CALC_PNEUMO = {
         return `<tr>
           <td><strong>${s.name}</strong></td>
           <td>${rsiFormatNum(dose, s.concMcgMl ? 1 : 2)} ${s.unit}<br><strong>${amountLabel}</strong>${note ? `<br><span class="rsi-drug-meta">${note}</span>` : ''}</td>
-          <td>${s.recipe}<br><span class="rsi-drug-meta">${s.concLabel}</span></td>
+          <td>${s.recipe}<br><span class="rsi-drug-meta">${s.concLabel}</span><br><span class="rsi-drug-meta">${s.amps}</span></td>
           <td><strong>${rsiFormatNum(mlH, 2)} mL/h</strong></td>
         </tr>`;
       }).join('');
@@ -493,13 +503,13 @@ const CALC_PNEUMO = {
         <p class="rsi-patient-summary"><strong>Paciente:</strong> ${rsiFormatNum(peso, 1)} kg${Number.isFinite(idade) ? ` · ${Math.round(idade)} anos` : ''} · soro <strong>${bagMl} mL</strong></p>
         <h4 class="rsi-result-title">Bombas de manutenção pós-IOT</h4>
         <table class="emerg-table rsi-drug-table">
-          <tr><th>Fármaco</th><th>Dose</th><th>Diluição</th><th>Programar na bomba</th></tr>
+          <tr><th>Fármaco</th><th>Dose</th><th>Diluição + ampolas</th><th>Programar na bomba</th></tr>
           ${rows}
         </table>
         <ul class="emerg-calc-alerts">
           <li>Inicie logo após confirmar a via. Bolus de ponte se necessário (midazolam 2–5 mg · fentanil 50–100 mcg · propofol 20–40 mg).</li>
           <li>Combinação usual: sedativo (propofol ou midazolam) + fentanil. Titular RASS −2 a −3.</li>
-          <li>Padrão MedHub: SF 0,9% em <strong>100 mL</strong> (ou 250 mL). Confirme o protocolo do seu serviço.</li>
+          <li>Padrão MedHub: SF 0,9% em <strong>100 mL</strong> (ou 250 mL). Ampolas variam por fabricante — confirme o estoque do serviço.</li>
         </ul>`;
     }
   },
@@ -771,16 +781,16 @@ const RSI_DRUG_LIB = [
     doseDefault: 1.5,
     doseRange: '0,5–3',
     unit: 'mg/kg/h',
-    dilution: 'Puro 10 mg/mL na bomba (não diluir) · titular RASS · reduzir se hipotensão',
+    dilution: 'Puro 10 mg/mL na bomba (não diluir) · frascos 20 / 50 / 100 mL',
     bag: {
-      recipe: 'Usar puro 10 mg/mL — frasco/seringa na bomba (sem diluir)',
+      recipe: 'Puro 10 mg/mL — frasco 20 mL (200 mg), 50 mL (500 mg) ou 100 mL (1000 mg)',
       finalConcMgMl: 10,
       bagMl: null
     },
     presentations: [
-      { label: '10 mg/mL — frasco 20 mL (200 mg) · puro', concMgMl: 10, ampMl: 20 },
-      { label: '10 mg/mL — frasco 50 mL (500 mg) · puro', concMgMl: 10, ampMl: 50 },
-      { label: '10 mg/mL — frasco 100 mL (1000 mg) · puro', concMgMl: 10, ampMl: 100 }
+      { label: 'Frasco 20 mL (200 mg) · 10 mg/mL puro', concMgMl: 10, ampMl: 20, bagRecipe: 'Frasco 20 mL (200 mg) puro na bomba' },
+      { label: 'Frasco 50 mL (500 mg) · 10 mg/mL puro (preferido)', concMgMl: 10, ampMl: 50, bagRecipe: 'Frasco 50 mL (500 mg) puro na bomba' },
+      { label: 'Frasco 100 mL (1000 mg) · 10 mg/mL puro', concMgMl: 10, ampMl: 100, bagRecipe: 'Frasco 100 mL (1000 mg) puro na bomba' }
     ]
   },
   {
@@ -792,15 +802,17 @@ const RSI_DRUG_LIB = [
     doseDefault: 0.05,
     doseRange: '0,02–0,1',
     unit: 'mg/kg/h',
-    dilution: '50 mg + SF 0,9% qsp 100 mL → 0,5 mg/mL',
+    dilution: '50 mg + SF 0,9% qsp 100 mL → 0,5 mg/mL · amp. 5 mg/5 mL · 15 mg/3 mL · 50 mg/10 mL',
     bag: {
-      recipe: 'Aspirar 50 mg + SF 0,9% qsp 100 mL → 0,5 mg/mL',
+      recipe: '50 mg + SF qsp 100 mL → 0,5 mg/mL · preferir 1× amp. 50 mg/10 mL (ou 10× 5 mg/5 mL · 3–4× 15 mg/3 mL)',
       finalConcMgMl: 0.5,
       bagMl: 100
     },
     presentations: [
-      { label: '50 mg em 100 mL SF → 0,5 mg/mL (padrão)', concMgMl: 0.5, ampMl: 100, useBag: true, bagRecipe: '50 mg + SF 0,9% qsp 100 mL → 0,5 mg/mL' },
-      { label: '50 mg em 250 mL SF → 0,2 mg/mL', concMgMl: 0.2, ampMl: 250, useBag: true, bagRecipe: '50 mg + SF 0,9% qsp 250 mL → 0,2 mg/mL' }
+      { label: '100 mL · 1× amp. 50 mg/10 mL → 0,5 mg/mL', concMgMl: 0.5, ampMl: 100, useBag: true, bagRecipe: '1× amp. 50 mg/10 mL + SF qsp 100 mL → 0,5 mg/mL' },
+      { label: '100 mL · 10× amp. 5 mg/5 mL → 0,5 mg/mL', concMgMl: 0.5, ampMl: 100, useBag: true, bagRecipe: '10× amp. 5 mg/5 mL + SF qsp 100 mL → 0,5 mg/mL' },
+      { label: '100 mL · 3–4× amp. 15 mg/3 mL → ~0,5 mg/mL', concMgMl: 0.5, ampMl: 100, useBag: true, bagRecipe: '3–4× amp. 15 mg/3 mL + SF qsp 100 mL → ~0,5 mg/mL' },
+      { label: '250 mL · 1× amp. 50 mg/10 mL → 0,2 mg/mL', concMgMl: 0.2, ampMl: 250, useBag: true, bagRecipe: '1× amp. 50 mg/10 mL + SF qsp 250 mL → 0,2 mg/mL' }
     ]
   },
   {
@@ -812,15 +824,17 @@ const RSI_DRUG_LIB = [
     doseDefault: 1,
     doseRange: '0,5–2',
     unit: 'mcg/kg/h',
-    dilution: '500 mcg + SF 0,9% qsp 100 mL → 5 mcg/mL',
+    dilution: '500 mcg + SF 0,9% qsp 100 mL → 5 mcg/mL · amp. 2 / 5 / 10 mL (50 mcg/mL)',
     bag: {
-      recipe: 'Aspirar 500 mcg + SF 0,9% qsp 100 mL → 5 mcg/mL',
+      recipe: '500 mcg + SF qsp 100 mL → 5 mcg/mL · preferir 1× amp. 10 mL (ou 2× 5 mL · 5× 2 mL)',
       finalConcMcgMl: 5,
       bagMl: 100
     },
     presentations: [
-      { label: '500 mcg em 100 mL SF → 5 mcg/mL (padrão)', concMcgMl: 5, ampMl: 100, useBag: true, bagRecipe: '500 mcg + SF 0,9% qsp 100 mL → 5 mcg/mL' },
-      { label: '500 mcg em 250 mL SF → 2 mcg/mL', concMcgMl: 2, ampMl: 250, useBag: true, bagRecipe: '500 mcg + SF 0,9% qsp 250 mL → 2 mcg/mL' }
+      { label: '100 mL · 1× amp. 10 mL (500 mcg) → 5 mcg/mL', concMcgMl: 5, ampMl: 100, useBag: true, bagRecipe: '1× amp. 10 mL (500 mcg) + SF qsp 100 mL → 5 mcg/mL' },
+      { label: '100 mL · 2× amp. 5 mL (250 mcg) → 5 mcg/mL', concMcgMl: 5, ampMl: 100, useBag: true, bagRecipe: '2× amp. 5 mL (250 mcg) + SF qsp 100 mL → 5 mcg/mL' },
+      { label: '100 mL · 5× amp. 2 mL (100 mcg) → 5 mcg/mL', concMcgMl: 5, ampMl: 100, useBag: true, bagRecipe: '5× amp. 2 mL (100 mcg) + SF qsp 100 mL → 5 mcg/mL' },
+      { label: '250 mL · 1× amp. 10 mL (500 mcg) → 2 mcg/mL', concMcgMl: 2, ampMl: 250, useBag: true, bagRecipe: '1× amp. 10 mL (500 mcg) + SF qsp 250 mL → 2 mcg/mL' }
     ]
   },
   {
@@ -832,15 +846,17 @@ const RSI_DRUG_LIB = [
     doseDefault: 0.2,
     doseRange: '0,1–0,5',
     unit: 'mg/kg/h',
-    dilution: '250 mg + SF 0,9% qsp 100 mL → 2,5 mg/mL',
+    dilution: '250 mg + SF 0,9% qsp 100 mL → 2,5 mg/mL · amp. 2 / 5 / 10 mL (50 mg/mL)',
     bag: {
-      recipe: 'Aspirar 250 mg + SF 0,9% qsp 100 mL → 2,5 mg/mL',
+      recipe: '250 mg + SF qsp 100 mL → 2,5 mg/mL · preferir 1× amp. 5 mL (ou 2–3× 2 mL · ½× 10 mL)',
       finalConcMgMl: 2.5,
       bagMl: 100
     },
     presentations: [
-      { label: '250 mg em 100 mL SF → 2,5 mg/mL (padrão)', concMgMl: 2.5, ampMl: 100, useBag: true, bagRecipe: '250 mg + SF 0,9% qsp 100 mL → 2,5 mg/mL' },
-      { label: '500 mg em 250 mL SF → 2 mg/mL', concMgMl: 2, ampMl: 250, useBag: true, bagRecipe: '500 mg + SF 0,9% qsp 250 mL → 2 mg/mL' }
+      { label: '100 mL · 1× amp. 5 mL (250 mg) → 2,5 mg/mL', concMgMl: 2.5, ampMl: 100, useBag: true, bagRecipe: '1× amp. 5 mL (250 mg) + SF qsp 100 mL → 2,5 mg/mL' },
+      { label: '100 mL · 3× amp. 2 mL (100 mg) → ~2,5–3 mg/mL', concMgMl: 2.5, ampMl: 100, useBag: true, bagRecipe: '2–3× amp. 2 mL (100 mg) + SF qsp 100 mL → ~2,5 mg/mL' },
+      { label: '250 mL · 1× amp. 10 mL (500 mg) → 2 mg/mL', concMgMl: 2, ampMl: 250, useBag: true, bagRecipe: '1× amp. 10 mL (500 mg) + SF qsp 250 mL → 2 mg/mL' },
+      { label: '250 mL · 2× amp. 5 mL (250 mg) → 2 mg/mL', concMgMl: 2, ampMl: 250, useBag: true, bagRecipe: '2× amp. 5 mL (250 mg) + SF qsp 250 mL → 2 mg/mL' }
     ]
   }
 ];

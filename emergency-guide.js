@@ -1,6 +1,6 @@
 /* Guia rápido de emergência — tópicos e conteúdo — build 98041d1 */
 
-const MEDHUB_EMERG_BUILD = 'sedacao-bomba-100-250-v1';
+const MEDHUB_EMERG_BUILD = 'sedacao-bomba-ampolas-v1';
 
 const PARADA_PROTOCOLS = [
   {
@@ -1105,39 +1105,48 @@ const TRAUMA_PROTOCOLS = [
 const EMERG_IOT_BOMBA_HTML = `
       <div class="emerg-now-meds emerg-iot-bomba" role="region" aria-label="Sedação de manutenção em bomba">
         <strong>Manutenção pós-IOT — montar a bomba agora</strong>
-        <p class="emerg-now-meds-hint">Diluição padrão em <strong>SF 0,9% 100 mL</strong> (alternativa 250 mL abaixo). Bolus de ponte: midazolam 2–5 mg · fentanil 50–100 mcg · ou propofol 20–40 mg IV.</p>
+        <p class="emerg-now-meds-hint">Diluição padrão em <strong>SF 0,9% 100 mL</strong> (alternativa 250 mL). Bolus de ponte: midazolam 2–5 mg · fentanil 50–100 mcg · ou propofol 20–40 mg IV.</p>
         <table class="emerg-table">
-          <tr><th>Fármaco</th><th>Diluição padrão (100 mL)</th><th>Concentração</th><th>Dose inicial</th><th>Ex. 70 kg → bomba</th></tr>
+          <tr><th>Fármaco</th><th>Ampolas / frascos comuns</th><th>Como montar (100 mL)</th><th>Conc.</th><th>Ex. 70 kg</th></tr>
           <tr>
             <td><strong>Propofol</strong></td>
-            <td>Puro 10 mg/mL (não diluir) — frasco na bomba</td>
+            <td>10 mg/mL — frasco <strong>20 mL</strong> (200 mg), <strong>50 mL</strong> (500 mg) ou <strong>100 mL</strong> (1000 mg)</td>
+            <td>Puro na bomba (não diluir)</td>
             <td>10 mg/mL</td>
-            <td>0,5–3 mg/kg/h<br><em>começar 1–1,5</em></td>
-            <td>1,5 mg/kg/h = <strong>105 mg/h</strong> → <strong>10,5 mL/h</strong></td>
+            <td>1,5 mg/kg/h → <strong>10,5 mL/h</strong></td>
           </tr>
           <tr>
             <td><strong>Midazolam</strong></td>
-            <td>50 mg + SF 0,9% qsp <strong>100 mL</strong></td>
+            <td><strong>5 mg/5 mL</strong> · <strong>15 mg/3 mL</strong> · <strong>50 mg/10 mL</strong></td>
+            <td><strong>50 mg</strong> + SF qsp 100 mL<br>
+              → 1× 50 mg/10 mL<br>
+              → ou 10× 5 mg/5 mL<br>
+              → ou ≈ 3× 15 mg/3 mL (45 mg) / 4× (60 mg)</td>
             <td>0,5 mg/mL</td>
-            <td>0,02–0,1 mg/kg/h<br><em>começar 0,04–0,05</em></td>
-            <td>0,05 mg/kg/h = <strong>3,5 mg/h</strong> → <strong>7 mL/h</strong></td>
+            <td>0,05 mg/kg/h → <strong>7 mL/h</strong></td>
           </tr>
           <tr>
             <td><strong>Fentanil</strong></td>
-            <td>500 mcg + SF 0,9% qsp <strong>100 mL</strong></td>
+            <td>50 mcg/mL — amp. <strong>2 mL</strong> (100 mcg), <strong>5 mL</strong> (250 mcg), <strong>10 mL</strong> (500 mcg)</td>
+            <td><strong>500 mcg</strong> + SF qsp 100 mL<br>
+              → 1× 10 mL (500 mcg)<br>
+              → ou 2× 5 mL (250 mcg)<br>
+              → ou 5× 2 mL (100 mcg)</td>
             <td>5 mcg/mL</td>
-            <td>0,5–2 mcg/kg/h<br><em>começar 1</em></td>
-            <td>1 mcg/kg/h = <strong>70 mcg/h</strong> → <strong>14 mL/h</strong></td>
+            <td>1 mcg/kg/h → <strong>14 mL/h</strong></td>
           </tr>
           <tr>
             <td><strong>Cetamina</strong></td>
-            <td>250 mg + SF 0,9% qsp <strong>100 mL</strong></td>
+            <td>50 mg/mL — amp. <strong>2 mL</strong> (100 mg), <strong>5 mL</strong> (250 mg), <strong>10 mL</strong> (500 mg)</td>
+            <td><strong>250 mg</strong> + SF qsp 100 mL<br>
+              → 1× 5 mL (250 mg)<br>
+              → ou 2,5× 2 mL (100 mg)<br>
+              → ou ½× 10 mL (500 mg)</td>
             <td>2,5 mg/mL</td>
-            <td>0,1–0,5 mg/kg/h<br><em>começar 0,2</em></td>
-            <td>0,2 mg/kg/h = <strong>14 mg/h</strong> → <strong>5,6 mL/h</strong></td>
+            <td>0,2 mg/kg/h → <strong>5,6 mL/h</strong></td>
           </tr>
         </table>
-        <p><strong>Alternativa em 250 mL:</strong> midazolam 50 mg → 0,2 mg/mL · fentanil 500 mcg → 2 mcg/mL · cetamina 500 mg → 2 mg/mL. A calculadora aceita 100 ou 250 mL.</p>
+        <p><strong>Alternativa 250 mL:</strong> midazolam 50 mg (mesmas ampolas) → 0,2 mg/mL · fentanil 500 mcg → 2 mcg/mL · cetamina <strong>500 mg</strong> (1× amp. 10 mL ou 2× amp. 5 mL) → 2 mg/mL.</p>
         <p><strong>Combinações:</strong> propofol + fentanil (estável) · midazolam + fentanil (hipotensão / sem propofol) · cetamina adjuvante em choque ou broncoespasmo.</p>
         <p class="emerg-now-meds-hint">Alvo RASS −2 a −3 · titular a cada 10–15 min · reduzir se hipotensão · BNM contínuo só com sedação adequada.</p>
       </div>`;
@@ -1265,42 +1274,59 @@ const VIA_AEREA_PROTOCOLS = [
         <span class="emerg-flow-step">Hipotensão → reduzir propofol/midazolam · preferir cetamina/fentanil · volume/vasopressor</span>
       </div>
 
-      <h4>Receitas detalhadas (adulto) — soro 100 mL ou 250 mL</h4>
+      <h4>Apresentações comuns (Brasil)</h4>
       <table class="emerg-table">
-        <tr><th>Esquema</th><th>Preparação</th><th>Velocidade</th></tr>
+        <tr><th>Fármaco</th><th>Apresentação</th><th>Conteúdo</th></tr>
+        <tr><td rowspan="3"><strong>Propofol</strong></td><td>Frasco 10 mg/mL — 20 mL</td><td>200 mg</td></tr>
+        <tr><td>Frasco 10 mg/mL — 50 mL</td><td>500 mg</td></tr>
+        <tr><td>Frasco 10 mg/mL — 100 mL</td><td>1000 mg</td></tr>
+        <tr><td rowspan="3"><strong>Midazolam</strong></td><td>Ampola 5 mg/5 mL (1 mg/mL)</td><td>5 mg</td></tr>
+        <tr><td>Ampola 15 mg/3 mL (5 mg/mL)</td><td>15 mg</td></tr>
+        <tr><td>Ampola 50 mg/10 mL (5 mg/mL)</td><td>50 mg</td></tr>
+        <tr><td rowspan="3"><strong>Fentanil</strong></td><td>Ampola 50 mcg/mL — 2 mL</td><td>100 mcg</td></tr>
+        <tr><td>Ampola 50 mcg/mL — 5 mL</td><td>250 mcg</td></tr>
+        <tr><td>Ampola 50 mcg/mL — 10 mL</td><td>500 mcg</td></tr>
+        <tr><td rowspan="3"><strong>Cetamina</strong></td><td>Ampola 50 mg/mL — 2 mL</td><td>100 mg</td></tr>
+        <tr><td>Ampola 50 mg/mL — 5 mL</td><td>250 mg</td></tr>
+        <tr><td>Ampola 50 mg/mL — 10 mL</td><td>500 mg</td></tr>
+      </table>
+
+      <h4>Receitas detalhadas — soro 100 mL ou 250 mL</h4>
+      <table class="emerg-table">
+        <tr><th>Esquema</th><th>Preparação + ampolas</th><th>Velocidade</th></tr>
         <tr>
           <td><strong>Propofol puro</strong></td>
-          <td>Frasco 10 mg/mL na bomba (sem diluir). Equipo lipídico conforme protocolo.</td>
+          <td>Frasco 10 mg/mL na bomba (sem diluir). Preferir frasco 50 mL para manutenção.</td>
           <td>mL/h = (mg/kg/h × peso) ÷ 10</td>
         </tr>
         <tr>
-          <td><strong>Midazolam em 100 mL</strong></td>
-          <td>Aspirar 50 mg → completar SF 0,9% até <strong>100 mL</strong> → 0,5 mg/mL.</td>
+          <td><strong>Midazolam 100 mL</strong></td>
+          <td>50 mg + SF qsp 100 mL → 0,5 mg/mL.<br>Preferir <strong>1× amp. 50 mg/10 mL</strong>. Alternativas: 10× 5 mg/5 mL · ou 3–4× 15 mg/3 mL.</td>
           <td>mL/h = (mg/kg/h × peso) ÷ 0,5</td>
         </tr>
         <tr>
-          <td><strong>Midazolam em 250 mL</strong></td>
-          <td>Aspirar 50 mg → completar SF 0,9% até <strong>250 mL</strong> → 0,2 mg/mL.</td>
+          <td><strong>Midazolam 250 mL</strong></td>
+          <td>Mesmas 50 mg (mesmas ampolas) + SF qsp 250 mL → 0,2 mg/mL.</td>
           <td>mL/h = (mg/kg/h × peso) ÷ 0,2</td>
         </tr>
         <tr>
-          <td><strong>Fentanil em 100 mL</strong></td>
-          <td>Aspirar 500 mcg → completar SF 0,9% até <strong>100 mL</strong> → 5 mcg/mL.</td>
+          <td><strong>Fentanil 100 mL</strong></td>
+          <td>500 mcg + SF qsp 100 mL → 5 mcg/mL.<br>Preferir <strong>1× amp. 10 mL</strong>. Alternativas: 2× 5 mL · ou 5× 2 mL.</td>
           <td>mL/h = (mcg/kg/h × peso) ÷ 5</td>
         </tr>
         <tr>
-          <td><strong>Fentanil em 250 mL</strong></td>
-          <td>Aspirar 500 mcg → completar SF 0,9% até <strong>250 mL</strong> → 2 mcg/mL.</td>
+          <td><strong>Fentanil 250 mL</strong></td>
+          <td>Mesmas 500 mcg (mesmas ampolas) + SF qsp 250 mL → 2 mcg/mL.</td>
           <td>mL/h = (mcg/kg/h × peso) ÷ 2</td>
         </tr>
         <tr>
-          <td><strong>Cetamina em 100 mL</strong></td>
-          <td>Aspirar 250 mg → completar SF 0,9% até <strong>100 mL</strong> → 2,5 mg/mL.</td>
+          <td><strong>Cetamina 100 mL</strong></td>
+          <td>250 mg + SF qsp 100 mL → 2,5 mg/mL.<br>Preferir <strong>1× amp. 5 mL</strong>. Alternativas: 2–3× 2 mL · ou ½× 10 mL.</td>
           <td>mL/h = (mg/kg/h × peso) ÷ 2,5</td>
         </tr>
         <tr>
-          <td><strong>Cetamina em 250 mL</strong></td>
-          <td>Aspirar 500 mg → completar SF 0,9% até <strong>250 mL</strong> → 2 mg/mL.</td>
+          <td><strong>Cetamina 250 mL</strong></td>
+          <td>500 mg + SF qsp 250 mL → 2 mg/mL.<br>Preferir <strong>1× amp. 10 mL</strong> ou <strong>2× amp. 5 mL</strong>.</td>
           <td>mL/h = (mg/kg/h × peso) ÷ 2</td>
         </tr>
       </table>
