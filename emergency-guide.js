@@ -1,6 +1,6 @@
 /* Guia rápido de emergência — tópicos e conteúdo — build 98041d1 */
 
-const MEDHUB_EMERG_BUILD = 'sedacao-bomba-ampolas-v1';
+const MEDHUB_EMERG_BUILD = 'fournier-v1';
 
 const PARADA_PROTOCOLS = [
   {
@@ -812,6 +812,70 @@ const SEPSE_PROTOCOLS = [
         <li>Considerar ecocardiograma à beira-leito se suspeita de disfunção ventricular</li>
       </ul>
       <p class="emerg-note">Lactato isolado pode ser falsamente elevado (convulsão, catecolaminas, insuficiência hepática). Correlacionar com PAM, diurese e clínica. Calculadora também em Calculadoras essenciais → Avaliação geral.</p>
+    `
+  },
+  {
+    id: 'fournier-fascite',
+    icon: '⚠️',
+    name: 'Gangrena de Fournier / fascite necrotizante',
+    html: `
+      <p class="emerg-quick-banner"><strong>Emergência cirúrgica:</strong> não atrase o centro cirúrgico por imagem. ATB amplo + sepse bundle + cirurgia agora.</p>
+
+      <div class="emerg-now-meds" role="region" aria-label="Conduta imediata Fournier">
+        <strong>Agora (na 1ª hora)</strong>
+        <table class="emerg-table">
+          <tr><th>Ação</th><th>Conduta</th></tr>
+          <tr><td><strong>1. Cirurgia</strong></td><td>Acionar urologia + cirurgia geral/coloprocto <em>imediatamente</em> — desbridamento é o tratamento definitivo</td></tr>
+          <tr><td><strong>2. ATB empírico</strong></td><td>Piperacilina-tazobactam <strong>4,5 g IV 6/6 h</strong> + clindamicina <strong>600–900 mg IV 8/8 h</strong> + vancomicina <strong>15–20 mg/kg IV</strong> (ajustar intervalo)</td></tr>
+          <tr><td><strong>Alternativa</strong></td><td>Meropenem 1 g IV 8/8 h (ou ertapenem) + clindamicina + vancomicina/linezolida</td></tr>
+          <tr><td><strong>3. Sepse</strong></td><td>Lactato · ≥ 2 hemoculturas · cristaloides 30 mL/kg se hipotensão/lactato ≥ 4 · PAM ≥ 65 (noradrenalina)</td></tr>
+          <tr><td><strong>4. Suporte</strong></td><td>Glicemia · correção de K⁺ · analgesia · sonda vesical se viável · isolamento de contato se indicado</td></tr>
+        </table>
+        <p class="emerg-now-meds-hint">Clindamicina suprime toxina estreptocócica/clostridial. Não usar ATB isolado sem cirurgia.</p>
+      </div>
+
+      <h4>Reconhecer</h4>
+      <ul>
+        <li><strong>Fournier:</strong> infecção necrotizante do períneo, genitais e/ou perianal — polimicrobiana (aeróbios + anaeróbios)</li>
+        <li><strong>Pistas:</strong> dor desproporcional · eritema/edema que progride em horas · crepitação · bolhas · pele violácea/negra · odor fétido · febre/sepse</li>
+        <li><strong>Fatores de risco:</strong> diabetes, obesidade, etilismo, imunossupressão, abscesso perianal, trauma local, procedimento urológico/colorectal recente</li>
+        <li><strong>Fascite de membros/tronco:</strong> mesma lógica — dor desproporcional + toxemia → cirurgia + ATB amplo</li>
+      </ul>
+
+      <div class="emerg-flow-v">
+        <span class="emerg-flow-step emerg-flow-shock">Suspeita clínica (não espere TC)</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step">ABC · sepse bundle · ATB ≤ 1 h</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step emerg-flow-shock">Centro cirúrgico — desbridamento amplo + culturas de tecido</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step">UTI · reexploração em 24–48 h se necessário · descalonar ATB com cultura</span>
+      </div>
+
+      <h4>Antibióticos — detalhes</h4>
+      <table class="emerg-table">
+        <tr><th>Esquema</th><th>Cobertura</th></tr>
+        <tr><td><strong>Pip-tazo + clinda + vanco</strong></td><td>Gram − / anaeróbios / estreptococo + toxina / MRSA</td></tr>
+        <tr><td><strong>Carbapenêmico + clinda + vanco</strong></td><td>Se alergia grave a penicilina (não anafilaxia a cefalosporina) ou ESBL/risco alto</td></tr>
+        <tr><td><strong>Ceftriaxona + metro + clinda + vanco</strong></td><td>Alternativa se pip-tazo/carbapenem indisponível</td></tr>
+        <tr><td>Linezolida</td><td>Substituto da vancomicina (também age em toxina)</td></tr>
+      </table>
+
+      <h4>Imagem e exames</h4>
+      <ul>
+        <li><strong>Não atrase cirurgia</strong> por TC/RM. Imagem só se dúvida diagnóstica e paciente estável</li>
+        <li>TC: gás no tecido, líquido, comprometimento fascial — ajuda extensão, não substitui exame</li>
+        <li>Lab: hemograma, PCR, lactato, glicemia, creatinina, coagulograma, culturas (sangue + tecido intraoperatório)</li>
+        <li>LRINEC (opcional): escore baixo <em>não exclui</em> fascite — clínica manda</li>
+      </ul>
+
+      <h4>O que não fazer</h4>
+      <ul>
+        <li>Tratar como “celulite simples” e liberar com ATB VO</li>
+        <li>Esperar crepitação/necrose franca para chamar cirurgia</li>
+        <li>Atrasar ATB até o desbridamento</li>
+      </ul>
+      <p class="emerg-note">IDSA SSTI · Surviving Sepsis 2021. Conteúdo educacional — adaptar ao antibiograma e protocolo institucional.</p>
     `
   }
 ];
@@ -2640,7 +2704,12 @@ const EMERG_NEXT_PROTOCOLS = {
   ],
   'sepse:bundle-hora1': [
     { id: 'norepi-map', label: 'Hipotensão após volume → titular noradrenalina' },
-    { id: 'lactato-reavaliacao', label: 'Lactato alto → reavaliação de lactato' }
+    { id: 'lactato-reavaliacao', label: 'Lactato alto → reavaliação de lactato' },
+    { id: 'fournier-fascite', label: 'Períneo/genitais/partes moles necrotizante → Fournier / fascite' }
+  ],
+  'sepse:fournier-fascite': [
+    { id: 'bundle-hora1', label: 'Completar Bundle Hora-1 (sepse)' },
+    { id: 'norepi-map', label: 'Choque → titular noradrenalina' }
   ],
   'parada-cardio:acls-adulto': [{ id: 'rosc', label: 'Retorno da circulação → cuidados pós-PCR' }],
   'via-aerea:rsi-7-passos': [
@@ -2867,7 +2936,7 @@ function showEmergenciaTopic (topicId) {
     return;
   }
 
-  const expectedProtocols = { 'parada-cardio': 6, 'sca': 4, 'avc': 4, 'sepse': 3, 'trauma': 5, 'via-aerea': 5, 'reacoes-metabolicas': 5, 'obstetricia': 3, 'pediatrica': 3, 'toxicologia': 4, 'pressao-arritmias': 2, 'procedimentos': 3 };
+  const expectedProtocols = { 'parada-cardio': 6, 'sca': 4, 'avc': 4, 'sepse': 4, 'trauma': 5, 'via-aerea': 5, 'reacoes-metabolicas': 5, 'obstetricia': 3, 'pediatrica': 3, 'toxicologia': 4, 'pressao-arritmias': 2, 'procedimentos': 3 };
   if (expectedProtocols[topicId]) {
     contentEl.innerHTML = `
       <p class="coming-soon"><strong>Arquivo desatualizado no navegador.</strong> Os protocolos de <em>${topic.name}</em> já existem no projeto, mas o navegador carregou uma versão antiga de <code>emergency-guide.js</code>.</p>
@@ -2933,7 +3002,7 @@ const EMERG_PICKER_QUEIXA_HINTS = {
     pulmonar: ['pneumonia', 'tosse', 'dispneia', 'falta de ar', 'expectoracao', 'catarro', 'derrame pleural', 'influenza', 'gripe', 'covid', 'tuberculose'],
     urinario: ['itu', 'infeccao urinaria', 'pielonefrite', 'disuria', 'dor ao urinar', 'cistite', 'polaciuria', 'urina'],
     abdominal: ['abdome', 'abdominal', 'apendicite', 'colecistite', 'diverticulite', 'peritonite', 'colangite', 'diarreia', 'barriga'],
-    pele: ['celulite', 'erisipela', 'abscesso', 'ferida', 'lesao de pele', 'furunculo', 'ulcera', 'fasceite'],
+    pele: ['celulite', 'erisipela', 'abscesso', 'ferida', 'lesao de pele', 'furunculo', 'ulcera', 'fasceite', 'fournier', 'perineo', 'escroto'],
     neutropenia: ['neutropenia', 'quimioterapia', 'oncologico', 'leucemia'],
     cateter: ['cateter', 'acesso venoso', 'porto cath', 'dialise', 'flebite'],
     snc: ['meningite', 'encefalite', 'rigidez de nuca', 'cefaleia com febre', 'convulsao com febre']

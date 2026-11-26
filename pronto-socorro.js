@@ -1,6 +1,6 @@
 /* Prescrições de Pronto Socorro — condições e navegação */
 
-const MEDHUB_PS_BUILD = 'ps-hiponatremia-v1';
+const MEDHUB_PS_BUILD = 'ps-fournier-v1';
 
 const PS_CONTENT = Object.assign(
   {},
@@ -70,6 +70,7 @@ const PS_CONDITIONS = [
   { id: 'flebite', name: 'Flebite', icon: '🦵' },
   { id: 'frieira', name: 'Frieira (tinea pedis)', icon: '🦶' },
   { id: 'furunculose', name: 'Furunculose / furúnculo / carbúnculo', icon: '🦠' },
+  { id: 'gangrena-fournier', name: 'Gangrena de Fournier / fascite necrotizante', icon: '⚠️', aliases: ['fournier', 'sindrome de fournier', 'gangrena de fournier', 'fascite necrotizante', 'fasciite', 'perineo', 'escroto'], emerg: { topic: 'sepse', protocol: 'fournier-fascite' } },
   { id: 'gonorreia-clamidia', name: 'Gonorreia e cervicite/uretrite por clamídia', icon: '🔬' },
   { id: 'gota', name: 'Gota (crise aguda & profilaxia)', icon: '🦶' },
   { id: 'gripe-influenza', name: 'Gripe / resfriado comum / influenza H1N1', icon: '🤧' },

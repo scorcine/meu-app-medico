@@ -553,5 +553,39 @@ const PS_CONTENT_5 = {
       <li>TC crânio se déficit focal ou primeira convulsão.</li>
     </ul>
     <p class="emerg-note">ERA / European Society of Endocrinology 2014 · Adrogué-Madias. Conteúdo educacional — não substitui julgamento clínico.</p>
+  `,
+
+  'gangrena-fournier': `
+    <p class="muted">Infecção necrotizante do períneo/genitais/perianal (Fournier) ou fascite necrotizante de partes moles — emergência cirúrgica. Dor desproporcional + toxemia = cirurgia + ATB amplo agora.</p>
+    <h4>Prescrições de pronto-socorro</h4>
+    <ol class="emerg-steps">
+      <li><strong>Não liberar como celulite</strong> — acionar urologia + cirurgia geral/coloprocto imediatamente; desbridamento é o tratamento definitivo.</li>
+      <li><strong>Sepse bundle</strong> — lactato, ≥ 2 hemoculturas, cristaloides 30 mL/kg se hipotensão/lactato ≥ 4, PAM ≥ 65.</li>
+      <li><strong>ATB empírico (iniciar ≤ 1 h)</strong>:
+        <ul class="ps-med-options">
+          <li><strong>1ª linha:</strong> piperacilina-tazobactam 4,5 g IV 6/6 h + clindamicina 600–900 mg IV 8/8 h + vancomicina 15–20 mg/kg IV</li>
+          <li><strong>Alternativa:</strong> meropenem 1 g IV 8/8 h + clindamicina + vancomicina (ou linezolida)</li>
+          <li><strong>Alérgico à penicilina (grave):</strong> aztreonam ou ciprofloxacino + metronidazol + clindamicina + vancomicina — confirmar protocolo local</li>
+          <li><strong>Refratário / grave:</strong> manter cobertura ampla até culturas; reexploração cirúrgica em 24–48 h se progressão</li>
+        </ul>
+      </li>
+      <li><strong>Suporte</strong> — controle glicêmico (diabetes frequente), analgesia IV, correção de eletrólitos, sonda vesical se possível.</li>
+      <li><strong>Imagem</strong> — TC só se dúvida e paciente estável; <strong>não atrase</strong> o centro cirúrgico.</li>
+    </ol>
+    <h4>Sinais de alarme</h4>
+    <ul>
+      <li>Dor desproporcional · crepitação · bolhas · pele violácea/negra · odor fétido · febre / choque</li>
+      <li>Fatores de risco: diabetes, obesidade, etilismo, imunossupressão, abscesso perianal, procedimento urológico/colorectal recente</li>
+    </ul>
+    <h4>Alta / ambulatorial</h4>
+    <ul>
+      <li><strong>Sem alta ambulatorial</strong> — internar / UTI / centro cirúrgico.</li>
+    </ul>
+    <h4>Exames / investigação</h4>
+    <ul>
+      <li>Hemograma, PCR, lactato, glicemia, creatinina, coagulograma, hemoculturas</li>
+      <li>Culturas de tecido no desbridamento (não só swab superficial)</li>
+    </ul>
+    <p class="emerg-note">IDSA SSTI · Surviving Sepsis 2021. Conteúdo educacional — não substitui julgamento clínico nem protocolo institucional.</p>
   `
 };

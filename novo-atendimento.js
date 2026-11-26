@@ -326,6 +326,7 @@ const NOVO_ATENDIMENTO_PS_ROUTES = [
   { aliases: ['obstrucao nasal', 'coriza', 'espirros', 'rinite', 'sinusite'], ps: ['rinite-alergica', 'sinusite-aguda', 'gripe-influenza'] },
   { aliases: ['hiperemia ocular', 'secrecao ocular', 'olho', 'conjuntivite', 'alteracao visual'], ps: ['conjuntivite', 'corpo-estranho-ocular', 'hordeolo', 'trauma-ocular'] },
   { aliases: ['lesao de pele', 'ferida', 'celulite', 'abscesso', 'pus na pele', 'erisipela'], ps: ['celulite', 'erisipela', 'abscesso-cutaneo', 'impetigo', 'furunculose', 'herpes-zoster', 'ulcera-varicosa'] },
+  { aliases: ['fournier', 'gangrena de fournier', 'sindrome de fournier', 'fascite necrotizante', 'fasciite necrotizante', 'perineo', 'escroto doloroso', 'gangrena perineal'], ps: ['gangrena-fournier', 'celulite', 'abscesso-cutaneo', 'balanopostite', 'sepse-choque-septico'] },
   { aliases: ['prurido', 'urticaria', 'reacao alergica', 'coceira na pele'], ps: ['alergia-anafilaxia', 'edema-angioneurotico', 'escabiose', 'micoses-superficiais', 'rinite-alergica'] },
   { aliases: ['edema de membros inferiores', 'panturrilha dolorosa', 'trombose'], ps: ['edema-mmi', 'tvp', 'varizes-mmi', 'erisipela', 'edema-agudo-pulmao'] },
   { aliases: ['epistaxe'], ps: ['epistaxe', 'crise-hipertensiva'] },

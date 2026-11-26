@@ -599,7 +599,7 @@ const PS_CONTENT_1 = {
       <p class="muted">Inflamação de glande e prepúcio — candidíase, bacteriana, irritativa ou DST; higiene e tratamento dirigido à etiologia.</p>
       <h4>Prescrições de pronto-socorro</h4>
       <ol class="emerg-steps">
-        <li><strong>Excluir urgência</strong> — parafimose (redução manual urgente), gangrena de Fournier (dor desproporcional, crepitação, sepse).</li>
+        <li><strong>Excluir urgência</strong> — parafimose (redução manual urgente); gangrena de Fournier (dor desproporcional, crepitação, sepse) → ver protocolo <strong>Gangrena de Fournier</strong> (cirurgia + ATB amplo agora).</li>
         <li><strong>Higiene local</strong> — banho com água morna, evitar sabonetes irritantes; secar bem.</li>
         <li><strong>Candidíase</strong>:
           <ul class="ps-med-options">
