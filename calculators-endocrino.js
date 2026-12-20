@@ -1,16 +1,27 @@
 /* Calculadoras — Endócrino & Metabólico */
 
+function eField (form, name) {
+  if (!form) return null;
+  const named = form.elements?.[name] || form[name];
+  if (named && named.value !== undefined) return named;
+  return form.querySelector?.(`[name="${name}"]`) || null;
+}
+
 function eNum (form, name) {
-  const v = parseFloat(form[name]?.value);
+  const v = parseFloat(eField(form, name)?.value);
   return Number.isFinite(v) ? v : NaN;
 }
 
 function eChk (form, name) {
-  return !!form[name]?.checked;
+  return !!eField(form, name)?.checked;
 }
 
 function eSel (form, name) {
-  return form[name]?.value ?? '';
+  return eField(form, name)?.value ?? '';
+}
+
+function eFmt (n, dec) {
+  return Number(n.toFixed(dec)).toString().replace('.', ',');
 }
 
 const CALC_ENDOCRINO = {
@@ -140,8 +151,11 @@ const CALC_ENDOCRINO = {
   },
 
   dka: {
-    title: 'Escore de CAC / DKA',
+    title: 'Cetoacidose / hiperosmolar — cálculos e condutas',
+    wide: true,
     html: `
+      <label>Peso (kg)</label>
+      <input name="peso" type="number" step="0.1" min="10" max="250" required placeholder="Ex.: 70">
       <label>Glicemia (mg/dL)</label>
       <input name="glic" type="number" step="1" min="0" required>
       <label>Bicarbonato (mEq/L)</label>
@@ -150,44 +164,91 @@ const CALC_ENDOCRINO = {
       <input name="na" type="number" step="0.1" required>
       <label>Cloro (mEq/L)</label>
       <input name="cl" type="number" step="0.1" required>
+      <label>Potássio (mEq/L)</label>
+      <input name="k" type="number" step="0.1" min="1" max="9" required placeholder="Decide se a insulina pode começar">
+      <label>Ureia (mg/dL) — opcional</label>
+      <input name="ureia" type="number" step="1" min="0" placeholder="Para osmolaridade">
       <label>pH arterial — opcional</label>
       <input name="ph" type="number" step="0.01" min="6.5" max="7.6" placeholder="Refina gravidade">
       <label class="calc-check"><input type="checkbox" name="cetonas"> Cetonas positivas / β-hidroxibutirato ≥3 mmol/L</label>
     `,
     calculate (form) {
+      const peso = eNum(form, 'peso');
       const glic = eNum(form, 'glic');
       const hco3 = eNum(form, 'hco3');
       const na = eNum(form, 'na');
       const cl = eNum(form, 'cl');
-      if (![glic, hco3, na, cl].every(Number.isFinite)) return alert('Preencha glicemia, bicarbonato, sódio e cloro.');
+      const k = eNum(form, 'k');
+      if (![peso, glic, hco3, na, cl, k].every(Number.isFinite) || peso < 10) {
+        return alert('Preencha peso, glicemia, bicarbonato, sódio, cloro e potássio.');
+      }
 
       const ag = na - (cl + hco3);
       const ph = eNum(form, 'ph');
+      const ureia = eNum(form, 'ureia');
       const cetonas = eChk(form, 'cetonas');
+      const naCorr = na + 1.6 * ((glic - 100) / 100);
+      const osmEf = 2 * na + glic / 18;
+      const osmTot = Number.isFinite(ureia) ? osmEf + ureia / 6 : null;
 
       const critGlic = glic >= 200;
       const critHco3 = hco3 <= 18;
       const critAg = ag > 12;
       const critPh = Number.isFinite(ph) ? ph < 7.3 : null;
       const criterios = [critGlic, critHco3, critAg || cetonas].filter(Boolean).length;
-      const diagnostico = criterios >= 2 && (critAg || cetonas);
+      const dka = criterios >= 2 && (critAg || cetonas);
+      const hhs = !dka && glic >= 600 && (osmTot !== null ? osmTot > 320 : osmEf > 320) && hco3 > 18;
 
       let gravidade = 'Sem critérios de CAC/DKA';
-      if (diagnostico) {
+      if (dka) {
         const phVal = Number.isFinite(ph) ? ph : (hco3 <= 10 ? 6.95 : hco3 <= 14 ? 7.1 : 7.27);
         if (phVal < 7.0 || hco3 < 10) gravidade = 'Grave — pH &lt;7,0 ou HCO₃⁻ &lt;10';
         else if (phVal < 7.24 || hco3 < 15) gravidade = 'Moderada — pH 7,0–7,24 ou HCO₃⁻ 10–14';
         else gravidade = 'Leve — pH 7,25–7,30 ou HCO₃⁻ 15–18';
       }
 
-      const naCorr = na + 1.6 * ((glic - 100) / 100);
+      const fluidoMin = Math.round(peso * 15);
+      const fluidoMax = Math.round(peso * 20);
+      const insulinaH = Math.round(peso * 0.1 * 10) / 10;
+      const insulinaHhs = Math.round(peso * 0.05 * 10) / 10;
+      const fluidoTipo = naCorr > 145 ? 'SF 0,45% após a 1ª hora se Na⁺ corrigido &gt; 145 e sem choque' : 'Manter SF 0,9% enquanto Na⁺ corrigido ≤ 145 ou se houver choque';
 
-      return `<p><strong>Anion gap:</strong> ${ag.toFixed(1)} mEq/L ${ag > 12 ? '(elevado)' : ''}</p>
-              <p><strong>Na⁺ corrigido (hiperglicemia):</strong> ${naCorr.toFixed(1)} mEq/L</p>
-              <p><strong>Critérios ADA:</strong> glicemia ${critGlic ? '✓' : '✗'} | HCO₃⁻ ${critHco3 ? '✓' : '✗'} | AG/cetonas ${critAg || cetonas ? '✓' : '✗'}${critPh !== null ? ` | pH ${critPh ? '✓' : '✗'}` : ''}</p>
-              <p><strong>Diagnóstico:</strong> ${diagnostico ? 'Compatível com cetoacidose diabética' : 'Não preenche critérios de CAC/DKA'}</p>
-              <p><strong>Gravidade:</strong> ${gravidade}</p>
-              <p class="calc-note">ADA Standards of Care. CAC: glicemia &gt;250, pH &lt;7,3, HCO₃⁻ &lt;18, AG elevado ou cetonas.</p>`;
+      let kConduta = '';
+      let insulinaConduta = '';
+      if (k < 3.3) {
+        kConduta = `<strong>K⁺ ${eFmt(k, 1)} &lt; 3,3</strong> — repor K⁺ (20–40 mEq/h, monitor) e <strong>adiar insulina</strong> até K⁺ ≥ 3,3.`;
+        insulinaConduta = 'Insulina <strong>ainda não</strong> — aguardar K⁺ ≥ 3,3.';
+      } else if (k <= 5.2) {
+        kConduta = `<strong>K⁺ ${eFmt(k, 1)} (3,3–5,2)</strong> — iniciar insulina + K⁺ 20–30 mEq/L de fluido (ajustar diurese).`;
+        insulinaConduta = hhs
+          ? `HHS: insulina regular <strong>${eFmt(insulinaHhs, 1)}–${eFmt(insulinaH, 1)} U/h</strong> EV (0,05–0,1 U/kg/h) se a glicemia não cair 50–70 mg/dL/h após hidratação.`
+          : `CAD: insulina regular <strong>${eFmt(insulinaH, 1)} U/h</strong> EV (0,1 U/kg/h). Bolus 0,1 U/kg (${eFmt(insulinaH, 1)} U) opcional conforme protocolo.`;
+      } else {
+        kConduta = `<strong>K⁺ ${eFmt(k, 1)} &gt; 5,2</strong> — insulina sem K⁺ inicial; repor quando K⁺ cair e houver diurese. Monitorar q2–4 h.`;
+        insulinaConduta = hhs
+          ? `HHS: insulina regular <strong>${eFmt(insulinaHhs, 1)}–${eFmt(insulinaH, 1)} U/h</strong> EV se indicado após hidratação.`
+          : `CAD: insulina regular <strong>${eFmt(insulinaH, 1)} U/h</strong> EV (0,1 U/kg/h).`;
+      }
+
+      const fenotipo = dka
+        ? 'Compatível com <strong>cetoacidose diabética</strong>'
+        : (hhs ? 'Compatível com <strong>estado hiperosmolar</strong>' : 'Não preenche critérios clássicos de CAC/HHS — correlacionar com clínica');
+
+      return `
+        <p><strong>Anion gap:</strong> ${eFmt(ag, 1)} mEq/L ${ag > 12 ? '(elevado)' : ''}</p>
+        <p><strong>Na⁺ corrigido:</strong> ${eFmt(naCorr, 1)} mEq/L</p>
+        <p><strong>Osmolaridade efetiva:</strong> ${eFmt(osmEf, 0)} mOsm/kg${osmTot !== null ? ` · total ${eFmt(osmTot, 0)} mOsm/kg` : ' · informe ureia para osmolaridade total'}</p>
+        <p><strong>Critérios ADA (CAC):</strong> glicemia ${critGlic ? '✓' : '✗'} | HCO₃⁻ ${critHco3 ? '✓' : '✗'} | AG/cetonas ${critAg || cetonas ? '✓' : '✗'}${critPh !== null ? ` | pH ${critPh ? '✓' : '✗'}` : ''}</p>
+        <p><strong>Diagnóstico:</strong> ${fenotipo}</p>
+        <p><strong>Gravidade:</strong> ${gravidade}</p>
+        <p><strong>Conduta calculada (${eFmt(peso, 1)} kg)</strong></p>
+        <ul>
+          <li><strong>1ª hora:</strong> SF 0,9% <strong>${fluidoMin}–${fluidoMax} mL</strong> (15–20 mL/kg). ${fluidoTipo}.</li>
+          <li>${kConduta}</li>
+          <li>${insulinaConduta}</li>
+          <li>Meta: queda da glicemia 50–70 mg/dL/h. Quando &lt; 200–250 mg/dL, associar SG 5–10% e manter insulina até clearance de cetonas (CAD).</li>
+        </ul>
+        <p class="calc-note">ADA 2024. Não use bicarbonato de rotina. HHS: hidratação é a prioridade; insulina em dose menor se indicada.</p>`;
     }
   },
 

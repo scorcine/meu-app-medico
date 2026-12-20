@@ -622,14 +622,38 @@ function testReorderMtpTromboliseDka () {
   const dka = ui.run(`(() => {
     showEmergenciaTopic('reacoes-metabolicas');
     showEmergenciaProtocol('dka-hhs');
-    const pages = [...document.querySelectorAll('.emerg-protocol-page')];
+    const first = document.querySelector('.emerg-protocol-page:not([hidden])');
+    const form = document.querySelector('form[data-emerg-calc="dka"]');
+    if (form) {
+      const set = (name, value) => {
+        const el = form.elements[name] || form.querySelector('[name="' + name + '"]');
+        if (el) el.value = value;
+      };
+      set('peso', '70');
+      set('glic', '420');
+      set('hco3', '10');
+      set('na', '132');
+      set('cl', '98');
+      set('k', '4.1');
+      set('ph', '7.12');
+      const cet = form.elements.cetonas || form.querySelector('[name="cetonas"]');
+      if (cet) cet.checked = true;
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    }
+    const result = form?.parentElement?.querySelector('.calc-result')?.textContent || '';
     return {
-      diff: pages.findIndex(p => /Cetoacidose diabética vs/i.test(p.textContent)),
-      tx: pages.findIndex(p => /Conduta após a classificação/i.test(p.textContent))
+      firstText: first?.textContent || '',
+      hasCalc: !!form && /Glicemia|Peso/i.test(form.textContent),
+      hasConduta: /Condutas agora|Insulina regular 0,1/i.test(first?.textContent || ''),
+      hasDiff: /Cetoacidose vs hiperosmolar|Estado hiperglicêmico/i.test(document.getElementById('emerg-topic-content').textContent),
+      result
     };
   })()`);
-  if (dka.diff >= 0 && dka.diff < dka.tx) pass('DKA/HHS classifica o fenótipo antes da insulina');
-  else fail('DKA/HHS ainda trata antes de classificar: ' + JSON.stringify(dka));
+  if (dka.hasCalc && dka.hasConduta && /7 U\/h|7,0 U\/h/i.test(dka.result) && /1050|1400/.test(dka.result.replace(/\./g, ''))) {
+    pass('DKA/HHS mostra cálculos e condutas na 1ª tela, com insulina e volume por peso');
+  } else {
+    fail('DKA/HHS sem cálculo/conduta na 1ª tela: ' + JSON.stringify(dka));
+  }
 }
 
 function testAvcFastIntraHospital () {

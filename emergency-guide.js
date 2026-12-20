@@ -1,6 +1,6 @@
 /* Guia rápido de emergência — tópicos e conteúdo — build 98041d1 */
 
-const MEDHUB_EMERG_BUILD = 'fournier-v1';
+const MEDHUB_EMERG_BUILD = 'dka-calc-conduta-v1';
 
 const PARADA_PROTOCOLS = [
   {
@@ -1699,15 +1699,41 @@ const REACOES_METABOLICAS_PROTOCOLS = [
     icon: '🩸',
     name: 'Cetoacidose Diabética / Estado Hiperosmolar',
     html: `
-      <p>Cetoacidose diabética e estado hiperglicêmico hiperosmolar — fluido + insulina + <strong>reposição de K⁺</strong> guiada por níveis seriados.</p>
+      <p class="emerg-quick-banner"><strong>Agora:</strong> calcule anion gap / Na⁺ corrigido / doses por peso → hidrate → K⁺ antes da insulina.</p>
+
+      <div class="calc-block calc-block-single emerg-calc-block emerg-calc-wide emerg-score-block">
+        <p class="emerg-score-title"><strong>Cálculos da cetoacidose / hiperosmolar</strong> — preencha peso e labs para ver doses e conduta.</p>
+        <form class="calc-form" data-emerg-calc="dka" data-emerg-calc-inject="1">
+          <button type="submit">Calcular e ver conduta</button>
+        </form>
+        <div class="calc-result" hidden></div>
+      </div>
+
+      <div class="emerg-now-meds" role="region" aria-label="Conduta imediata cetoacidose">
+        <strong>Condutas agora</strong>
+        <table class="emerg-table">
+          <tr><th>Passo</th><th>Conduta</th></tr>
+          <tr><td><strong>1. Fluidos</strong></td><td>SF 0,9% <strong>15–20 mL/kg</strong> na 1ª hora (1–1,5 L/h adulto se choque). Depois SF 0,45% se Na⁺ corrigido &gt; 145 sem choque.</td></tr>
+          <tr><td><strong>2. Potássio</strong></td><td>K⁺ &lt; 3,3 → repor e <strong>adiar insulina</strong> · 3,3–5,2 → insulina + K⁺ 20–30 mEq/L · &gt; 5,2 → insulina sem K⁺ inicial</td></tr>
+          <tr><td><strong>3. Insulina (CAD)</strong></td><td>Regular <strong>0,1 U/kg/h EV</strong> (bolus 0,1 U/kg opcional). Meta: queda 50–70 mg/dL/h.</td></tr>
+          <tr><td><strong>4. Glicemia &lt; 200–250</strong></td><td>Associar SG 5–10% e manter insulina até clearance de cetonas.</td></tr>
+          <tr><td><strong>HHS</strong></td><td>Hidratação é a prioridade; insulina 0,05–0,1 U/kg/h se a glicemia não cair após volume.</td></tr>
+        </table>
+      </div>
 
       <div class="emerg-flow-v">
         <span class="emerg-flow-step">ABC · glicemia · gasometria · eletrólitos · cetonas (β-hidroxibutirato) · osmolaridade</span>
         <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step emerg-flow-decision">Classificar DKA vs HHS antes de definir o ritmo da insulina</span>
+        <span class="emerg-flow-step emerg-flow-shock"><strong>1. Fluidos</strong> — SF 0,9% 15–20 mL/kg na 1ª hora</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step">K &lt; 3,3 → repor K+ e <strong>adiar insulina</strong> · K 3,3–5,2 → insulina + K+ manutenção</span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step emerg-flow-shock"><strong>2. Insulina regular 0,1 U/kg/h EV</strong></span>
+        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
+        <span class="emerg-flow-step emerg-flow-loop">Glicemia &lt; 200–250 → SG + insulina até resolução · tratar precipitante</span>
       </div>
 
-      <h4>Cetoacidose diabética vs estado hiperglicêmico hiperosmolar</h4>
+      <p><strong>Cetoacidose vs hiperosmolar</strong></p>
       <table class="emerg-table">
         <tr><th></th><th>Cetoacidose diabética</th><th>Estado hiperglicêmico hiperosmolar</th></tr>
         <tr><td>Glicemia</td><td>≥ 250 mg/dL (geralmente)</td><td>≥ 600 mg/dL frequentemente</td></tr>
@@ -1716,38 +1742,8 @@ const REACOES_METABOLICAS_PROTOCOLS = [
         <tr><td>Osmolaridade</td><td>Variável</td><td>&gt; 320 mOsm/kg</td></tr>
       </table>
 
-      <h4>Conduta após a classificação</h4>
-      <div class="emerg-flow-v">
-        <span class="emerg-flow-step emerg-flow-shock"><strong>1. Fluidos</strong> — SF 0,9% 15–20 mL/kg na 1ª hora (1–1,5 L/h adulto se choque)</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">Reavaliar Na+ · trocar para SF 0,45% se hipernatremia · manter SF se choque</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step emerg-flow-decision">K+ antes de insulina?</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">K &lt; 3,3 → repor K+ e <strong>adiar insulina</strong> · K 3,3–5,2 → insulina + K+ manutenção</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step emerg-flow-shock"><strong>2. Insulina regular 0,1 U/kg/h EV</strong> (sem bolus ou bolus 0,1 U/kg conforme protocolo)</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">Meta: queda glicemia 50–70 mg/dL/h · não normalizar glicemia na 1ª hora</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">Glicemia &lt; 200–250 → adicionar SG 5–10% + manter insulina até clearance de cetonas</span>
-        <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step emerg-flow-loop">Critérios de resolução → transição SC · tratar precipitante</span>
-      </div>
-
-      <table class="emerg-table">
-        <tr><th>K+ sérico</th><th>Conduta</th></tr>
-        <tr><td><strong>&lt; 3,3 mEq/L</strong></td><td>Repor K+ · <strong>adiar insulina</strong> até K ≥ 3,3</td></tr>
-        <tr><td><strong>3,3 – 5,2</strong></td><td>Insulina + K+ 20–30 mEq/L de fluido (ajustar diurese)</td></tr>
-        <tr><td><strong>&gt; 5,2</strong></td><td>Insulina sem K+ inicial · monitorar q2–4 h</td></tr>
-      </table>
-
-      <h4>Resolução da cetoacidose diabética</h4>
-      <ul>
-        <li>pH &gt; 7,3 · HCO₃ &gt; 15 · glicemia &lt; 200 · cetonas negativas/traço</li>
-        <li>Buscar infecção, IAM, suspensão de insulina, SGLT2 (cetoacidose euglicêmica)</li>
-      </ul>
-      <p class="emerg-note">ADA 2024 · use a calculadora de cetoacidose nesta tela quando disponível. Estado hiperosmolar: hidratação mais prolongada; insulina em dose menor se indicada.</p>
+      <p><strong>Resolução da cetoacidose:</strong> pH &gt; 7,3 · HCO₃ &gt; 15 · glicemia &lt; 200 · cetonas negativas/traço. Buscar infecção, IAM, suspensão de insulina, SGLT2.</p>
+      <p class="emerg-note">ADA 2024. Bicarbonato não é rotina (considerar só se pH &lt; 6,9 com instabilidade). Estado hiperosmolar: hidratação mais prolongada.</p>
     `
   }
 ];
@@ -2682,7 +2678,8 @@ const EMERG_PROTOCOL_SCORES = {
   'trauma:atls-abcde': ['gcs', 'rts', 'iss'],
   'avc:trombolise': [],
   'avc:trombectomia': ['nihss'],
-  'reacoes-metabolicas:dka-hhs': ['dka'],
+  /* Calculadora DKA embutida na 1ª tela — não injetar de novo */
+  'reacoes-metabolicas:dka-hhs': [],
   'reacoes-metabolicas:hiponatremia': ['na-reposicao'],
   'obstetricia:preeclampsia-eclampsia': ['hellp']
 };
