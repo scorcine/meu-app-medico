@@ -322,6 +322,7 @@ const VM_REFERENCE_HTML = `
       </ul>
       <h4>Checklist pós-IOT</h4>
       <p>Rx tórax · sedação · capnografia · gasometria 30–60 min · DOPE se dessaturação súbita.</p>
+      <p class="emerg-sedacao-link"><button type="button" class="emerg-next-btn" data-emerg-sedacao-open>Ver manutenção da sedação e analgesia pós-intubação →</button></p>
     </div>
   </details>
   <details class="vm-ref-details">

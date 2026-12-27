@@ -12038,3 +12038,20 @@ body.app-page .app-content {
     font-size: 1.25rem;
   }
 }
+
+.emerg-sedacao-shortcut {
+  margin-top: 0.55rem;
+}
+
+.emerg-sedacao-link {
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 600px) {
+  .emerg-sedacao-shortcut button,
+  .emerg-sedacao-link button {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+}

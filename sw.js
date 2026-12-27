@@ -1,5 +1,5 @@
 /* MedHub PWA — cache leve só do shell (CSS, logo, tema). Conteúdo clínico sempre via rede. */
-var SHELL_CACHE = 'medhub-shell-v40';
+var SHELL_CACHE = 'medhub-shell-v41';
 var SHELL_URLS = [
   '/manifest.webmanifest',
   '/theme.js',

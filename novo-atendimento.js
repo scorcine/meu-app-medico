@@ -253,6 +253,7 @@ const NOVO_ATENDIMENTO_EMERGENCY_ROUTES = [
   { topic: 'trauma', protocol: 'queda-propria-altura-tc', icon: '🧓', aliases: ['queda da propria altura', 'queda em idoso', 'queda idoso', 'queda'] },
 
   { topic: 'via-aerea', protocol: 'rsi-7-passos', icon: '🌬️', aliases: ['sequencia rapida de intubacao', 'intubacao orotraqueal', 'iot', 'rsi', 'insuficiencia respiratoria', 'rebaixamento do nivel de consciencia', 'glasgow baixo'] },
+  { topic: 'via-aerea', protocol: 'sedacao-manut-pos-iot', icon: '🧴', aliases: ['manutencao da sedacao', 'manutencao de sedacao', 'sedacao de manutencao', 'sedacao pos intubacao', 'sedacao pos iot', 'sedacao continua', 'analgesia pos intubacao', 'analgossedacao', 'sedoanalgesia'] },
   { topic: 'via-aerea', protocol: 'ventilacao-mecanica', icon: '🫁', aliases: ['ventilacao mecanica', 'ajuste ventilatorio', 'parametros ventilatorios'] },
   { topic: 'via-aerea', protocol: 'dope-pos-iot', icon: '🚨', aliases: ['hipoxemia pos iot', 'dessaturacao pos intubacao', 'dope'] },
   { topic: 'via-aerea', protocol: 'desmame-ventilatorio', icon: '🫁', aliases: ['desmame ventilatorio', 'extubacao'] },
