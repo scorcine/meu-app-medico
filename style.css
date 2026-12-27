@@ -503,8 +503,8 @@ footer {
 }
 
 .medhub-home-label {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
   line-height: 1.2;
@@ -4939,8 +4939,9 @@ body.landing-single-page #planos {
 .landing-logo {
   display: flex;
   align-items: center;
+  gap: 0.55rem;
   text-decoration: none;
-  line-height: 0;
+  line-height: normal;
 }
 
 .landing-nav {

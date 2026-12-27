@@ -431,10 +431,6 @@
 }
 
 @media (max-width: 420px) {
-  .medhub-home-label {
-    display: none;
-  }
-
   .header-actions .user-menu-btn {
     max-width: 4.5rem;
   }
