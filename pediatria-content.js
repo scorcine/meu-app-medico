@@ -1405,6 +1405,309 @@ const PED_IV_ORAL_DRUGS = [
       else if (peso <= 40) mg = 125;
       return { doseText: pedHubFmt(mg, 1) + ' mg/dia', volumeText: 'comprimido 250 mg, fracionar conforme a faixa' };
     }
+  },
+  {
+    id: 'ampicilina-neonatal-sepse',
+    name: 'Ampicilina — sepse neonatal',
+    group: 'antibiotico',
+    routes: ['EV'],
+    doseLabel: '50 mg/kg/dose · termo: 8/8 h',
+    maxLabel: 'não usar a dose de meningite nem a da criança maior',
+    concLabel: 'reconstituir conforme bula',
+    freq: 'termo 8/8 h · prematuro: intervalo da unidade',
+    source: 'hub',
+    prep: 'Sepse no termo, inclusive depois da primeira semana: ampicilina 50 mg/kg/dose 8/8 h com gentamicina. Prematuro tem intervalo próprio da unidade. Não é o esquema da criança maior.',
+    calc (peso) {
+      const mg = 50 * peso;
+      return { doseText: pedHubFmt(mg, 0) + ' mg/dose', volumeText: 'termo: 8/8 h; prematuro: intervalo da unidade' };
+    }
+  },
+  {
+    id: 'ampicilina-neonatal-meningite',
+    name: 'Ampicilina — meningite neonatal',
+    group: 'antibiotico',
+    routes: ['EV'],
+    doseLabel: '≤ 7 dias: 100 mg/kg/dose · 8–28 dias: 75 mg/kg/dose',
+    maxLabel: 'cerca de 300 mg/kg/dia',
+    concLabel: 'reconstituir conforme bula',
+    freq: '≤ 7 dias 8/8 h · 8–28 dias 6/6 h',
+    source: 'hub',
+    prep: 'Meningite neonatal: dose meningítica de ampicilina, com gentamicina e, se houver gram-negativo, cefotaxima. Não usar a dose de sepse nem a da criança maior.',
+    calc (peso) {
+      return {
+        doseText: '≤ 7 dias ' + pedHubFmt(100 * peso, 0) + ' mg/dose · 8–28 dias ' + pedHubFmt(75 * peso, 0) + ' mg/dose',
+        volumeText: '≤ 7 dias 8/8 h · 8–28 dias 6/6 h'
+      };
+    }
+  },
+  {
+    id: 'gentamicina-neonatal',
+    name: 'Gentamicina — neonato a termo',
+    group: 'antibiotico',
+    routes: ['EV', 'IM'],
+    doseLabel: '4 mg/kg/dose',
+    maxLabel: 'nível sérico · prematuro tem outro intervalo',
+    concLabel: 'conferir a concentração da ampola',
+    freq: '24/24 h no termo',
+    source: 'hub',
+    prep: 'Termo ≥ 35 semanas: 4 mg/kg/dose 24/24 h. Não usar a dose única de 7 mg/kg da criança maior. Prematuro: esquema da unidade e nível.',
+    calc (peso) {
+      const mg = 4 * peso;
+      return { doseText: pedHubFmt(mg, 1) + ' mg/dose', volumeText: 'termo: 24/24 h; volume conforme a ampola' };
+    }
+  },
+  {
+    id: 'cefotaxima-neonatal',
+    name: 'Cefotaxima — neonato',
+    group: 'antibiotico',
+    routes: ['EV', 'IM'],
+    doseLabel: '50 mg/kg/dose',
+    maxLabel: 'intervalo muda com a idade',
+    concLabel: 'reconstituir conforme bula',
+    freq: '≤ 7 dias 12/12 h · 8–28 dias 8/8 h',
+    source: 'hub',
+    prep: 'Neonato: 50 mg/kg/dose. Até 7 dias, 12/12 h; de 8 a 28 dias, 8/8 h. Preferir cefotaxima à ceftriaxona no neonato.',
+    calc (peso) {
+      const mg = 50 * peso;
+      return { doseText: pedHubFmt(mg, 0) + ' mg/dose', volumeText: '≤ 7 dias 12/12 h · 8–28 dias 8/8 h' };
+    }
+  },
+  {
+    id: 'glicose-neonatal',
+    name: 'Glicose 10% — hipoglicemia neonatal',
+    group: 'emergencia',
+    routes: ['EV'],
+    doseLabel: '2 mL/kg de G10%',
+    maxLabel: 'não usar o bolus de 5 mL/kg da criança maior sem reavaliar',
+    concLabel: 'Glicose 10%',
+    freq: 'repetir glicemia em 15–30 min',
+    source: 'hub',
+    prep: 'Hipoglicemia neonatal sintomática: 2 mL/kg de glicose 10% EV e nova glicemia. Depois, infusão conforme o serviço. A linha de 5 mL/kg é da criança maior.',
+    calc (peso) {
+      return { doseText: pedHubFmt(2 * peso, 1) + ' mL de G10%', volumeText: 'nova glicemia em 15–30 min' };
+    }
+  },
+  {
+    id: 'rhz-pediatrico',
+    name: 'RHZ pediátrico — tuberculose',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: 'RHZ 75/50/150 mg por faixa de peso',
+    maxLabel: 'abaixo de 4 kg: doses separadas',
+    concLabel: 'comprimido dispersível',
+    freq: '1 vez ao dia, 2 meses na fase intensiva',
+    source: 'hub',
+    prep: 'Ministério da Saúde, menor de 10 anos e abaixo de 25 kg: 4–7 kg 1 comprimido; 8–11 kg 2; 12–15 kg 3; 16–24 kg 4. Na manutenção, o RH 75/50 mg usa a mesma quantidade de comprimidos. Abaixo de 4 kg: rifampicina 15 mg/kg, isoniazida 10 mg/kg e pirazinamida 35 mg/kg.',
+    calc (peso) {
+      if (peso < 4) {
+        return { doseText: 'R ' + pedHubFmt(15 * peso, 0) + ' mg · H ' + pedHubFmt(10 * peso, 0) + ' mg · Z ' + pedHubFmt(35 * peso, 0) + ' mg/dia', volumeText: 'medicamentos separados, não a dose fixa' };
+      }
+      let tabs = 0;
+      if (peso < 8) tabs = 1;
+      else if (peso < 12) tabs = 2;
+      else if (peso < 16) tabs = 3;
+      else if (peso < 25) tabs = 4;
+      if (!tabs) return { doseText: '≥ 25 kg: doses individualizadas ou RHZE do adolescente', volumeText: 'seguir a faixa do Ministério da Saúde' };
+      return { doseText: tabs + ' comprimido' + (tabs > 1 ? 's' : '') + ' RHZ/dia', volumeText: 'dispersível 75/50/150 mg, fase intensiva' };
+    }
+  },
+  {
+    id: 'cefepima',
+    name: 'Cefepima — neutropenia febril',
+    group: 'antibiotico',
+    routes: ['EV'],
+    doseLabel: '50 mg/kg/dose',
+    maxLabel: '2.000 mg/dose',
+    concLabel: 'reconstituir conforme bula',
+    freq: '8/8 h',
+    source: 'hub',
+    prep: 'Neutropenia febril: 50 mg/kg/dose 8/8 h, máx. 2 g/dose. Dar o antibiótico na primeira hora. Não é a ceftriaxona da pneumonia.',
+    calc (peso) {
+      const mg = Math.min(50 * peso, 2000);
+      return { doseText: pedHubFmt(mg, 0) + ' mg/dose', volumeText: 'EV 8/8 h' };
+    }
+  },
+  {
+    id: 'piperacilina-tazobactam',
+    name: 'Piperacilina-tazobactam',
+    group: 'antibiotico',
+    routes: ['EV'],
+    doseLabel: '100 mg/kg/dose de piperacilina',
+    maxLabel: '4.000 mg/dose',
+    concLabel: 'reconstituir conforme bula',
+    freq: '6/6 h ou 8/8 h',
+    source: 'hub',
+    prep: 'Neutropenia febril: 100 mg/kg/dose do componente piperacilina, máx. 4 g/dose. Cobre anaeróbio; a cefepima pode precisar de metronidazol se houver mucosite grave.',
+    calc (peso) {
+      const mg = Math.min(100 * peso, 4000);
+      return { doseText: pedHubFmt(mg, 0) + ' mg/dose de piperacilina', volumeText: 'EV 6/6–8/8 h' };
+    }
+  },
+  {
+    id: 'artesunato',
+    name: 'Artesunato — malária grave',
+    group: 'antibiotico',
+    routes: ['EV', 'IM'],
+    doseLabel: '< 20 kg: 3 mg/kg/dose · ≥ 20 kg: 2,4 mg/kg/dose',
+    maxLabel: '0, 12 e 24 h, no mínimo',
+    concLabel: 'reconstituir conforme bula',
+    freq: '0, 12 e 24 h',
+    source: 'hub',
+    prep: 'Malária grave, Ministério da Saúde: abaixo de 20 kg, 3 mg/kg/dose; a partir de 20 kg, 2,4 mg/kg/dose, em 0, 12 e 24 h, até aceitar via oral.',
+    calc (peso) {
+      const mgkg = peso < 20 ? 3 : 2.4;
+      return { doseText: pedHubFmt(mgkg * peso, 1) + ' mg/dose', volumeText: 'EV ou IM em 0, 12 e 24 h' };
+    }
+  },
+  {
+    id: 'cloroquina',
+    name: 'Cloroquina — malária vivax',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: 'dia 1: 10 mg/kg · dias 2 e 3: 7,5 mg/kg',
+    maxLabel: 'dose em cloroquina base',
+    concLabel: 'comprimido conforme apresentação',
+    freq: '1 vez ao dia por 3 dias',
+    source: 'hub',
+    prep: 'P. vivax, Ministério da Saúde: cloroquina base 10 mg/kg no dia 1 e 7,5 mg/kg nos dias 2 e 3. Converter pela apresentação. Cura radical depende de G6PD.',
+    calc (peso) {
+      if (peso < 10) {
+        return { doseText: 'abaixo de 10 kg: não usar cloroquina', volumeText: 'usar ASMQ ou AL da tabela do guia' };
+      }
+      return { doseText: 'Dia 1: ' + pedHubFmt(10 * peso, 0) + ' mg · dias 2–3: ' + pedHubFmt(7.5 * peso, 0) + ' mg', volumeText: 'cloroquina base; não usar abaixo de 1 ano' };
+    }
+  },
+  {
+    id: 'primaquina',
+    name: 'Primaquina',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: 'vivax: 0,5 mg/kg/dia · falciparum: 0,5 mg/kg dose única',
+    maxLabel: 'não usar abaixo de 6 meses no falciparum',
+    concLabel: 'comprimido 5 mg ou 15 mg',
+    freq: 'conforme a espécie e o G6PD',
+    source: 'hub',
+    prep: 'Vivax com G6PD intermediária, ou abaixo de 2 anos e 10 kg: primaquina 0,5 mg/kg/dia por 7 dias. G6PD baixa: primaquina semanal, não este esquema. Falciparum: 0,5 mg/kg em dose única no dia 1. Não usar abaixo de 6 meses nem abaixo de 5 kg.',
+    calc (peso) {
+      if (peso < 5) return { doseText: 'abaixo de 5 kg: não usar primaquina', volumeText: 'também não usar abaixo de 6 meses' };
+      return { doseText: pedHubFmt(0.5 * peso, 1) + ' mg', volumeText: 'frequência conforme a espécie; conferir G6PD no vivax' };
+    }
+  },
+  {
+    id: 'dolutegravir',
+    name: 'Dolutegravir',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: 'faixa de peso do PCDT',
+    maxLabel: '50 mg a partir de 20 kg e 6 anos',
+    concLabel: '5 mg dispersível ou 50 mg',
+    freq: '1 vez ao dia',
+    source: 'hub',
+    prep: 'PCDT: 3 a menos de 6 kg, 5 mg; 6 a menos de 10 kg, 10 mg até 6 meses ou 15 mg depois; 10 a menos de 14 kg, 20 mg; 14 a menos de 20 kg, 25 mg; a partir de 20 kg, 30 mg dispersível, ou 50 mg se tiver 6 anos ou mais. Abaixo de 4 semanas ou 3 kg: esquema do recém-nascido.',
+    calc (peso) {
+      if (peso < 3) return { doseText: 'abaixo de 3 kg: esquema neonatal', volumeText: 'não usar dolutegravir dispersível' };
+      if (peso < 6) return { doseText: '5 mg/dia', volumeText: '1 comprimido dispersível de 5 mg' };
+      if (peso < 10) return { doseText: '10 mg/dia até 6 meses · 15 mg/dia depois', volumeText: 'comprimido dispersível de 5 mg' };
+      if (peso < 14) return { doseText: '20 mg/dia', volumeText: '4 comprimidos dispersíveis de 5 mg' };
+      if (peso < 20) return { doseText: '25 mg/dia', volumeText: '5 comprimidos dispersíveis de 5 mg' };
+      return { doseText: '30 mg/dia dispersível · 50 mg se ≥ 6 anos', volumeText: '6 comprimidos de 5 mg, ou 1 comprimido de 50 mg' };
+    }
+  },
+  {
+    id: 'ceftriaxona-pep',
+    name: 'Ceftriaxona — profilaxia IST',
+    group: 'antibiotico',
+    routes: ['IM'],
+    doseLabel: '< 45 kg: 125 mg · ≥ 45 kg: 500 mg',
+    maxLabel: 'dose única',
+    concLabel: 'reconstituir conforme bula',
+    freq: 'dose única',
+    source: 'hub',
+    prep: 'Profilaxia de gonococo após violência sexual, PCDT: abaixo de 45 kg, ceftriaxona 125 mg IM; a partir de 45 kg, 500 mg IM.',
+    calc (peso) {
+      const mg = peso < 45 ? 125 : 500;
+      return { doseText: mg + ' mg IM', volumeText: 'dose única' };
+    }
+  },
+  {
+    id: 'azitromicina-pep',
+    name: 'Azitromicina — profilaxia IST',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: '< 45 kg: 20 mg/kg · ≥ 45 kg: 1 g',
+    maxLabel: '1.000 mg',
+    concLabel: '40 mg/mL ou comprimido',
+    freq: 'dose única',
+    source: 'hub',
+    prep: 'Profilaxia de clamídia após violência sexual, PCDT: abaixo de 45 kg, azitromicina 20 mg/kg, máx. 1 g, dose única. Não é o esquema de 5 dias da calculadora.',
+    calc (peso) {
+      const mg = peso < 45 ? Math.min(20 * peso, 1000) : 1000;
+      return { doseText: pedHubFmt(mg, 0) + ' mg', volumeText: 'dose única' };
+    }
+  },
+  {
+    id: 'benzatina-pep',
+    name: 'Penicilina benzatina — profilaxia sífilis',
+    group: 'antibiotico',
+    routes: ['IM'],
+    doseLabel: '< 45 kg: 50.000 UI/kg',
+    maxLabel: '2.400.000 UI',
+    concLabel: 'frasco conforme reconstituição',
+    freq: 'dose única na profilaxia',
+    source: 'hub',
+    prep: 'Profilaxia de sífilis após violência sexual, PCDT: abaixo de 45 kg, 50.000 UI/kg IM, máx. 2.400.000 UI. Não usar o corte de 30 kg da faringite.',
+    calc (peso) {
+      const ui = peso < 45 ? Math.min(50000 * peso, 2400000) : 2400000;
+      return { doseText: pedHubFmt(ui, 0) + ' UI IM', volumeText: 'dose única na profilaxia' };
+    }
+  },
+  {
+    id: 'midazolam-agitacao',
+    name: 'Midazolam — agitação aguda',
+    group: 'emergencia',
+    routes: ['IM'],
+    doseLabel: '0,1 mg/kg IM',
+    maxLabel: '5 mg',
+    concLabel: '5 mg/mL',
+    freq: 'só se a desescalada falhar e houver risco',
+    source: 'hub',
+    prep: 'Agitação com risco, depois de tentar acalmar sem remédio. 0,1 mg/kg IM, máx. 5 mg. Não é a dose de 0,2 mg/kg da convulsão. Monitorar respiração.',
+    calc (peso) {
+      const mg = Math.min(0.1 * peso, 5);
+      return { doseText: pedHubFmt(mg, 2) + ' mg IM', volumeText: pedHubFmt(mg / 5, 2) + ' mL (5 mg/mL)' };
+    }
+  },
+  {
+    id: 'smx-tmp-pcp',
+    name: 'Sulfametoxazol + trimetoprima — pneumocistose',
+    group: 'antibiotico',
+    routes: ['EV', 'VO'],
+    doseLabel: '5 mg/kg/dose de trimetoprima',
+    maxLabel: '15 mg/kg/dia de trimetoprima nesta linha',
+    concLabel: 'suspensão 40 mg TMP/5 mL (8 mg TMP/mL)',
+    freq: '8/8 h por 21 dias',
+    source: 'hub',
+    prep: 'Pneumocistose: 15–20 mg/kg/dia do componente trimetoprima, dividido 6/6 h ou 8/8 h, por 21 dias. Esta linha mostra 5 mg/kg/dose 8/8 h, o piso de 15 mg/kg/dia. Não é a dose de 12/12 h da infecção comum nem a profilaxia.',
+    calc (peso) {
+      const tmp = 5 * peso;
+      return { doseText: pedHubFmt(tmp, 0) + ' mg de TMP/dose', volumeText: pedHubFmt(tmp / 8, 1) + ' mL da suspensão, 8/8 h' };
+    }
+  },
+  {
+    id: 'metronidazol-pep',
+    name: 'Metronidazol — profilaxia tricomoníase',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: '< 45 kg: 15 mg/kg/dia',
+    maxLabel: '2.000 mg/dia',
+    concLabel: 'suspensão conforme apresentação',
+    freq: '8/8 h por 7 dias',
+    source: 'hub',
+    prep: 'Profilaxia de tricomoníase após violência sexual, PCDT: abaixo de 45 kg, 15 mg/kg/dia divididos 8/8 h por 7 dias, máx. 2 g/dia. Não é a dose de anaeróbio nem a de giárdia.',
+    calc (peso) {
+      const daily = peso < 45 ? Math.min(15 * peso, 2000) : 2000;
+      return { doseText: pedHubFmt(daily / 3, 0) + ' mg/dose', volumeText: pedHubFmt(daily, 0) + ' mg/dia, 8/8 h por 7 dias' };
+    }
   }
 ];
 
@@ -2294,7 +2597,7 @@ const PED_CONDITIONS = [
       'Hemocultura se não atrasar o antibiótico. Punção lombar quando a criança estiver estável e sem contraindicação.',
       'Criança: ceftriaxona 100 mg/kg/dia, em geral 50 mg/kg 12/12 h, máx. 4 g/dia. Cefotaxima é alternativa pela tabela.',
       'Dexametasona 0,15 mg/kg/dose 6/6 h, antes ou junto da primeira dose. Não usar a dose de 0,6 mg/kg do crupe.',
-      'Vancomicina se pneumococo resistente for preocupação do serviço. Recém-nascido: esquema da unidade, com ampicilina, fora desta tabela de rotina.'
+      'Vancomicina se pneumococo resistente for preocupação do serviço. Recém-nascido: abrir a ficha de meningite neonatal. A dose desta ficha é da criança maior.'
     ],
     note: 'O protocolo de meningite do Pronto-socorro é o do adulto nas doses em gramas. Na criança, usar 100 mg/kg/dia de ceftriaxona e dexametasona 0,15 mg/kg.'
   },
@@ -2785,6 +3088,170 @@ const PED_CONDITIONS = [
       'Analgesia por peso. Trauma com história que não combina pede olhar abuso.'
     ],
     note: 'Reutiliza o protocolo de trauma ocular do Pronto-socorro.'
+  },
+  {
+    id: 'uti-neonatal',
+    icon: '👶',
+    name: 'UTI neonatal — primeiro atendimento',
+    aliases: ['uti neonatal', 'nicu', 'prematuro', 'desconforto respiratorio neonatal', 'ictericia neonatal'],
+    summary: 'Calor, via aérea, glicemia e infecção. Esta ficha é o plantão. Não é um formulário completo de UTI neonatal.',
+    doses: ['glicose-neonatal', 'ampicilina-neonatal-sepse', 'gentamicina-neonatal'],
+    steps: [
+      'Secar, aquecer e manter via aérea. Prematuro e recém-nascido grave precisam de incubadora ou berço aquecido e monitor.',
+      'Desconforto respiratório, apneia, gemido ou saturação baixa: oxigênio e suporte, sem atrasar a transferência para a unidade neonatal.',
+      'Glicemia. Hipoglicemia sintomática: glicose 10% 2 mL/kg EV, não o bolus de 5 mL/kg da criança maior.',
+      'Suspeita de infecção: abrir sepse neonatal. Convulsão, fontanela ou líquor alterado: abrir meningite neonatal.',
+      'Icterícia nas primeiras 24 h, distensão com sangue nas fezes ou choque: unidade neonatal. Não improvisar droga de UTI fora do protocolo do serviço.'
+    ],
+    note: 'Orientação de plantão. Ventilação, surfactante, nutrição parenteral e drogas vasoativas seguem o protocolo da UTI neonatal.'
+  },
+  {
+    id: 'sepse-neonatal',
+    icon: '🦠',
+    name: 'Sepse neonatal',
+    aliases: ['sepse neonatal', 'infeccao neonatal', 'recem nascido toxemiado'],
+    summary: 'Recém-nascido que mama mal, fica hipotérmico, geme ou muda de cor. Cultura e antibiótico sem atrasar. Esquema próprio, diferente da criança maior.',
+    doses: ['ampicilina-neonatal-sepse', 'gentamicina-neonatal', 'cefotaxima-neonatal', 'glicose-neonatal'],
+    steps: [
+      'Sinais: recusa mamária, hipotermia ou febre, gemido, apneia, má perfusão, distensão ou convulsão.',
+      'Hemocultura e glicemia. Líquor se a criança tolerar e houver suspeita de meningite, sem atrasar o antibiótico se estiver grave.',
+      'Termo: ampicilina 50 mg/kg/dose 8/8 h, inclusive depois da primeira semana, mais gentamicina 4 mg/kg/dose 24/24 h.',
+      'Prematuro: o intervalo da ampicilina e da gentamicina é o da unidade, com nível sérico. Não copiar 7 mg/kg/dia da criança maior.',
+      'Choque: volume com cuidado, 10 mL/kg, e suporte. Esta ficha não substitui o protocolo da UTI neonatal.'
+    ],
+    note: 'Doses de plantão para o termo. Prematuridade extrema e droga vasoativa ficam com a unidade neonatal.'
+  },
+  {
+    id: 'meningite-neonatal',
+    icon: '🧠',
+    name: 'Meningite neonatal',
+    aliases: ['meningite neonatal', 'meningite recem nascido'],
+    summary: 'Recém-nascido irritado, hipotônico, com fontanela ou convulsão. Antibiótico em dose meningítica. Não usar a dose de ceftriaxona da criança maior.',
+    doses: ['ampicilina-neonatal-meningite', 'gentamicina-neonatal', 'cefotaxima-neonatal', 'glicose-neonatal'],
+    steps: [
+      'Irritabilidade, hipotonia, mamada fraca, fontanela abaulada, convulsão ou sepse. Medir glicemia.',
+      'Líquor quando estável. Não atrasar antibiótico se o recém-nascido estiver grave.',
+      'Ampicilina meningítica: até 7 dias, 100 mg/kg/dose 8/8 h; de 8 a 28 dias, 75 mg/kg/dose 6/6 h. Gentamicina 4 mg/kg/dose no termo.',
+      'Cefotaxima 50 mg/kg/dose: até 7 dias 12/12 h; de 8 a 28 dias 8/8 h, sobretudo se houver gram-negativo. Evitar ceftriaxona no neonato.',
+      'Não usar a dexametasona da meningite da criança maior como rotina neonatal.'
+    ],
+    note: 'Esquema de plantão do termo. A unidade neonatal ajusta intervalo, nível e duração.'
+  },
+  {
+    id: 'tuberculose',
+    icon: '🫁',
+    name: 'Tuberculose',
+    aliases: ['tuberculose', 'tb', 'tosse prolongada contato tb'],
+    summary: 'Tosse, febre, perda de peso ou contato. Abaixo de 10 anos o esquema é RHZ por faixa de peso. Notificar e tratar contactantes.',
+    psId: 'tuberculose',
+    doses: ['rhz-pediatrico'],
+    steps: [
+      'Suspeitar se tosse por mais de 2–3 semanas, febre, sudorese, perda de peso ou contato com adulto com tuberculose.',
+      'Menor de 10 anos e 4–24 kg: RHZ dispersível. 12 kg, por exemplo, usa 3 comprimidos ao dia na fase intensiva.',
+      'Abaixo de 4 kg: rifampicina 15 mg/kg, isoniazida 10 mg/kg e pirazinamida 35 mg/kg, em apresentações separadas.',
+      'A partir de 10 anos: esquema RHZE do adolescente. Meningoencefálica e osteoarticular: manutenção por 10 meses.',
+      'Tuberculose pulmonar não grave, de 3 meses a 16 anos, pode ter esquema encurtado conforme a nota do Ministério da Saúde. Confirmar no serviço de TB.'
+    ],
+    note: 'O protocolo de tuberculose do Pronto-socorro cita o esquema adulto. Na criança, usar a faixa de peso desta ficha.'
+  },
+  {
+    id: 'hiv-pediatrico',
+    icon: '🩺',
+    name: 'HIV na criança',
+    aliases: ['hiv', 'aids', 'crianca vivendo com hiv', 'pneumocistose'],
+    summary: 'Febre, pneumonia, diarreia prolongada ou candidíase que não melhora. Não iniciar esquema completo no plantão sem o serviço de referência. Exposição recente: ficha de profilaxia.',
+    doses: ['dolutegravir', 'smx-tmp-pcp'],
+    steps: [
+      'Pensar em HIV se houver infecção de repetição, candidíase persistente, pneumonia grave, déficit de crescimento ou mãe vivendo com HIV.',
+      'Criança já em tratamento: não suspender antirretroviral por causa de vômito ou internação sem orientação do serviço.',
+      'Dolutegravir segue a faixa de peso do PCDT. Em 12 kg, a dose dispersível é 20 mg uma vez ao dia.',
+      'Suspeita de pneumocistose: sulfametoxazol-trimetoprima 15–20 mg/kg/dia do componente trimetoprima, não a dose de 12/12 h nem a profilaxia, e oxigênio.',
+      'Diagnóstico novo: testar, proteger exposição e encaminhar. A terapia inicial é montada com o serviço de HIV, no mesmo dia se possível.'
+    ],
+    note: 'Esta ficha não é o PCDT completo de HIV. Profilaxia após exposição está na ficha de violência sexual.'
+  },
+  {
+    id: 'neutropenia-febril',
+    icon: '🩸',
+    name: 'Febre na criança com câncer',
+    aliases: ['neutropenia febril', 'febre oncologica', 'quimioterapia febre'],
+    summary: 'Febre durante quimioterapia é emergência. Cultura e antibiótico na primeira hora. Não esperar o hemograma para começar se a criança estiver grave.',
+    doses: ['cefepima', 'piperacilina-tazobactam', 'vancomicina', 'dipirona'],
+    steps: [
+      'Febre ≥ 38 °C em criança com câncer ou neutropenia. Procurar foco sem exame retal e sem atrasar o antibiótico.',
+      'Hemocultura, inclusive do cateter se houver, e antibiótico em até 1 h. Cefepima 50 mg/kg/dose 8/8 h, máx. 2 g, ou piperacilina-tazobactam.',
+      'Vancomicina não entra de rotina. Considerar se houver cateter infectado, pele, pneumonia ou instabilidade, junto do esquema do serviço.',
+      'Choque: volume e suporte. Antitérmico não substitui antibiótico. Internar.',
+      'Mucosite grave: analgesia e cuidado com anaeróbio conforme o protocolo de oncologia.'
+    ],
+    note: 'Conduta de plantão. O protocolo fino de neutropenia é o do serviço de oncologia pediátrica.'
+  },
+  {
+    id: 'emergencia-psiquiatrica',
+    icon: '🧠',
+    name: 'Emergência psiquiátrica',
+    aliases: ['agitacao', 'suicidio', 'ideacao suicida', 'psicose', 'emergencia psiquiatrica'],
+    summary: 'Agitação, risco de suicídio ou psicose. Segurança primeiro. Excluir causa orgânica. Remédio só se houver risco e a conversa não bastar.',
+    doses: ['midazolam-agitacao', 'glicose-10'],
+    steps: [
+      'Garantir que a criança, a equipe e a família estejam seguras. Retirar meios de dano. Não deixar sozinha se houver risco de suicídio.',
+      'Glicemia, oxigênio e exame. Delirium, intoxicação, trauma e infecção podem parecer quadro psiquiátrico.',
+      'Agitação: falar baixo, reduzir estímulo e oferecer presença conhecida. Contenção só se houver risco imediato, pelo tempo mínimo.',
+      'Se precisar de remédio: midazolam 0,1 mg/kg IM, máx. 5 mg, com monitor de respiração. Não usar a dose de convulsão.',
+      'Ideação suicida, psicose ou agitação que não cede: avaliação de saúde mental e não liberar sem plano seguro.'
+    ],
+    note: 'Não há ficha de emergência psiquiátrica pediátrica no Pronto-socorro. Antipsicótico, se o serviço usar, segue o protocolo local.'
+  },
+  {
+    id: 'malaria',
+    icon: '🦟',
+    name: 'Malária',
+    aliases: ['malaria', 'febre amazonia', 'plasmodium'],
+    summary: 'Febre depois de área de transmissão. Gota espessa ou teste rápido. Grave: artesunato. O esquema muda com a espécie.',
+    psId: 'malaria',
+    doses: ['artesunato', 'cloroquina', 'primaquina', 'paracetamol', 'dipirona', 'glicose-10'],
+    steps: [
+      'Febre, calafrio, cefaleia e viagem ou moradia em área de malária. Confirmar com exame parasitológico.',
+      'Grave: prostração, convulsão, icterícia, sangramento, anemia importante ou vômito que impede remédio. Artesunato: abaixo de 20 kg, 3 mg/kg/dose; a partir de 20 kg, 2,4 mg/kg/dose, em 0, 12 e 24 h.',
+      'Vivax não complicada, a partir de 10 kg e 1 ano: cloroquina 10 mg/kg no dia 1 e 7,5 mg/kg nos dias 2 e 3. Abaixo de 10 kg ou de 1 ano: não usar cloroquina; o guia indica ASMQ ou AL.',
+      'Cura radical do vivax: G6PD a partir de 2 anos e 10 kg. Tafenoquina só com G6PD alta. G6PD intermediária, ou criança menor: primaquina 0,5 mg/kg/dia por 7 dias. G6PD baixa: esquema semanal. Primaquina não entra abaixo de 6 meses nem abaixo de 5 kg.',
+      'Falciparum não complicado: artesunato-mefloquina por faixa de peso do Ministério da Saúde, mais primaquina 0,5 mg/kg no dia 1, exceto menor de 6 meses ou abaixo de 5 kg.',
+      'Gestante não usa primaquina nem tafenoquina. Conferir a tabela do guia antes de dispensar.'
+    ],
+    note: 'Doses: Guia de tratamento da malária no Brasil, Ministério da Saúde. O protocolo do Pronto-socorro completa o adulto.'
+  },
+  {
+    id: 'violencia-sexual',
+    icon: '🛡️',
+    name: 'Profilaxia após violência sexual',
+    aliases: ['violencia sexual', 'pep', 'abuso sexual', 'profilaxia hiv'],
+    summary: 'Acolher, examinar sem repetir trauma e avaliar profilaxia em até 72 h. Notificar. A criança não precisa relatar de novo para cada profissional.',
+    psId: 'violencia-sexual-pep',
+    doses: ['dolutegravir', 'ceftriaxona-pep', 'azitromicina-pep', 'benzatina-pep', 'metronidazol-pep'],
+    steps: [
+      'Atendimento em local reservado. Tratar lesão, dor e risco imediato. Exame genital só o necessário, de preferência uma vez.',
+      'HIV: PEP se a exposição foi há menos de 72 h e o teste rápido for não reagente. Duração 28 dias. Esquema por idade e peso do PCDT.',
+      'De 4 semanas a 6 anos: zidovudina, lamivudina e dolutegravir dispersível por faixa de peso. Acima de 6 anos e 20 kg: dolutegravir 50 mg, com tenofovir só a partir de 35 kg.',
+      'IST, abaixo de 45 kg: ceftriaxona 125 mg IM, azitromicina 20 mg/kg VO até 1 g, benzatina 50.000 UI/kg IM até 2.400.000 UI, e metronidazol 15 mg/kg/dia 8/8 h por 7 dias.',
+      'Adolescente: teste de gravidez e anticoncepção de emergência se indicada. Notificação e rede de proteção. Hepatite B conforme vacina e imunoglobulina do protocolo.'
+    ],
+    note: 'Doses: PCDT de profilaxia pós-exposição do Ministério da Saúde. O protocolo do Pronto-socorro traz o esquema adulto.'
+  },
+  {
+    id: 'abscesso-dentario',
+    icon: '🦷',
+    name: 'Abscesso dentário',
+    aliases: ['abscesso dentario', 'dor de dente', 'inchaco no rosto dente'],
+    summary: 'Dor de dente com inchaço. O tratamento é dentário. Antibiótico só se houver febre, celulite ou sinal sistêmico. Trismo ou falta de ar: emergência.',
+    doses: ['amoxicilina', 'amox-clav', 'dipirona', 'paracetamol', 'ibuprofeno'],
+    steps: [
+      'Dor, cárie, fístula ou inchaço da gengiva ou da face. Analgesia por peso.',
+      'Sem febre e sem celulite: dentista em 24–48 h. Antibiótico não substitui a drenagem.',
+      'Febre, celulite ou criança que não chega ao dentista no mesmo dia: amoxicilina 50 mg/kg/dia, máx. 3 g/dia, a mesma da calculadora.',
+      'Inchaço que avança, falha ou infecção mais extensa: amoxicilina-clavulanato 45 mg/kg/dia.',
+      'Trismo, voz abafada, falta de ar, inchaço abaixo da mandíbula ou toxemia: via aérea, antibiótico venoso e cirurgia bucomaxilofacial.'
+    ],
+    note: 'Não há ficha própria no Pronto-socorro. A dose oral, quando indicada, é a da calculadora pediátrica.'
   }
 ];
 

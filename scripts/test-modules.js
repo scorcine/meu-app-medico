@@ -404,7 +404,7 @@ try {
     } else fail('UI · Pediatria benzatina', benz30Html.slice(0, 120) + ' / ' + benz31Html.slice(0, 120));
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas');
     const listHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml) && /Meningite bacteriana/.test(listHtml) && /Cetoacidose diabética/.test(listHtml) && /Escorpionismo/.test(listHtml) && /Coqueluche/.test(listHtml) && /Acidente por aranha/.test(listHtml) && /Leptospirose/.test(listHtml) && /Estenose hipertrófica de piloro/.test(listHtml)) {
+    if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml) && /Meningite bacteriana/.test(listHtml) && /Cetoacidose diabética/.test(listHtml) && /Escorpionismo/.test(listHtml) && /Coqueluche/.test(listHtml) && /Acidente por aranha/.test(listHtml) && /Leptospirose/.test(listHtml) && /Estenose hipertrófica de piloro/.test(listHtml) && /Sepse neonatal/.test(listHtml) && /Tuberculose/.test(listHtml) && /Malária/.test(listHtml) && /Abscesso dentário/.test(listHtml) && /Profilaxia após violência sexual/.test(listHtml)) {
       pass('UI · Pediatria lista', 'alergia, otite, escabiose e condições novas');
     } else fail('UI · Pediatria lista', listHtml.slice(0, 180) || 'vazio');
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'meningite');
@@ -427,6 +427,21 @@ try {
     if (/Cefazolina/.test(doseNovaHtml) && /Macrogol/.test(doseNovaHtml) && /Carvão ativado/.test(doseNovaHtml) && /33 mg\/kg/.test(doseNovaHtml)) {
       pass('UI · Pediatria doses novas', 'cefazolina, macrogol e carvão');
     } else fail('UI · Pediatria doses novas', doseNovaHtml.slice(0, 180) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'tuberculose');
+    const tbHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/3 comprimidos RHZ/.test(tbHtml) && /RHZ pediátrico/.test(tbHtml)) {
+      pass('UI · Pediatria tuberculose', 'RHZ 3 comprimidos em 12 kg');
+    } else fail('UI · Pediatria tuberculose', tbHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'sepse-neonatal');
+    const sepseHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/50 mg\/kg\/dose/.test(sepseHtml) && /4 mg\/kg/.test(sepseHtml) && /Ampicilina — sepse neonatal · 600 mg\/dose/.test(sepseHtml) && /Gentamicina — neonato a termo · 48 mg\/dose/.test(sepseHtml)) {
+      pass('UI · Pediatria sepse neonatal', 'ampicilina 50 mg/kg e gentamicina 4 mg/kg');
+    } else fail('UI · Pediatria sepse neonatal', sepseHtml.slice(0, 240) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'malaria');
+    const malariaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/3 mg\/kg/.test(malariaHtml) && /Artesunato — malária grave · 36 mg\/dose/.test(malariaHtml)) {
+      pass('UI · Pediatria malária', 'artesunato 3 mg/kg abaixo de 20 kg');
+    } else fail('UI · Pediatria malária', malariaHtml.slice(0, 240) || 'vazio');
     if (typeof pedHubShowTab === 'function') pedHubShowTab('emergencias', 'anafilaxia-ped');
     const emergHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
     if (/Adrenalina IM 0,01 mg\/kg/.test(emergHtml)) pass('UI · Pediatria emergência', 'anafilaxia OK');
