@@ -414,13 +414,14 @@ function pedRenderEmergency (patient) {
   }
 
   const epiMg = 0.01 * peso;
+  const epiMlPcr = peso * 0.1;
   const epiMlIm = peso * 0.01;
   const choque2 = 2 * peso;
   const choque4 = 4 * peso;
-  const glu10 = 0.5 * peso;
+  const glu10 = 5 * peso;
 
   const emergRx = [
-    { nome: 'Adrenalina PCR (IV/IO)', rx: `${pedFmt(epiMlIm, 1)} mL (1:10.000) = ${pedFmt(epiMg, 2)} mg · repetir q3–5 min` },
+    { nome: 'Adrenalina PCR (IV/IO)', rx: `${pedFmt(epiMlPcr, 1)} mL (1:10.000) = ${pedFmt(epiMg, 2)} mg · repetir q3–5 min` },
     { nome: 'Adrenalina anafilaxia (IM)', rx: `${pedFmt(epiMlIm, 2)} mL IM (1:1.000) = ${pedFmt(epiMg, 2)} mg` },
     { nome: 'Choque 1º / 2º+', rx: `${Math.round(choque2)} J (2 J/kg) · ${Math.round(choque4)} J (4 J/kg)` },
     { nome: 'Glicose 10% (hipoglicemia)', rx: `${pedFmt(glu10, 0)} mL IV (5 mL/kg)` }
@@ -463,7 +464,7 @@ function pedCalcRun () {
     return;
   }
 
-  const activeTab = document.querySelector('.ped-calc-tab--active')?.dataset.pedTab || 'meds';
+  const activeTab = document.querySelector('#ped-calc-wrap .ped-calc-tab--active')?.dataset.pedTab || 'meds';
   let html = '';
 
   if (activeTab === 'dose') {
@@ -488,11 +489,12 @@ function pedCalcRun () {
 }
 
 function pedSwitchTab (tabId) {
-  document.querySelectorAll('.ped-calc-tab').forEach(btn => {
+  const root = document.getElementById('ped-calc-wrap') || document;
+  root.querySelectorAll('.ped-calc-tab').forEach(btn => {
     btn.classList.toggle('ped-calc-tab--active', btn.dataset.pedTab === tabId);
     btn.setAttribute('aria-selected', btn.dataset.pedTab === tabId ? 'true' : 'false');
   });
-  document.querySelectorAll('.ped-calc-panel').forEach(panel => {
+  root.querySelectorAll('.ped-calc-panel').forEach(panel => {
     panel.hidden = panel.dataset.pedPanel !== tabId;
   });
   pedCalcRun();
@@ -503,7 +505,7 @@ function initPediatricCalcPanel () {
   if (!wrap || wrap.dataset.pedBound) return;
   wrap.dataset.pedBound = '1';
 
-  document.querySelectorAll('.ped-calc-tab').forEach(btn => {
+  wrap.querySelectorAll('.ped-calc-tab').forEach(btn => {
     btn.addEventListener('click', () => pedSwitchTab(btn.dataset.pedTab));
   });
 

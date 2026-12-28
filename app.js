@@ -114,6 +114,7 @@ function initAppCore (user) {
       initConsultas();
       initNovoAtendimento();
       initFerramentas();
+      if (typeof initPediatria === 'function') initPediatria();
       initFlashcards();
       if (typeof initSuportePlantao === 'function') initSuportePlantao();
       initBackup();
@@ -193,12 +194,23 @@ function showSection (sectionId) {
   if (sectionId === 'novo-atendimento' && typeof novoAtendimentoOnSectionShow === 'function') novoAtendimentoOnSectionShow();
   if (sectionId === 'perfil' && typeof backupMaybePromptFirstUse === 'function') backupMaybePromptFirstUse();
   if (sectionId === 'suporte-plantao' && typeof medhubOnSupportSectionShow === 'function') medhubOnSupportSectionShow();
-  if (sectionId === 'calc-pediatrica' && typeof initPediatricCalcPanel === 'function') {
-    initPediatricCalcPanel();
+  if (sectionId === 'calc-pediatrica') {
+    const calcHome = document.getElementById('ped-calc-home');
+    const calcWrap = document.getElementById('ped-calc-wrap');
+    if (calcHome && calcWrap && calcWrap.parentElement !== calcHome) calcHome.appendChild(calcWrap);
+    if (typeof initPediatricCalcPanel === 'function') initPediatricCalcPanel();
     if (typeof medhubRenderPedAppPromo === 'function') {
       medhubRenderPedAppPromo(document.getElementById('medhub-ped-scope-banner'), 'banner');
       medhubRenderPedAppPromo(document.getElementById('medhub-ped-app-footer'), 'footer');
     }
+    document.querySelectorAll('#section-calc-pediatrica [data-section="pediatria"]').forEach(btn => {
+      if (btn.dataset.pedBound) return;
+      btn.dataset.pedBound = '1';
+      btn.addEventListener('click', () => showSection('pediatria'));
+    });
+  }
+  if (sectionId === 'pediatria' && typeof initPediatria === 'function') {
+    initPediatria();
   }
 
   if (typeof medhubCloseAppMobileNav === 'function') medhubCloseAppMobileNav();

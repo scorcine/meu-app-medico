@@ -14,10 +14,17 @@ const FERRAMENTAS_ITEMS = [
   { section: 'anamnese', icon: '📝', name: 'Anamnese', desc: 'Guia clínico local para queixa → protocolo → prescrição.' },
   { section: 'consultas', icon: '📅', name: 'Atendimentos realizados', desc: 'Pacientes finalizados com resumo, PDF e sincronização criptografada.' },
   {
-    section: 'calc-pediatrica',
+    section: 'pediatria',
     icon: '👶',
+    name: 'Pediatria',
+    desc: 'Atendimento pediátrico: emergências, doses por kg, sinais vitais e calculadora.',
+    pediatricAux: false
+  },
+  {
+    section: 'calc-pediatrica',
+    icon: '🧮',
     name: 'Calculadora pediátrica',
-    desc: 'Complemento rápido por peso/idade — o MedHub principal é voltado ao adulto.',
+    desc: 'Doses por peso/idade, hidratação e emergência — também dentro da aba Pediatria.',
     pediatricAux: true
   },
   {
@@ -41,6 +48,12 @@ function initHomeNovoPaciente () {
   if (!btn || btn.dataset.bound) return;
   btn.dataset.bound = '1';
   btn.addEventListener('click', () => medhubOpenHomeSection('novo-atendimento'));
+
+  const pedBtn = document.getElementById('home-abrir-pediatria');
+  if (pedBtn && !pedBtn.dataset.bound) {
+    pedBtn.dataset.bound = '1';
+    pedBtn.addEventListener('click', () => medhubOpenHomeSection('pediatria'));
+  }
 }
 
 function initFerramentas () {

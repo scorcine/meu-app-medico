@@ -30,9 +30,9 @@ const MEDHUB_META = {
 
 const MEDHUB_PED_APP = {
   name: 'MedHub Pediatria',
-  url: 'https://medhub-pediatria.vercel.app',
-  comingSoon: true,
-  description: 'Protocolos, doses, calculadoras e prescrição pensados 100% para o atendimento pediátrico — app dedicado, separado deste MedHub (adulto).'
+  url: 'app.html#pediatria',
+  comingSoon: false,
+  description: 'Aba Pediatria neste MedHub: emergências, doses por kg (oral e endovenosa), sinais vitais e a calculadora pediátrica. O restante do app segue o fluxo adulto.'
 };
 
 /** Parceiros autorizados a embutir páginas /embed/* via iframe */
@@ -57,9 +57,9 @@ function medhubRenderPedAppPromo (container, variant) {
   if (v === 'banner') {
     container.innerHTML = `
       <div class="medhub-adult-scope-banner" role="note">
-        <p class="medhub-adult-scope-title">👨‍⚕️ Este MedHub é voltado ao atendimento de <strong>clínica médica do adulto</strong></p>
-        <p>A calculadora abaixo é um <strong>complemento pontual</strong> para pediatria na urgência — não substitui um app pediátrico completo.</p>
-        <p class="medhub-adult-scope-link-line">${MEDHUB_PED_APP.comingSoon ? 'Em desenvolvimento:' : 'App dedicado:'} ${linkInner}</p>
+        <p class="medhub-adult-scope-title">👨‍⚕️ O fluxo principal deste MedHub continua sendo <strong>clínica médica do adulto</strong></p>
+        <p>Para criança, use a aba <strong>Pediatria</strong> — emergências, doses por kg e esta calculadora no mesmo lugar.</p>
+        <p class="medhub-adult-scope-link-line"><button type="button" class="btn-outline" data-section="pediatria">Abrir aba Pediatria</button></p>
       </div>`;
     return;
   }
@@ -68,10 +68,7 @@ function medhubRenderPedAppPromo (container, variant) {
     <aside class="medhub-ped-app-footer" aria-label="App pediátrico MedHub">
       <h3>👶 ${MEDHUB_PED_APP.name}</h3>
       <p>${MEDHUB_PED_APP.description}</p>
-      ${MEDHUB_PED_APP.comingSoon
-    ? `<p class="medhub-ped-app-soon-note">Estamos preparando o app pediátrico completo. Enquanto isso, use a calculadora acima como apoio rápido neste MedHub (adulto).</p>
-           <span class="btn btn-outline medhub-ped-app-btn medhub-ped-app-btn--soon">${MEDHUB_PED_APP.name} — em breve</span>`
-    : `<a href="${MEDHUB_PED_APP.url}" target="_blank" rel="noopener noreferrer" class="btn medhub-ped-app-btn">Abrir ${MEDHUB_PED_APP.name} ↗</a>`}
+      <button type="button" class="btn medhub-ped-app-btn" data-section="pediatria">Abrir aba Pediatria</button>
     </aside>`;
 }
 

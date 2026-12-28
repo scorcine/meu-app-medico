@@ -189,7 +189,7 @@ const SCRIPTS = [
   'med-apresentacoes-vo.js', 'receituario-data.js', 'receituario-ps-bridge.js', 'user-profile.js', 'receituario.js',
   'exames-data.js', 'exames.js', 'interpretacao-exame-data.js', 'interpretacao-exame.js',
   'pacientes.js', 'consultas.js', 'anamnese.js', 'legal-content.js', 'compliance.js', 'ferramentas.js', 'backup.js',
-  'medhub-config.js', 'pediatric-calc-panel.js', 'app.js'
+  'medhub-config.js', 'pediatric-calc-panel.js', 'pediatria-content.js', 'pediatria.js', 'app-search.js', 'app.js'
 ];
 
 const UI = [
@@ -360,7 +360,109 @@ try {
     if (pedRes && !pedRes.hidden && /Como prescrever|ampola 4 mg\/2 mL|Ondansetrona/i.test(pedRes.innerHTML)) {
       pass('UI · Calc pediátrica meds', 'prescrição prática OK');
     } else fail('UI · Calc pediátrica meds', 'sem prescrição prática');
+    if (typeof pedSwitchTab === 'function') pedSwitchTab('emerg');
+    const emergCalc = document.getElementById('ped-calc-result')?.innerHTML || '';
+    if (/1,2 mL \(1:10\.000\)/.test(emergCalc) && /60 mL/.test(emergCalc)) {
+      pass('UI · Calc pediátrica emergência', 'PCR 1,2 mL e G10% 60 mL');
+    } else fail('UI · Calc pediátrica emergência', emergCalc.slice(0, 180) || 'vazio');
+    if (typeof pedSwitchTab === 'function') pedSwitchTab('meds');
   }
+
+  showSection('pediatria');
+  if (document.getElementById('section-pediatria') && document.getElementById('ped-hub-peso')) {
+    pass('UI · Pediatria', 'aba OK');
+  } else fail('UI · Pediatria', 'seção ausente');
+  const hubPeso = document.getElementById('ped-hub-peso');
+  const hubAnos = document.getElementById('ped-hub-idade-anos');
+  if (hubPeso) {
+    hubPeso.value = '12';
+    if (hubAnos) hubAnos.value = '3';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const doseHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Adrenalina — PCR/.test(doseHtml) && /1,2 mL de 1:10.000|1,2 mL/.test(doseHtml) && /Amoxicilina/.test(doseHtml) && /60 mL de G10%/.test(doseHtml) && /Penicilina G benzatina/.test(doseHtml) && /Loratadina/.test(doseHtml) && /60 mg\/dia nos dias 2–5/.test(doseHtml) && /14 gotas/.test(doseHtml) && /suspensão 2,4 mL/.test(doseHtml)) {
+      pass('UI · Pediatria doses', '12 kg calcula adrenalina, glicose, oral e sintomáticos');
+    } else fail('UI · Pediatria doses', doseHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'escabiose');
+    const condHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Escabiose/.test(condHtml) && /Permetrina/.test(condHtml) && /0,5 mg\/kg/.test(condHtml) && /0,05 mg\/kg/.test(condHtml) && !/doses adultas/.test(condHtml) && /data-ped-open-ps="escabiose"/.test(condHtml)) {
+      pass('UI · Pediatria doenças', 'escabiose com anti-histamínico pediátrico');
+    } else fail('UI · Pediatria doenças', condHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'faringoamigdalite');
+    const faringeHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/máx\. 3 g\/dia/.test(faringeHtml) && /até 30 kg/i.test(faringeHtml) && /600\.000 UI/.test(faringeHtml) && !/1 g\/dia/.test(faringeHtml) && !/27 kg/.test(faringeHtml) && !/AIDPI/.test(faringeHtml)) {
+      pass('UI · Pediatria faringite', 'amoxicilina 3 g/dia e benzatina no corte de 30 kg');
+    } else fail('UI · Pediatria faringite', faringeHtml.slice(0, 240) || 'vazio');
+    hubPeso.value = '30';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const benz30Html = document.querySelector('[data-ped-drug="benzilpenicilina-benzatina"]')?.textContent || '';
+    hubPeso.value = '30.1';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const benz31Html = document.querySelector('[data-ped-drug="benzilpenicilina-benzatina"]')?.textContent || '';
+    hubPeso.value = '12';
+    if (/600\.000/.test(benz30Html) && /1\.200\.000/.test(benz31Html)) {
+      pass('UI · Pediatria benzatina', '30 kg fica em 600.000 UI');
+    } else fail('UI · Pediatria benzatina', benz30Html.slice(0, 120) + ' / ' + benz31Html.slice(0, 120));
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas');
+    const listHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml) && /Meningite bacteriana/.test(listHtml) && /Cetoacidose diabética/.test(listHtml) && /Escorpionismo/.test(listHtml) && /Coqueluche/.test(listHtml) && /Acidente por aranha/.test(listHtml) && /Leptospirose/.test(listHtml) && /Estenose hipertrófica de piloro/.test(listHtml) && /Sepse neonatal/.test(listHtml) && /Tuberculose/.test(listHtml) && /Malária/.test(listHtml) && /Abscesso dentário/.test(listHtml) && /Profilaxia após violência sexual/.test(listHtml)) {
+      pass('UI · Pediatria lista', 'alergia, otite, escabiose e condições novas');
+    } else fail('UI · Pediatria lista', listHtml.slice(0, 180) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'meningite');
+    const meningiteHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/100 mg\/kg\/dia/.test(meningiteHtml) && /0,15 mg\/kg/.test(meningiteHtml) && /Ceftriaxona — meningite · 600 mg\/dose/.test(meningiteHtml) && /1,8 mg/.test(meningiteHtml) && !/Dexametasona — crupe/.test(meningiteHtml) && !/mg\/dia \(calculadora\)/.test(meningiteHtml)) {
+      pass('UI · Pediatria meningite', 'ceftriaxona 100 mg/kg/dia e dexametasona 0,15 mg/kg');
+    } else fail('UI · Pediatria meningite', meningiteHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'escorpionismo');
+    const escorpHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/3 frascos/.test(escorpHtml) && /6 frascos/.test(escorpHtml) && /dipirona por peso/.test(escorpHtml)) {
+      pass('UI · Pediatria escorpião', 'soro 3 ou 6 frascos e analgesia por peso');
+    } else fail('UI · Pediatria escorpião', escorpHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'cad-pediatrica');
+    const cadHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/0,05–0,1 U\/kg\/h/.test(cadHtml) && /Não fazer bolus/.test(cadHtml) && /Insulina regular/.test(cadHtml)) {
+      pass('UI · Pediatria cetoacidose', 'insulina sem bolus');
+    } else fail('UI · Pediatria cetoacidose', cadHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const doseNovaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Cefazolina/.test(doseNovaHtml) && /Macrogol/.test(doseNovaHtml) && /Carvão ativado/.test(doseNovaHtml) && /33 mg\/kg/.test(doseNovaHtml)) {
+      pass('UI · Pediatria doses novas', 'cefazolina, macrogol e carvão');
+    } else fail('UI · Pediatria doses novas', doseNovaHtml.slice(0, 180) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'tuberculose');
+    const tbHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/3 comprimidos RHZ/.test(tbHtml) && /RHZ pediátrico/.test(tbHtml)) {
+      pass('UI · Pediatria tuberculose', 'RHZ 3 comprimidos em 12 kg');
+    } else fail('UI · Pediatria tuberculose', tbHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'sepse-neonatal');
+    const sepseHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/50 mg\/kg\/dose/.test(sepseHtml) && /4 mg\/kg/.test(sepseHtml) && /Ampicilina — sepse neonatal · 600 mg\/dose/.test(sepseHtml) && /Gentamicina — neonato a termo · 48 mg\/dose/.test(sepseHtml)) {
+      pass('UI · Pediatria sepse neonatal', 'ampicilina 50 mg/kg e gentamicina 4 mg/kg');
+    } else fail('UI · Pediatria sepse neonatal', sepseHtml.slice(0, 240) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'malaria');
+    const malariaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/3 mg\/kg/.test(malariaHtml) && /Artesunato — malária grave · 36 mg\/dose/.test(malariaHtml)) {
+      pass('UI · Pediatria malária', 'artesunato 3 mg/kg abaixo de 20 kg');
+    } else fail('UI · Pediatria malária', malariaHtml.slice(0, 240) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('emergencias', 'anafilaxia-ped');
+    const emergHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Adrenalina IM 0,01 mg\/kg/.test(emergHtml)) pass('UI · Pediatria emergência', 'anafilaxia OK');
+    else fail('UI · Pediatria emergência', 'anafilaxia ausente');
+  }
+  if (typeof medhubSearchRun === 'function') {
+    const hits = medhubSearchRun('pediatria', 8);
+    if (hits.some(h => /Pediatria/i.test(h.title) || h.module === 'Pediatria')) pass('Busca · Pediatria', hits.length + ' resultados');
+    else fail('Busca · Pediatria', 'sem resultado');
+    const doseHits = medhubSearchRun('adrenalina pediatrica', 8);
+    if (doseHits.length) pass('Busca · dose pediátrica', doseHits[0].title);
+    else fail('Busca · dose pediátrica', 'sem resultado');
+    const condHits = medhubSearchRun('escabiose pediatria', 8);
+    const condHit = condHits.find(h => /Pediatria — Escabiose/i.test(h.title));
+    if (condHit) pass('Busca · doença pediátrica', condHit.title);
+    else fail('Busca · doença pediátrica', condHits.map(h => h.title).join(' | ') || 'sem resultado');
+  }
+  showSection('pronto-socorro');
+  if ((document.getElementById('ps-condition-grid')?.children?.length || 0) >= 50) {
+    pass('UI · adulto após Pediatria', 'PS intacto');
+  } else fail('UI · adulto após Pediatria', 'grade PS vazia');
 } catch (e) {
   fail('jsdom', e.message);
 }

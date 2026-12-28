@@ -13,7 +13,8 @@ const MEDHUB_SEARCH_EXTRAS = {
   tep: 'embolia pulmonar tromboembolismo',
   tvp: 'trombose venosa profunda',
   hiponatremia: 'sodio baixo nacl 3% salina hipertonica siadh mielinolise reposicao de sodio',
-  anafilaxia: 'alergia urticaria epinefrina adrenalina'
+  anafilaxia: 'alergia urticaria epinefrina adrenalina',
+  pediatria: 'pediatria crianca pediatrico lactente neonato dose por kg emergencia pediatrica'
 };
 
 let medhubSearchIndex = null;
@@ -219,14 +220,39 @@ function medhubSearchBuildIndex () {
                 return (a.calculators || []).includes(id);
               });
               if (!areaMatch) return;
-              const section = areaMatch.linkSection || 'calc-essenciais';
-              showSection(section);
-              if (section === 'calc-pediatrica') return;
+              showSection('calc-essenciais');
               showCalcArea(areaMatch.id);
               showCalcTool(id);
             };
           })(calcId)
         });
+      });
+    });
+  }
+
+  if (typeof pedSearchCatalog === 'function') {
+    pedSearchCatalog().forEach(function (entry) {
+      medhubSearchAdd(items, {
+        module: 'Pediatria',
+        moduleOrder: 1.5,
+        icon: '👶',
+        title: entry.title,
+        subtitle: 'Atendimento pediátrico',
+        keywords: medhubSearchNorm(entry.keywords || entry.title),
+        go: (function (item) {
+          return function () {
+            if (typeof pediatriaOpen === 'function') {
+              pediatriaOpen({
+                tab: item.tab,
+                emergencyId: item.emergencyId,
+                drugId: item.drugId,
+                conditionId: item.conditionId
+              });
+            } else {
+              showSection('pediatria');
+            }
+          };
+        })(entry)
       });
     });
   }

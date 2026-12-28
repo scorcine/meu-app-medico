@@ -17,8 +17,8 @@
   <meta name="apple-mobile-web-app-title" content="MedHub">
   <link rel="apple-touch-icon" href="/assets/icons/icon-192.png?v=icon-v2">
   <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="style.css?v=sedacao-diluicoes-v3">
-  <link rel="stylesheet" href="app-mobile.css?v=brand-name-v1">
+  <link rel="stylesheet" href="style.css?v=pediatria-v6">
+  <link rel="stylesheet" href="app-mobile.css?v=pediatria-v6">
   <script defer src="calculators-risco.js"></script>
   <script defer src="calculators-cardio.js"></script>
   <script defer src="calculators-pneumo.js?v=sedacao-diluicoes-v3"></script>
@@ -27,8 +27,10 @@
   <script defer src="calculators-endocrino.js?v=dka-calc-v1"></script>
   <script defer src="calculators-onco.js"></script>
   <script defer src="calculators-obstetricia.js"></script>
-  <script defer src="calculators-pediatria.js?v=pediatrica"></script>
-  <script defer src="pediatric-calc-panel.js?v=ped-v3"></script>
+  <script defer src="calculators-pediatria.js?v=pediatria-v6"></script>
+  <script defer src="pediatric-calc-panel.js?v=pediatria-v6"></script>
+  <script defer src="pediatria-content.js?v=pediatria-v6"></script>
+  <script defer src="pediatria.js?v=pediatria-v6"></script>
   <script defer src="calculators-urgencia.js?v=toxicologia"></script>
   <script defer src="calculators-hemato.js"></script>
   <script defer src="calculators-farma.js"></script>
@@ -41,9 +43,9 @@
   <script defer src="tratamento-hospitalar-content-1.js?v=respiratorio-opcoes-v1"></script>
   <script defer src="tratamento-hospitalar-content-2.js?v=hiponatremia-v1"></script>
   <script defer src="tratamento-hospitalar.js?v=hiponatremia-v1"></script>
-  <script defer src="pronto-socorro-content-1.js?v=fournier-v1"></script>
-  <script defer src="pronto-socorro-content-2.js?v=hiponatremia-v1"></script>
-  <script defer src="pronto-socorro-content-3.js?v=ps-etiology-v4"></script>
+  <script defer src="pronto-socorro-content-1.js?v=pediatria-v6"></script>
+  <script defer src="pronto-socorro-content-2.js?v=pediatria-v6"></script>
+  <script defer src="pronto-socorro-content-3.js?v=pediatria-v6"></script>
   <script defer src="pronto-socorro-content-4.js?v=ps-etiology-v4"></script>
   <script defer src="pronto-socorro-content-5.js?v=fournier-v1"></script>
   <script defer src="ps-drug-meta-gaps.js?v=med-v2-gaps"></script>
@@ -74,9 +76,9 @@
   <script defer src="interpretacao-exame.js?v=atendimento-v3"></script>
   <script defer src="pacientes.js?v=atendimento-v4"></script>
   <script defer src="consultas.js?v=atend-save-v1"></script>
-  <script defer src="medhub-config.js?v=ig-medhubpro-v1"></script>
+  <script defer src="medhub-config.js?v=pediatria-v6"></script>
   <script defer src="suporte-plantao.js?v=support-topic-v1"></script>
-  <script defer src="ferramentas.js?v=support-plantao-v1"></script>
+  <script defer src="ferramentas.js?v=pediatria-v6"></script>
   <script defer src="flashcards/deck-sepse.js?v=fc-v11"></script>
   <script defer src="flashcards/deck-iam.js?v=fc-v11"></script>
   <script defer src="flashcards/deck-avc.js?v=fc-v11"></script>
@@ -94,11 +96,11 @@
   <script defer src="clinical-cloud.js?v=cloud-sync-v1"></script>
   <script defer src="subscription.js?v=support-plantao-v1"></script>
   <script defer src="auth-cloud.js?v=cloud-v21"></script>
-  <script defer src="app-search.js?v=sedacao-doses-v2"></script>
+  <script defer src="app-search.js?v=pediatria-v6"></script>
   <script defer src="medhub-site-config.js?v=atendimentos-menu-v1"></script>
   <script defer src="novo-atendimento.js?v=sedacao-doses-v2"></script>
   <script defer src="app-update-check.js?v=update-check-v1"></script>
-  <script defer src="app.js?v=support-plantao-v1"></script>
+  <script defer src="app.js?v=pediatria-v6"></script>
   <script defer src="auth.js?v=compliance-v1"></script>
   <script defer src="pwa-install.js?v=pwa-v6"></script>
 </head>
@@ -167,6 +169,7 @@
         <button type="button" class="sidebar-link active" data-section="inicio">Início</button>
         <p class="sidebar-group">Atendimento</p>
         <button type="button" class="sidebar-link sidebar-link--primary" data-section="novo-atendimento">➕ Novo paciente</button>
+        <button type="button" class="sidebar-link" data-section="pediatria">👶 Pediatria</button>
         <button type="button" class="sidebar-link" data-section="consultas">Atendimentos realizados</button>
         <!-- Registros do paciente: oculto por enquanto (uso futuro em ambiente hospitalar) -->
         <div id="sidebar-registros-paciente" hidden>
@@ -216,13 +219,13 @@
               <h2>Seja bem-vindo ao <span class="home-hero-brand">MedHub</span></h2>
               <p id="user-greeting" class="home-greeting"></p>
               <p id="home-courtesy-countdown" class="home-courtesy-countdown" hidden role="status"></p>
-              <p class="home-tagline">Apoio clínico no plantão — protocolos, prescrição e calculadoras para <strong>clínica médica do adulto</strong>.</p>
-
+              <p class="home-tagline">Apoio clínico no plantão — protocolos, prescrição e calculadoras para <strong>clínica médica do adulto</strong>. Pediatria fica na aba <strong>Pediatria</strong>.</p>
               <div class="home-hero-cta">
                 <button type="button" class="home-novo-paciente-btn" data-section="novo-atendimento" id="home-novo-paciente">
                   <span class="home-novo-paciente-icon" aria-hidden="true">＋</span>
                   Novo paciente
                 </button>
+                <button type="button" class="btn ped-hub-home-btn" data-section="pediatria" id="home-abrir-pediatria">👶 Pediatria</button>
               </div>
             </div>
           </header>
@@ -843,7 +846,45 @@
         </div>
       </section>
 
+      <section id="section-pediatria" class="content-panel">
+        <div class="card dashboard-card ped-hub-wrap" id="ped-hub-wrap">
+          <p class="ped-hub-kicker">Atendimento pediátrico</p>
+          <h2>Pediatria</h2>
+          <p class="muted">Área dedicada ao plantão pediátrico — emergências, doenças comuns da infância, doses por kg (oral e endovenosa), sinais vitais e a calculadora já existente. O restante do MedHub continua voltado ao adulto.</p>
+
+          <form id="ped-hub-form" class="calc-form ped-calc-form" onsubmit="return false">
+            <div class="ped-calc-patient-row">
+              <div class="ped-calc-field">
+                <label for="ped-hub-peso">Peso (kg)</label>
+                <input id="ped-hub-peso" type="number" step="0.1" min="0.5" max="80" placeholder="Ex.: 12">
+              </div>
+              <div class="ped-calc-field">
+                <label for="ped-hub-idade-anos">Idade (anos)</label>
+                <input id="ped-hub-idade-anos" type="number" step="1" min="0" max="18" placeholder="Ex.: 3">
+              </div>
+              <div class="ped-calc-field ped-calc-field--short">
+                <label for="ped-hub-idade-meses">+ meses</label>
+                <input id="ped-hub-idade-meses" type="number" step="1" min="0" max="11" placeholder="0">
+              </div>
+            </div>
+          </form>
+
+          <div class="ped-calc-tabs ped-hub-tabs" role="tablist" aria-label="Áreas da pediatria">
+            <button type="button" class="ped-calc-tab ped-calc-tab--active" data-ped-hub-tab="inicio" role="tab" aria-selected="true">Visão geral</button>
+            <button type="button" class="ped-calc-tab" data-ped-hub-tab="emergencias" role="tab" aria-selected="false">Emergências</button>
+            <button type="button" class="ped-calc-tab" data-ped-hub-tab="doencas" role="tab" aria-selected="false">Doenças</button>
+            <button type="button" class="ped-calc-tab" data-ped-hub-tab="doses" role="tab" aria-selected="false">Doses / kg</button>
+            <button type="button" class="ped-calc-tab" data-ped-hub-tab="calculadora" role="tab" aria-selected="false">Calculadora</button>
+            <button type="button" class="ped-calc-tab" data-ped-hub-tab="sinais" role="tab" aria-selected="false">Sinais e peso</button>
+          </div>
+
+          <div id="ped-hub-body" class="ped-hub-body"></div>
+          <div id="ped-hub-calc-slot" class="ped-hub-calc-slot"></div>
+        </div>
+      </section>
+
       <section id="section-calc-pediatrica" class="content-panel">
+        <div id="ped-calc-home">
         <div class="card dashboard-card" id="ped-calc-wrap">
           <div id="medhub-ped-scope-banner"></div>
           <h2>Calculadora pediátrica</h2>
@@ -906,6 +947,7 @@
           <div id="ped-calc-result" class="calc-result" hidden></div>
 
           <div id="medhub-ped-app-footer"></div>
+        </div>
         </div>
       </section>
 

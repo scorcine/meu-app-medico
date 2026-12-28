@@ -12111,3 +12111,155 @@ body.app-page .app-content {
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* Aba Pediatria — atendimento dedicado */
+.ped-hub-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.ped-hub-lead {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.ped-hub-patient {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
+  align-items: center;
+  margin: 0.75rem 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+}
+
+.ped-hub-chip {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+.ped-hub-chip--alert {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.ped-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.ped-hub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  text-align: left;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.ped-hub-card:hover {
+  border-color: #0f766e;
+}
+
+.ped-hub-card-icon {
+  font-size: 1.25rem;
+}
+
+.ped-hub-table-wrap {
+  overflow-x: auto;
+  margin: 0.5rem 0 1rem;
+}
+
+.ped-hub-dose-table td {
+  vertical-align: top;
+  font-size: 0.86rem;
+}
+
+.ped-hub-prep {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.ped-hub-row-active {
+  outline: 2px solid #0f766e;
+  background: #f0fdfa;
+}
+
+.ped-hub-score-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.ped-hub-home-btn {
+  background: #0f766e;
+  color: #fff;
+  border: 0;
+}
+
+.ped-hub-calc-slot:empty {
+  display: none;
+}
+
+.ped-hub-dose-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.9rem;
+}
+
+.ped-hub-dose-link {
+  border: 1px solid #99f6e4;
+  background: #f0fdfa;
+  color: #115e59;
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.ped-hub-condition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+[data-theme="dark"] .ped-hub-dose-link {
+  background: var(--bg-surface-muted);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+[data-theme="dark"] .ped-hub-patient,
+[data-theme="dark"] .ped-hub-row-active {
+  background: var(--bg-surface-muted);
+  border-color: var(--border);
+}
+
+@media (max-width: 768px) {
+  .ped-hub-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ped-hub-tabs {
+    gap: 0.3rem;
+  }
+}
