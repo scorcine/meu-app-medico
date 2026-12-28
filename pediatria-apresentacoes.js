@@ -27,8 +27,106 @@ const PED_RX_COMPLAINTS = [
   { id: 'diarreia', label: 'Diarreia', aliases: ['diarreia', 'gastroenterite'], drugs: ['zinco', 'ondansetrona', 'paracetamol'], conditions: ['diarreia'] },
   { id: 'vomito', label: 'Vômitos', aliases: ['vomito', 'vomitos', 'nausea'], drugs: ['ondansetrona', 'bromoprida', 'paracetamol'], conditions: ['vomitos'] },
   { id: 'alergia', label: 'Alergia ou coceira', aliases: ['alergia', 'urticaria', 'prurido', 'coceira', 'alergia ou coceira'], drugs: ['loratadina', 'desloratadina', 'hidroxizina', 'dexclorfeniramina'], conditions: ['alergia-urticaria'] },
-  { id: 'convulsao', label: 'Convulsão', aliases: ['convulsao', 'crise convulsiva'], drugs: ['midazolam-im', 'diazepam', 'paracetamol', 'dipirona'], conditions: ['convulsao-febril'] }
+  { id: 'convulsao', label: 'Convulsão', aliases: ['convulsao', 'crise convulsiva'], drugs: ['midazolam-im', 'diazepam', 'paracetamol', 'dipirona'], conditions: ['convulsao-febril', 'estado-mal'] }
 ];
+
+/* Falas comuns que já apontam para uma ficha desta aba. Não criam dose nova. */
+const PED_RX_EXTRA_WORDINGS = {
+  'alergia-urticaria': ['coceira', 'mancha alergica', 'inchaco alergico'],
+  'anafilaxia-doenca': ['choque alergico', 'reacao alergica grave'],
+  'otite-externa': ['dor ao mexer na orelha', 'ouvido de nadador'],
+  escabiose: ['coceira a noite', 'sarna'],
+  pediculose: ['piolho na cabeca', 'lendeas'],
+  impetigo: ['impigem', 'ferida com crosta', 'crosta de mel'],
+  sinusite: ['sinusite', 'dor no rosto e secrecao'],
+  pneumonia: ['respiracao rapida', 'pneumonia'],
+  'asma-crise': ['chiado no peito', 'falta de ar com chiado'],
+  'bronquiolite-doenca': ['bebe chiando', 'lactente chiando'],
+  'crupe-doenca': ['tosse de cachorro', 'tosse rouca', 'tosse ladrante'],
+  itu: ['dor ao urinar', 'xixi ardendo', 'ardencia ao urinar', 'infeccao de urina', 'infeccao urinaria'],
+  pielonefrite: ['infeccao urinaria com febre', 'dor lombar e febre'],
+  diarreia: ['fezes liquidas', 'intestino solto'],
+  vomitos: ['enjoo', 'vomitando'],
+  constipacao: ['prisao de ventre', 'intestino preso'],
+  parasitoses: ['lombriga', 'bicha', 'lombrigas', 'coceira no anus', 'oxiurose'],
+  'candidiase-oral': ['sapinho', 'placa branca na boca'],
+  conjuntivite: ['olho vermelho', 'remela'],
+  rinite: ['coriza', 'espirros', 'nariz escorrendo'],
+  'gripe-resfriado': ['gripe', 'resfriado'],
+  varicela: ['catapora'],
+  mononucleose: ['amigdalite que nao melhora'],
+  estomatite: ['afta', 'ferida na boca'],
+  'convulsao-febril': ['convulsao com febre', 'crise com febre'],
+  celulite: ['pele vermelha e quente', 'erisipela'],
+  'abscesso-cutaneo': ['furunculo', 'abscesso'],
+  'celulite-periorbitaria': ['olho inchado', 'palpebra inchada'],
+  'dermatite-atopica': ['eczema', 'pele seca'],
+  'dermatite-fraldas': ['assadura'],
+  'mao-pe-boca': ['mao pe boca', 'bolha na mao e no pe'],
+  'exantema-subito': ['roseola', 'febre que some e mancha'],
+  escarlatina: ['lingua em framboesa'],
+  kawasaki: ['febre por 5 dias', 'kawasaki'],
+  coqueluche: ['tosse comprida', 'guincho'],
+  meningite: ['rigidez de nuca', 'pescoco duro'],
+  'cad-pediatrica': ['diabetes descompensado', 'cetoacidose'],
+  escorpionismo: ['picada de escorpiao'],
+  'acidente-ofidico': ['picada de cobra', 'picada de serpente'],
+  intoxicacao: ['envenenamento', 'remedio ingerido', 'tomou remedio'],
+  invaginacao: ['geleia de framboesa', 'dor em crise no lactente'],
+  'escroto-agudo': ['dor no testiculo', 'dor testicular'],
+  balanopostite: ['prepucio inchado'],
+  'vulvovaginite-infantil': ['corrimento na menina', 'coceira genital'],
+  epistaxe: ['nariz sangrando', 'sangramento do nariz'],
+  cefaleia: ['dor de cabeca', 'enxaqueca'],
+  queimadura: ['queimadura', 'agua quente'],
+  mordedura: ['mordida', 'mordida de cachorro', 'mordida de gato'],
+  'anemia-ferropriva': ['anemia', 'palidez'],
+  'crise-falciforme': ['crise falciforme', 'dor falciforme'],
+  'corpo-estranho-aereo': ['engasgo', 'engasgou'],
+  hordeolo: ['tersol', 'tercol', 'virola'],
+  'acidente-aranha': ['picada de aranha'],
+  'corpo-estranho-nasal': ['objeto no nariz', 'corpo estranho no nariz'],
+  'corpo-estranho-ouvido': ['objeto no ouvido', 'inseto no ouvido'],
+  'corpo-estranho-ocular': ['cisco no olho'],
+  'hernia-encarcerada': ['hernia', 'hernia presa'],
+  'estenose-piloro': ['vomito em jato'],
+  tinha: ['micose', 'tinha', 'impetigo no couro'],
+  leptospirose: ['febre depois de enchente'],
+  'bronquite-aguda': ['bronquite', 'tosse com chiado'],
+  'colica-lactente': ['colica', 'colica do bebe', 'choro do bebe'],
+  insolacao: ['insolacao', 'crianca no carro', 'muito calor'],
+  'trauma-ocular': ['pancada no olho', 'olho roxo'],
+  'sepse-neonatal': ['recem nascido toxemiado', 'sepse neonatal'],
+  tuberculose: ['tuberculose', 'tosse ha muito tempo'],
+  'neutropenia-febril': ['febre na quimioterapia', 'febre com cancer'],
+  'emergencia-psiquiatrica': ['agitacao', 'ideacao suicida'],
+  malaria: ['malaria', 'febre na amazonia'],
+  'violencia-sexual': ['abuso sexual', 'violencia sexual'],
+  'abscesso-dentario': ['dor de dente', 'dente inchado'],
+  'pcr-pediatrico': ['parada cardiaca', 'parada cardiorrespiratoria', 'pcr'],
+  'bradicardia-ped': ['bradicardia', 'batimento lento'],
+  'choque-ped': ['choque', 'sepse', 'choque septico'],
+  'asma-grave': ['asma grave', 'broncoespasmo grave'],
+  'hipoglicemia-ped': ['hipoglicemia', 'glicose baixa', 'acucar baixo'],
+  'desidratacao-ped': ['desidratacao', 'desidratado'],
+  'febre-lactente': ['febre no bebe', 'lactente febril', 'bebe com febre'],
+  'via-aerea-ped': ['intubacao', 'sequencia rapida'],
+  'tce-pecarn': ['trauma na cabeca', 'bateu a cabeca', 'tce'],
+  'broselow-doses': ['broselow', 'fita de broselow']
+};
+
+const PED_RX_EMERGENCY_DOSES = {
+  'pcr-pediatrico': ['adrenalina-pcr'],
+  'bradicardia-ped': ['adrenalina-pcr', 'atropina'],
+  'choque-ped': ['ceftriaxona-grave'],
+  'anafilaxia-ped': ['adrenalina-anafilaxia'],
+  'estado-mal': ['midazolam-im', 'midazolam-ev', 'diazepam', 'fenitoina'],
+  'asma-grave': ['salbutamol', 'ipratropio', 'prednisolona', 'hidrocortisona', 'sulfato-mg'],
+  crupe: ['dexametasona', 'adrenalina-nebulizada'],
+  'hipoglicemia-ped': ['glicose-10', 'glucagon'],
+  'desidratacao-ped': ['ondansetrona'],
+  'via-aerea-ped': ['cetamina-sri', 'rocuronio', 'midazolam-ev']
+};
 
 /* Catálogo: uma entrada por apresentação confirmada. */
 const PED_RX_CATALOG = {
@@ -1069,21 +1167,39 @@ function pedRxMatchComplaint (queixa) {
       }
     });
   });
+  const consider = (phrases, candidate) => {
+    phrases.map(pedRxNormComplaint).filter(Boolean).forEach(phrase => {
+      const score = pedRxPhraseScore(q, phrase);
+      if (score > bestScore) {
+        bestScore = score;
+        best = candidate;
+      }
+    });
+  };
   if (typeof PED_CONDITIONS !== 'undefined') {
     PED_CONDITIONS.forEach(item => {
-      const phrases = [item.id, item.name].concat(item.aliases || []).map(pedRxNormComplaint).filter(Boolean);
-      phrases.forEach(phrase => {
-        const score = pedRxPhraseScore(q, phrase);
-        if (score > bestScore) {
-          bestScore = score;
-          best = {
-            id: 'cond:' + item.id,
-            label: item.name,
-            drugs: (item.doses || []).slice(),
-            conditions: [item.id]
-          };
+      consider(
+        [item.id, item.name].concat(item.aliases || [], PED_RX_EXTRA_WORDINGS[item.id] || []),
+        {
+          id: 'cond:' + item.id,
+          label: item.name,
+          drugs: (item.doses || []).slice(),
+          conditions: [item.id]
         }
-      });
+      );
+    });
+  }
+  if (typeof PED_EMERGENCIES !== 'undefined') {
+    PED_EMERGENCIES.forEach(item => {
+      consider(
+        [item.id, item.name].concat(item.aliases || [], PED_RX_EXTRA_WORDINGS[item.id] || []),
+        {
+          id: 'emerg:' + item.id,
+          label: item.name,
+          drugs: (PED_RX_EMERGENCY_DOSES[item.id] || []).slice(),
+          conditions: [item.id]
+        }
+      );
     });
   }
   return bestScore > 0 ? best : null;

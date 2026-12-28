@@ -418,6 +418,43 @@ try {
     if (/Avaliação: Otite/.test(ouvidoHtml) && /Otite média aguda/.test(ouvidoHtml) && /Otite externa/.test(ouvidoHtml) && /Amoxicilina/.test(ouvidoHtml) && !/Cefaleia/.test(ouvidoHtml) && !/Avaliação: Dor abdominal/.test(ouvidoHtml)) {
       pass('UI · Pediatria dor de ouvido', 'queixa digitada abre otite, não a dor genérica');
     } else fail('UI · Pediatria dor de ouvido', ouvidoHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'lombriga';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const lombrigaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    const lombrigaAmounts = [...lombrigaHtml.matchAll(/class="ped-rx-amount">([^<]+)/g)].map(m => m[1]);
+    if (/Avaliação: Parasitoses intestinais/.test(lombrigaHtml) && /Albendazol/.test(lombrigaHtml) && lombrigaAmounts.some(a => a && !/Não usar|–/.test(a))) {
+      pass('UI · Pediatria lombriga', 'fala comum abre parasitose e uma quantidade');
+    } else fail('UI · Pediatria lombriga', lombrigaHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'dor ao urinar';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const urinaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Infecção urinária/.test(urinaHtml) && /Infecção urinária/.test(urinaHtml) && !/Cefaleia/.test(urinaHtml) && /class="ped-rx-amount"/.test(urinaHtml)) {
+      pass('UI · Pediatria dor ao urinar', 'abre ITU, não a dor genérica');
+    } else fail('UI · Pediatria dor ao urinar', urinaHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'epistaxe';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const epistaxeHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Epistaxe/.test(epistaxeHtml) && /comprimir as asas do nariz/.test(epistaxeHtml) && /não indica medicamento de rotina/.test(epistaxeHtml)) {
+      pass('UI · Pediatria epistaxe', 'ficha sem dose de rotina ainda abre a avaliação');
+    } else fail('UI · Pediatria epistaxe', epistaxeHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'Febre';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const febreHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Febre/.test(febreHtml) && /Febre sem foco/.test(febreHtml) && /Febre no lactente jovem/.test(febreHtml) && /2,3 mL/.test(febreHtml)) {
+      pass('UI · Pediatria chip febre', 'atalho Febre abre a avaliação e a quantidade');
+    } else fail('UI · Pediatria chip febre', febreHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'choque';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const choqueHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Choque e sepse/.test(choqueHtml) && /Ceftriaxona/.test(choqueHtml) && /class="ped-rx-amount"/.test(choqueHtml)) {
+      pass('UI · Pediatria choque', 'emergência abre avaliação e quantidade');
+    } else fail('UI · Pediatria choque', choqueHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'invaginacao';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const invagHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Invaginação intestinal/.test(invagHtml) && /Glicose/.test(invagHtml) && /class="ped-rx-amount"/.test(invagHtml) && !/Invaginação/.test(abdHtml)) {
+      pass('UI · Pediatria invaginação', 'nome da ficha abre a avaliação mesmo aos 3 anos; a dor abdominal continua sem essa ficha');
+    } else fail('UI · Pediatria invaginação', invagHtml.slice(0, 280) || 'vazio');
     hubPeso.value = '14';
     if (hubQueixa) hubQueixa.value = 'febre';
     hubPeso.value = '7';
