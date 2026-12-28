@@ -396,6 +396,30 @@ try {
     if (/Suspensão bebê 100 mg\/mL/.test(paraHtml) && paraAmounts.includes('2,1 mL') && paraAmounts.includes('6,6 mL') && paraAmounts.includes('14 gotas') && /Referência, não é a prescrição/.test(paraHtml) && !paraAmounts.some(a => /–/.test(a))) {
       pass('UI · Pediatria paracetamol', 'busca por paracetamol com peso e idade gera uma quantidade');
     } else fail('UI · Pediatria paracetamol', paraHtml.slice(0, 280) || 'vazio');
+    if (hubNome) hubNome.value = 'Claudio';
+    hubPeso.value = '15';
+    if (hubAnos) hubAnos.value = '3';
+    if (hubQueixa) hubQueixa.value = 'dor abdominal';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const abdHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    const abdAmounts = [...abdHtml.matchAll(/class="ped-rx-amount">([^<]+)/g)].map(m => m[1]);
+    if (/Avaliação: Dor abdominal/.test(abdHtml) && /Constipação/.test(abdHtml) && /Apendicite/.test(abdHtml) && /Abdome agudo/.test(abdHtml) && /Infecção urinária/.test(abdHtml) && /Paracetamol/.test(abdHtml) && /Dipirona/.test(abdHtml) && !/Cefaleia/.test(abdHtml) && !/Invaginação/.test(abdHtml) && abdAmounts.includes('2,3 mL') && abdAmounts.includes('7 mL') && abdAmounts.includes('15 gotas') && abdAmounts.includes('6 gotas') && abdAmounts.includes('3 mL') && !abdAmounts.some(a => /–/.test(a))) {
+      pass('UI · Pediatria dor abdominal', '3 anos, 15 kg: avaliação abdominal e uma quantidade de analgesia');
+    } else fail('UI · Pediatria dor abdominal', abdHtml.slice(0, 320) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'dor de barriga';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const barrigaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Dor abdominal/.test(barrigaHtml) && /Constipação/.test(barrigaHtml) && !/Cefaleia/.test(barrigaHtml)) {
+      pass('UI · Pediatria dor de barriga', 'sinônimo abre a mesma avaliação abdominal');
+    } else fail('UI · Pediatria dor de barriga', barrigaHtml.slice(0, 240) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'dor de ouvido';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const ouvidoHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Avaliação: Otite/.test(ouvidoHtml) && /Otite média aguda/.test(ouvidoHtml) && /Otite externa/.test(ouvidoHtml) && /Amoxicilina/.test(ouvidoHtml) && !/Cefaleia/.test(ouvidoHtml) && !/Avaliação: Dor abdominal/.test(ouvidoHtml)) {
+      pass('UI · Pediatria dor de ouvido', 'queixa digitada abre otite, não a dor genérica');
+    } else fail('UI · Pediatria dor de ouvido', ouvidoHtml.slice(0, 280) || 'vazio');
+    hubPeso.value = '14';
+    if (hubQueixa) hubQueixa.value = 'febre';
     hubPeso.value = '7';
     if (hubAnos) hubAnos.value = '0';
     const hubMeses = document.getElementById('ped-hub-idade-meses');

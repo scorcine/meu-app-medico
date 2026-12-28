@@ -101,23 +101,48 @@ function pedHubRenderTreatmentOptions () {
   const visible = ids.filter(id => typeof pedRxDrugVisible !== 'function' || pedRxDrugVisible(id, idade, peso));
   const hidden = ids.filter(id => visible.indexOf(id) === -1);
   const complaint = typeof pedRxMatchComplaint === 'function' ? pedRxMatchComplaint(queixa) : null;
-  const condLinks = (complaint && complaint.conditions || []).map(cid => {
+  const conditionIds = (complaint && complaint.conditions || []).filter(cid => {
+    return typeof pedRxConditionFitsAge !== 'function' || pedRxConditionFitsAge(cid, idade);
+  });
+  const condLinks = conditionIds.map(cid => {
     const item = typeof PED_CONDITIONS !== 'undefined' ? PED_CONDITIONS.find(c => c.id === cid) : null;
     if (!item) return '';
     return '<button type="button" class="ped-hub-dose-link" data-ped-cond="' + item.id + '">' + item.name + '</button>';
   }).join('');
+  const assessment = pedHubRenderComplaintAssessment(complaint, idade, conditionIds);
   if (!visible.length) {
     return pedHubRenderComplaintChips()
+      + assessment
       + '<p class="muted">Nenhuma opção de tratamento para esta queixa nesta idade. Tente o nome do medicamento ou abra Doenças.</p>'
       + (hidden.length ? '<p class="ped-calc-warn">Fora da faixa etária: ' + hidden.join(', ') + '.</p>' : '');
   }
   return `
     ${pedHubRenderComplaintChips()}
+    ${assessment}
     <h3>Opções para esta idade</h3>
     <p class="muted">Apresentações conforme a idade: gotas ou suspensão bebê no lactente, suspensão criança no pré-escolar, comprimido a partir de 12 anos quando a bula permitir.</p>
     ${visible.map(id => pedRxRenderDrugBlock(id, peso, idade)).join('')}
     ${hidden.length ? '<p class="ped-calc-warn">Não entram nesta idade: ' + hidden.map(id => (typeof pedFindDrug === 'function' && pedFindDrug(id) ? pedFindDrug(id).name : id)).join(', ') + '.</p>' : ''}
     ${condLinks ? '<h4>Fichas da queixa</h4><div class="ped-hub-dose-links">' + condLinks + '</div>' : ''}`;
+}
+
+function pedHubRenderComplaintAssessment (complaint, idade, conditionIds) {
+  if (!complaint || typeof PED_CONDITIONS === 'undefined') return '';
+  const items = (conditionIds || []).map(cid => PED_CONDITIONS.find(c => c.id === cid)).filter(Boolean);
+  if (!items.length) return '';
+  const idadeTxt = idade != null && typeof pedFmtAge === 'function' ? pedFmtAge(idade) : '';
+  return `
+    <section class="ped-hub-assessment">
+      <h3>Avaliação: ${pedRxEsc(complaint.label)}</h3>
+      <p class="muted">${idadeTxt ? 'Conduta para ' + idadeTxt + '. ' : ''}A queixa digitada abre a avaliação desta idade e as prescrições que cabem nela, com uma quantidade por apresentação.</p>
+      ${items.map(item => `
+        <article class="ped-hub-assessment-card">
+          <h4>${item.icon || ''} ${item.name}</h4>
+          <p>${item.summary}</p>
+          <ol class="emerg-steps">${(item.steps || []).map(step => '<li>' + step + '</li>').join('')}</ol>
+          <button type="button" class="ped-hub-dose-link" data-ped-cond="${item.id}">Abrir ficha de ${item.name}</button>
+        </article>`).join('')}
+    </section>`;
 }
 
 function pedHubRenderHome () {

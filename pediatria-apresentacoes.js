@@ -18,15 +18,16 @@ function pedRxEsc (text) {
 }
 
 const PED_RX_COMPLAINTS = [
-  { id: 'febre', label: 'Febre', aliases: 'febre febril temperatura antitermico antitérmico', drugs: ['paracetamol', 'dipirona', 'ibuprofeno'], conditions: ['febre-sem-foco', 'gripe-resfriado', 'febre-lactente'] },
-  { id: 'dor', label: 'Dor', aliases: 'dor analgesia cefaleia otalgia', drugs: ['paracetamol', 'dipirona', 'ibuprofeno'], conditions: ['cefaleia', 'otite-media'] },
-  { id: 'otite', label: 'Otite', aliases: 'otite otalgia ouvido', drugs: ['paracetamol', 'dipirona', 'ibuprofeno', 'amoxicilina', 'amox-clav'], conditions: ['otite-media'] },
-  { id: 'garganta', label: 'Dor de garganta', aliases: 'garganta faringite amigdalite odinofagia', drugs: ['paracetamol', 'dipirona', 'ibuprofeno', 'amoxicilina', 'benzilpenicilina-benzatina'], conditions: ['faringoamigdalite'] },
-  { id: 'tosse', label: 'Tosse ou chiado', aliases: 'tosse chiado sibilancia asma bronquite', drugs: ['salbutamol', 'prednisolona', 'paracetamol', 'dipirona'], conditions: ['asma-crise', 'bronquite-aguda', 'pneumonia'] },
-  { id: 'diarreia', label: 'Diarreia', aliases: 'diarreia gastroenterite', drugs: ['zinco', 'ondansetrona', 'paracetamol'], conditions: ['diarreia'] },
-  { id: 'vomito', label: 'Vômitos', aliases: 'vomito vomitos nausea', drugs: ['ondansetrona', 'bromoprida', 'paracetamol'], conditions: ['vomitos'] },
-  { id: 'alergia', label: 'Alergia ou coceira', aliases: 'alergia urticaria prurido coceira', drugs: ['loratadina', 'desloratadina', 'hidroxizina', 'dexclorfeniramina'], conditions: ['alergia-urticaria'] },
-  { id: 'convulsao', label: 'Convulsão', aliases: 'convulsao crise convulsiva', drugs: ['midazolam-im', 'diazepam', 'paracetamol', 'dipirona'], conditions: ['convulsao-febril'] }
+  { id: 'febre', label: 'Febre', aliases: ['febre', 'febril', 'temperatura', 'antitermico', 'antitérmico'], drugs: ['paracetamol', 'dipirona', 'ibuprofeno'], conditions: ['febre-sem-foco', 'gripe-resfriado', 'febre-lactente'] },
+  { id: 'dor', label: 'Dor', aliases: ['dor', 'analgesia', 'cefaleia', 'dor de cabeca'], drugs: ['paracetamol', 'dipirona', 'ibuprofeno'], conditions: ['cefaleia'] },
+  { id: 'dor-abdominal', label: 'Dor abdominal', aliases: ['dor abdominal', 'dor de barriga', 'dor na barriga', 'dor de abdomen', 'dor no abdomen', 'abdomen', 'abdominal', 'barriga', 'dor abdominal'], drugs: ['paracetamol', 'dipirona'], conditions: ['constipacao', 'itu', 'parasitoses', 'apendicite', 'abdome-agudo', 'diarreia', 'vomitos', 'invaginacao'] },
+  { id: 'otite', label: 'Otite', aliases: ['otite', 'otalgia', 'ouvido', 'dor de ouvido', 'dor no ouvido', 'dor de orelha'], drugs: ['paracetamol', 'dipirona', 'ibuprofeno', 'amoxicilina', 'amox-clav'], conditions: ['otite-media', 'otite-externa', 'corpo-estranho-ouvido'] },
+  { id: 'garganta', label: 'Dor de garganta', aliases: ['dor de garganta', 'garganta', 'faringite', 'amigdalite', 'odinofagia'], drugs: ['paracetamol', 'dipirona', 'ibuprofeno', 'amoxicilina', 'benzilpenicilina-benzatina'], conditions: ['faringoamigdalite'] },
+  { id: 'tosse', label: 'Tosse ou chiado', aliases: ['tosse', 'chiado', 'sibilancia', 'asma', 'bronquite', 'tosse ou chiado'], drugs: ['salbutamol', 'prednisolona', 'paracetamol', 'dipirona'], conditions: ['asma-crise', 'bronquite-aguda', 'pneumonia'] },
+  { id: 'diarreia', label: 'Diarreia', aliases: ['diarreia', 'gastroenterite'], drugs: ['zinco', 'ondansetrona', 'paracetamol'], conditions: ['diarreia'] },
+  { id: 'vomito', label: 'Vômitos', aliases: ['vomito', 'vomitos', 'nausea'], drugs: ['ondansetrona', 'bromoprida', 'paracetamol'], conditions: ['vomitos'] },
+  { id: 'alergia', label: 'Alergia ou coceira', aliases: ['alergia', 'urticaria', 'prurido', 'coceira', 'alergia ou coceira'], drugs: ['loratadina', 'desloratadina', 'hidroxizina', 'dexclorfeniramina'], conditions: ['alergia-urticaria'] },
+  { id: 'convulsao', label: 'Convulsão', aliases: ['convulsao', 'crise convulsiva'], drugs: ['midazolam-im', 'diazepam', 'paracetamol', 'dipirona'], conditions: ['convulsao-febril'] }
 ];
 
 /* Catálogo: uma entrada por apresentação confirmada. */
@@ -1019,22 +1020,82 @@ function pedRxPreferredFormId (entry, idadeMeses, peso) {
   return forms[0].id;
 }
 
+function pedRxNormComplaint (text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function pedRxComplaintPhrases (complaint) {
+  const aliases = Array.isArray(complaint.aliases)
+    ? complaint.aliases
+    : String(complaint.aliases || '').split(/\s+/).filter(Boolean);
+  return [complaint.id, complaint.label].concat(aliases).map(pedRxNormComplaint).filter(Boolean);
+}
+
+function pedRxPhraseScore (query, phrase) {
+  if (!query || !phrase) return 0;
+  if (query === phrase) return 1000 + phrase.length;
+  const paddedQuery = ' ' + query + ' ';
+  const paddedPhrase = ' ' + phrase + ' ';
+  if (paddedQuery.includes(paddedPhrase)) return 500 + phrase.length * 10;
+  if (query.length >= 4 && phrase.startsWith(query)) return 220 + query.length;
+  if (query.length >= 4 && phrase.split(' ').some(word => word.startsWith(query))) return 180 + query.length;
+  return 0;
+}
+
+function pedRxConditionFitsAge (conditionId, idadeMeses) {
+  if (idadeMeses == null) return true;
+  if (conditionId === 'invaginacao') return idadeMeses < 36;
+  if (conditionId === 'febre-lactente') return idadeMeses <= 36;
+  return true;
+}
+
 function pedRxMatchComplaint (queixa) {
-  const q = String(queixa || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const q = pedRxNormComplaint(queixa);
   if (!q) return null;
-  return PED_RX_COMPLAINTS.find(c => {
-    const hay = (c.id + ' ' + c.label + ' ' + c.aliases).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    return hay.includes(q) || q.split(/\s+/).some(tok => tok.length >= 3 && hay.includes(tok));
-  }) || null;
+  let best = null;
+  let bestScore = 0;
+  PED_RX_COMPLAINTS.forEach(complaint => {
+    pedRxComplaintPhrases(complaint).forEach(phrase => {
+      const score = pedRxPhraseScore(q, phrase);
+      if (score > bestScore) {
+        bestScore = score;
+        best = complaint;
+      }
+    });
+  });
+  if (typeof PED_CONDITIONS !== 'undefined') {
+    PED_CONDITIONS.forEach(item => {
+      const phrases = [item.id, item.name].concat(item.aliases || []).map(pedRxNormComplaint).filter(Boolean);
+      phrases.forEach(phrase => {
+        const score = pedRxPhraseScore(q, phrase);
+        if (score > bestScore) {
+          bestScore = score;
+          best = {
+            id: 'cond:' + item.id,
+            label: item.name,
+            drugs: (item.doses || []).slice(),
+            conditions: [item.id]
+          };
+        }
+      });
+    });
+  }
+  return bestScore > 0 ? best : null;
 }
 
 function pedRxDrugsForComplaint (queixa) {
   const hit = pedRxMatchComplaint(queixa);
   if (hit) return hit.drugs.slice();
-  const q = String(queixa || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const q = pedRxNormComplaint(queixa);
   if (!q) return [];
   if (typeof PED_IV_ORAL_DRUGS === 'undefined') return [];
-  return PED_IV_ORAL_DRUGS.filter(d => (d.name + ' ' + d.id).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)).map(d => d.id);
+  return PED_IV_ORAL_DRUGS.filter(d => pedRxNormComplaint(d.name + ' ' + d.id).includes(q)).map(d => d.id);
 }
 
 function pedRxDrugVisible (drugId, idadeMeses, peso) {
