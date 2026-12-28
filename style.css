@@ -12332,10 +12332,25 @@ body.app-page .app-content {
 }
 
 .ped-rx-amount {
-  font-size: 1.15rem;
+  font-size: 1.45rem;
   font-weight: 700;
   margin: 0.35rem 0;
   color: #115e59;
+}
+
+.ped-rx-band {
+  margin: 0.2rem 0;
+  font-size: 0.86rem;
+  color: #334155;
+}
+
+.ped-rx-ref {
+  margin: 0.35rem 0 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  color: #64748b;
+  background: #f8fafc;
+  border-left: 3px solid #cbd5e1;
 }
 
 .ped-rx-line {
@@ -12377,6 +12392,12 @@ body.app-page .app-content {
 
 [data-theme="dark"] .ped-rx-amount {
   color: var(--text);
+}
+
+[data-theme="dark"] .ped-rx-ref {
+  background: var(--bg-surface-muted);
+  color: var(--text);
+  border-left-color: var(--border);
 }
 
 @media (max-width: 768px) {

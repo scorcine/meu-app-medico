@@ -385,14 +385,16 @@ try {
     if (hubQueixa) hubQueixa.value = 'febre';
     if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
     const intakeHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Ana/.test(intakeHtml) && /Paracetamol/.test(intakeHtml) && /100 mg\/mL/.test(intakeHtml) && /32 mg\/mL/.test(intakeHtml) && /140 mg\/mL/.test(intakeHtml) && /2,1 mL/.test(intakeHtml) && /14 gotas/.test(intakeHtml) && /Dipirona/.test(intakeHtml) && /Ibuprofeno/.test(intakeHtml) && /não indicada abaixo de 144 meses/.test(intakeHtml)) {
-      pass('UI · Pediatria atendimento', '3 anos, 14 kg, febre: paracetamol em todas as apresentações pediátricas');
+    const rxAmounts = [...intakeHtml.matchAll(/class="ped-rx-amount">([^<]+)/g)].map(m => m[1]);
+    if (/Ana/.test(intakeHtml) && /Paracetamol/.test(intakeHtml) && /100 mg\/mL/.test(intakeHtml) && /32 mg\/mL/.test(intakeHtml) && /140 mg\/mL/.test(intakeHtml) && rxAmounts.includes('2,1 mL') && rxAmounts.includes('6,6 mL') && rxAmounts.includes('14 gotas') && /Dipirona/.test(intakeHtml) && /Ibuprofeno/.test(intakeHtml) && /não indicada abaixo de 144 meses/.test(intakeHtml) && /Referência, não é a prescrição/.test(intakeHtml) && /1,8 mL/.test(intakeHtml) && !rxAmounts.some(a => /–/.test(a))) {
+      pass('UI · Pediatria atendimento', '3 anos, 14 kg, febre: uma quantidade por apresentação de paracetamol');
     } else fail('UI · Pediatria atendimento', intakeHtml.slice(0, 280) || 'vazio');
     if (hubQueixa) hubQueixa.value = 'paracetamol';
     if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
     const paraHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Suspensão bebê 100 mg\/mL/.test(paraHtml) && /2,1 mL/.test(paraHtml) && /6,6 mL/.test(paraHtml) && /14 gotas/.test(paraHtml)) {
-      pass('UI · Pediatria paracetamol', 'busca por paracetamol com peso e idade gera volume');
+    const paraAmounts = [...paraHtml.matchAll(/class="ped-rx-amount">([^<]+)/g)].map(m => m[1]);
+    if (/Suspensão bebê 100 mg\/mL/.test(paraHtml) && paraAmounts.includes('2,1 mL') && paraAmounts.includes('6,6 mL') && paraAmounts.includes('14 gotas') && /Referência, não é a prescrição/.test(paraHtml) && !paraAmounts.some(a => /–/.test(a))) {
+      pass('UI · Pediatria paracetamol', 'busca por paracetamol com peso e idade gera uma quantidade');
     } else fail('UI · Pediatria paracetamol', paraHtml.slice(0, 280) || 'vazio');
     hubPeso.value = '7';
     if (hubAnos) hubAnos.value = '0';

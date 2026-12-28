@@ -1,6 +1,7 @@
 /* Apresentações pediátricas vendidas no Brasil e prescrição calculada.
    Doses e concentrações vêm de bula ANVISA ou da referência já usada nesta aba.
-   Se a fonte traz faixa, a tela mostra a faixa — não um número inventado. */
+   A faixa permitida aparece à parte. A quantidade grande e a linha escrita
+   usam uma dose escolhida dentro dessa faixa. Tabela de bula é só referência. */
 
 function pedRxFmt (n, dec) {
   if (typeof pedHubFmt === 'function') return pedHubFmt(n, dec);
@@ -35,10 +36,10 @@ const PED_RX_CATALOG = {
     interval: '4–6 h',
     maxDayLabel: '5 doses/dia · cerca de 50–75 mg/kg/dia · não passar de 75 mg/kg nem de 4.000 mg/dia',
     source: 'Bulas ANVISA de paracetamol gotas 200 mg/mL, suspensão 32 mg/mL e 100 mg/mL (padrão 01/02/2022) e Pratium 140 mg/mL.',
-    notes: 'Abaixo de 11 kg ou 2 anos, a bula de uso leigo pede consulta médica — no plantão, calcular por peso. Não somar outro produto com paracetamol. Anvisa alerta para a troca entre 100 mg/mL e 32 mg/mL.',
+    notes: 'Abaixo de 11 kg ou 2 anos, a bula de uso leigo pede consulta médica — no plantão, calcular por peso. Não somar outro produto com paracetamol. Anvisa alerta para a troca entre 100 mg/mL e 32 mg/mL. A prescrição escrita usa 15 mg/kg, dentro da faixa 10–15 mg/kg. A tabela da bula fica só como referência.',
     forms: [
-      { id: 'para-100', label: 'Suspensão bebê 100 mg/mL', brands: 'Tylenol Bebê, genéricos', route: 'VO', kind: 'ml', conc: 100, device: 'seringa dosadora', prefer: 'lactente', source: 'Bula Tylenol Bebê 100 mg/mL. A tabela da seringa (3–20 kg) fica em cerca de 12–13 mg/kg; a dose de plantão usa 10–15 mg/kg.' },
-      { id: 'para-32', label: 'Suspensão criança 32 mg/mL', brands: 'Tylenol Criança, genéricos', route: 'VO', kind: 'ml', conc: 32, device: 'copo-medida', prefer: 'crianca', minKg: 11, source: 'Bula Tylenol Criança 32 mg/mL. Tabela da bula: 11–15 kg = 5 mL; 16–21 kg = 7,5 mL; 22–26 kg = 10 mL; 27–31 kg = 12,5 mL; 32–43 kg = 15 mL. Essa tabela fica perto de 11–15 mg/kg. Abaixo de 11 kg a tabela da bula não começa.' },
+      { id: 'para-100', label: 'Suspensão bebê 100 mg/mL', brands: 'Tylenol Bebê, genéricos', route: 'VO', kind: 'ml', conc: 100, device: 'seringa dosadora', prefer: 'lactente', source: 'Bula Tylenol Bebê 100 mg/mL. A tabela da seringa (3–20 kg) é referência e fica em cerca de 12–13 mg/kg. A prescrição usa 15 mg/kg, dentro de 10–15 mg/kg.' },
+      { id: 'para-32', label: 'Suspensão criança 32 mg/mL', brands: 'Tylenol Criança, genéricos', route: 'VO', kind: 'ml', conc: 32, device: 'copo-medida', prefer: 'crianca', minKg: 11, source: 'Bula Tylenol Criança 32 mg/mL. Tabela da bula, só referência: 11–15 kg = 5 mL; 16–21 kg = 7,5 mL; 22–26 kg = 10 mL; 27–31 kg = 12,5 mL; 32–43 kg = 15 mL. Abaixo de 11 kg a tabela da bula não começa. A prescrição usa 15 mg/kg.' },
       { id: 'para-gotas-200', label: 'Solução gotas 200 mg/mL', brands: 'Tylenol Gotas, genéricos', route: 'VO', kind: 'gotas', conc: 200, mgPerDropLow: 12.5, mgPerDropHigh: 14.2, dropsPerKg: 1, maxDrops: 35, maxAgeMesesDrops: 143, source: 'Bula padrão ANVISA 200 mg/mL: 1 mL = 14–16 gotas (12,5–14,2 mg/gota). Criança < 12 anos: 1 gota/kg, máx. 35 gotas/dose.' },
       { id: 'para-pratium', label: 'Suspensão gotas 140 mg/mL', brands: 'Pratium', route: 'VO', kind: 'gotas', conc: 140, mgPerDrop: 14, dropsPerMl: 10, dropsPerKg: 1, maxDrops: 35, source: 'Bula Pratium: 1 mL = 10 gotas, 1 gota = 14 mg. Criança: 1 gota/kg, máx. 35 gotas/dose.' },
       { id: 'para-cp-500', label: 'Comprimido 500 mg', brands: 'Tylenol 500 mg, genéricos', route: 'VO', kind: 'cp', strength: 500, minAgeMeses: 144, source: 'Bula Tylenol 500/750 mg: uso adulto e pediátrico acima de 12 anos. Contraindicado abaixo de 12 anos. Não partir o revestido.' },
@@ -51,7 +52,7 @@ const PED_RX_CATALOG = {
     interval: '6/6 h',
     maxDayLabel: '4 tomadas/dia, conforme a faixa de peso da bula',
     source: 'Bulas Novalgina gotas 500 mg/mL e solução oral 50 mg/mL (Anvisa).',
-    notes: 'Contraindicada abaixo de 3 meses ou abaixo de 5 kg. A calculadora antiga usava 10 mg/kg; a bula traz faixa por peso — as duas aparecem.',
+    notes: 'Contraindicada abaixo de 3 meses ou abaixo de 5 kg. A prescrição escrita usa 10 mg/kg, conferida na faixa de peso da bula. A faixa da bula fica só como referência.',
     forms: [
       { id: 'dip-gotas', label: 'Gotas 500 mg/mL', brands: 'Novalgina Gotas, genéricos', route: 'VO', kind: 'dip-gotas', conc: 500, dropsPerMl: 20, mgPerDrop: 25, minAgeMeses: 3, minKg: 5, source: 'Bula Novalgina Gotas: 1 mL = 20 gotas, 1 gota = 25 mg.' },
       { id: 'dip-sol', label: 'Solução oral 50 mg/mL', brands: 'Novalgina Infantil, genéricos', route: 'VO', kind: 'dip-sol', conc: 50, minAgeMeses: 3, minKg: 5, source: 'Bula Novalgina solução oral 50 mg/mL.' },
@@ -145,10 +146,11 @@ function pedRxFallbackForms (drug) {
   if (!forms.length && drug.concLabel) {
     forms.push({
       id: drug.id + '-local',
-      label: drug.concLabel,
+      label: drug.concLabel + ' — informar a concentração preparada',
       route: (drug.routes || [])[0] || '',
-      kind: 'texto',
-      source: drug.prep || 'Apresentação local — a concentração final depende do frasco ou da reconstituição.'
+      kind: 'ml',
+      needsConc: true,
+      source: drug.prep || 'A concentração final depende do frasco ou da reconstituição. Informe o mg/mL preparado para calcular o volume.'
     });
   }
   return forms;
@@ -280,7 +282,7 @@ function pedRxRemainingCatalog () {
       { id: 'sec-30', label: 'Suspensão 30 mg/mL', route: 'VO', kind: 'ml', conc: 30, source: 'Suspensão 30 mg/mL já listada nesta aba.' }
     ]),
     nistatina: pedRxEntryFromDrug('nistatina', [
-      { id: 'nis-100', label: 'Suspensão 100.000 UI/mL', route: 'VO', kind: 'texto', source: 'A dose desta aba é por faixa etária, em mL, não em mg/kg.' }
+      { id: 'nis-100', label: 'Suspensão 100.000 UI/mL', route: 'VO', kind: 'faixa', source: 'A dose desta aba é por faixa etária, em mL, não em mg/kg. Suspensão 100.000 UI/mL já citada nesta aba.' }
     ]),
     loratadina: pedRxEntryFromDrug('loratadina', [
       { id: 'lora-1', label: 'Xarope 1 mg/mL', route: 'VO', kind: 'ml', conc: 1, minAgeMeses: 24, source: 'Bula loratadina xarope 1 mg/mL: acima de 2 anos. < 30 kg: 5 mL (5 mg) 1×/dia; ≥ 30 kg ou > 12 anos: 10 mL (10 mg).' },
@@ -293,8 +295,8 @@ function pedRxRemainingCatalog () {
       { id: 'dexcl-04', label: 'Xarope 0,4 mg/mL', route: 'VO', kind: 'ml', conc: 0.4, minAgeMeses: 24, source: 'Bula dexclorfeniramina xarope 0,4 mg/mL: contraindicado abaixo de 2 anos. A dose desta aba é 0,05 mg/kg, máx. 2 mg.' }
     ], { minAgeMeses: 24 }),
     hidroxizina: pedRxEntryFromDrug('hidroxizina', [
-      { id: 'hix-2', label: 'Xarope 2 mg/mL', brands: 'Hixizine, genéricos', route: 'VO', kind: 'ml', conc: 2, minAgeMeses: 6, source: 'Bula Hixizine xarope 2 mg/mL: contraindicado abaixo de 6 meses. Bula: 0,7 mg/kg 3×/dia, máx. 2 mg/kg/dia até 40 kg. Esta aba usa 0,5 mg/kg, máx. 25 mg — as duas doses aparecem.' }
-    ], { minAgeMeses: 6, notes: 'A calculadora/aba usa 0,5 mg/kg. A bula Hixizine usa 0,7 mg/kg 8/8 h. Confirmar qual regra o serviço adota.' }),
+      { id: 'hix-2', label: 'Xarope 2 mg/mL', brands: 'Hixizine, genéricos', route: 'VO', kind: 'ml', conc: 2, minAgeMeses: 6, source: 'Bula Hixizine xarope 2 mg/mL: contraindicado abaixo de 6 meses. Bula: 0,7 mg/kg 3×/dia, máx. 2 mg/kg/dia até 40 kg. Esta aba prescreve 0,5 mg/kg, máx. 25 mg. A dose da bula fica só como referência.' }
+    ], { minAgeMeses: 6, notes: 'A prescrição escrita usa 0,5 mg/kg desta aba. A bula Hixizine (0,7 mg/kg) aparece só como referência.' }),
     bromoprida: pedRxEntryFromDrug('bromoprida', [
       { id: 'bromo-4', label: 'Gotas 4 mg/mL (1 gota ≈ 0,17 mg)', route: 'VO', kind: 'gotas', conc: 4, mgPerDrop: 0.17, dropsPerMl: 24, minAgeMeses: 12, source: 'Apresentação já listada nesta aba: 24 gotas = 1 mL. Bula: acima de 1 ano, 1–2 gotas/kg 3×/dia.' }
     ], { minAgeMeses: 12 }),
@@ -333,13 +335,125 @@ function pedRxRemainingCatalog () {
       { id: 'azi-pep-500', label: 'Comprimido 500 mg', route: 'VO', kind: 'cp', strength: 500, minKg: 25, source: 'Comprimido já citado nesta linha de profilaxia.' }
     ]),
     clindamicina: pedRxEntryFromDrug('clindamicina', [
-      { id: 'clinda-150', label: 'Solução injetável 150 mg/mL', route: 'EV', kind: 'ml', conc: 150, source: 'EV 150 mg/mL já listado nesta aba. A apresentação oral depende do serviço — não há suspensão única confirmada aqui.' }
+      { id: 'clinda-150', label: 'Solução injetável 150 mg/mL', route: 'EV', kind: 'ml', conc: 150, source: 'EV 150 mg/mL já listado nesta aba. Diluir antes de correr.' },
+      { id: 'clinda-cp-300', label: 'Cápsula 300 mg', brands: 'Dalacin C, genéricos', route: 'VO', kind: 'cp', strength: 300, minAgeMeses: 96, source: 'Bula Dalacin C e genérico: cápsula 300 mg, uso adulto. Não recomendada para quem não engole cápsula. Abaixo disso, usar a via EV ou informar a concentração da solução oral do serviço.' },
+      { id: 'clinda-vo-local', label: 'Solução oral — informar a concentração', route: 'VO', kind: 'ml', needsConc: true, source: 'Não há suspensão oral única confirmada nesta revisão. Se o serviço tiver solução oral, informar o mg/mL e calcular.' }
+    ])
+  };
+}
+
+function pedRxOpenCatalog () {
+  const ceftriEv = { id: 'ceftri-ev-100', label: 'EV por peso: 1 g com 9,4 mL de água (100 mg/mL)', route: 'EV', kind: 'ml', conc: 100, source: 'Bula ceftriaxona 1 g: para dose dependente do peso, adicionar 9,4 mL de água e obter cerca de 100 mg/mL. Reconstituir com 10 mL dá volume final perto de 10,7 mL; se o serviço fizer assim, informar a concentração.' };
+  const ceftriIm = { id: 'ceftri-im-285', label: 'IM por peso: 1 g com 2,9 mL de lidocaína 1% (285 mg/mL)', route: 'IM', kind: 'ml', conc: 285, source: 'Bula ceftriaxona 1 g IM, tabela de dose por peso: 2,9 mL de lidocaína, volume aproximado 3,6 mL, 285 mg/mL. Lidocaína nunca por via EV.' };
+  const ampi = { id: 'ampi-1g', label: 'Frasco 1 g reconstituído com 3 mL (volume final 3,4 mL, cerca de 294 mg/mL)', route: 'EV/IM', kind: 'ml', conc: 294, source: 'Bula ampicilina sódica 1 g: reconstituir com 3 mL, volume final 3,4 mL. 1000 mg / 3,4 mL ≈ 294 mg/mL. Se o frasco for de 500 mg, informar a concentração.' };
+  const cefotax = { id: 'cefotax-1g', label: 'Frasco 1 g reconstituído com 4 mL (volume final 4,63 mL, 216 mg/mL)', route: 'EV/IM', kind: 'ml', conc: 216, source: 'Bula cefotaxima 1 g: 4 mL de água, volume final 4,63 mL, 216 mg/mL.' };
+  const penCrist = { id: 'penc-5m', label: 'Frasco 5.000.000 UI com 10 mL (volume final 12 mL, cerca de 416.667 UI/mL)', route: 'EV/IM', kind: 'ui', uiPerMl: 5000000 / 12, source: 'Bula benzilpenicilina potássica 5.000.000 UI: 10 mL de água, volume final 12 mL. Para infusão, diluir depois até 50.000 UI/mL.' };
+  const benz12 = { id: 'benz-1200', label: 'Suspensão 1.200.000 UI/4 mL (300.000 UI/mL)', brands: 'Benzetacil', route: 'IM', kind: 'ui', uiPerMl: 300000, source: 'Bula Benzetacil 1.200.000 UI: frasco com 4 mL, 300.000 UI/mL. Pronto para uso, só IM profundo.' };
+  const genta = [
+    { id: 'genta-20', label: 'Ampola 20 mg/mL', brands: 'Gentamicin, uso pediátrico', route: 'EV/IM', kind: 'ml', conc: 20, source: 'Bula Gentamicin: 20 mg/mL, ampola 1 mL, uso pediátrico.' },
+    { id: 'genta-40', label: 'Ampola 40 mg/mL', brands: 'Gentamicin', route: 'EV/IM', kind: 'ml', conc: 40, source: 'Bula Gentamicin: 40 mg/mL (ampola 1 mL ou 80 mg/2 mL).' }
+  ];
+  return {
+    hidrocortisona: pedRxEntryFromDrug('hidrocortisona', [
+      { id: 'hidro-100', label: 'Frasco 100 mg reconstituído com 2 mL (50 mg/mL)', route: 'EV/IM', kind: 'ml', conc: 50, source: 'Bula succinato sódico de hidrocortisona 100 mg: reconstituir em 2 mL de água, 50 mg/mL.' },
+      { id: 'hidro-500', label: 'Frasco 500 mg reconstituído com 4 mL (125 mg/mL)', route: 'EV/IM', kind: 'ml', conc: 125, source: 'Bula succinato sódico de hidrocortisona 500 mg: reconstituir em 4 mL de água, 125 mg/mL.' }
+    ], { notes: 'A quantidade grande é a dose de asma desta aba (4 mg/kg). A dose de choque (2 mg/kg) fica na referência, não como segunda prescrição.' }),
+    'ceftriaxona-grave': pedRxEntryFromDrug('ceftriaxona-grave', [ceftriEv, ceftriIm]),
+    'ceftriaxona-meningite': pedRxEntryFromDrug('ceftriaxona-meningite', [ceftriEv, ceftriIm]),
+    'ceftriaxona-pep': pedRxEntryFromDrug('ceftriaxona-pep', [Object.assign({}, ceftriIm, { id: 'ceftri-pep-im' })]),
+    'benzilpenicilina-benzatina': pedRxEntryFromDrug('benzilpenicilina-benzatina', [benz12], { concUnit: 'UI/mL', notes: 'A quantidade grande é a dose de faringite pelo corte de 30 kg. A dose de sífilis fica na referência. O registro de referência Benzetacil 600.000 UI consta como cancelado; o volume sai do frasco 1.200.000 UI. Se o serviço tiver outro frasco, informar UI/mL.' }),
+    'benzatina-pep': pedRxEntryFromDrug('benzatina-pep', [Object.assign({}, benz12, { id: 'benz-pep-1200' })], { concUnit: 'UI/mL' }),
+    'penicilina-cristalina': pedRxEntryFromDrug('penicilina-cristalina', [penCrist], { concUnit: 'UI/mL', notes: 'A quantidade grande é a dose usual, 200.000 UI/kg/dia, dividida de 6/6 h. A dose de infecção grave fica na referência.' }),
+    'penicilina-leptospirose': pedRxEntryFromDrug('penicilina-leptospirose', [Object.assign({}, penCrist, { id: 'penc-lepto' })], { concUnit: 'UI/mL', notes: 'A prescrição escrita usa 50.000 UI/kg/dia, piso da faixa 50.000–100.000. A faixa fica só como referência.' }),
+    ampicilina: pedRxEntryFromDrug('ampicilina', [ampi], { notes: 'A quantidade grande é a dose usual, 50 mg/kg/dose. A dose de meningite fica na referência.' }),
+    'ampicilina-neonatal-sepse': pedRxEntryFromDrug('ampicilina-neonatal-sepse', [Object.assign({}, ampi, { id: 'ampi-neo-sepse' })]),
+    'ampicilina-neonatal-meningite': pedRxEntryFromDrug('ampicilina-neonatal-meningite', [Object.assign({}, ampi, { id: 'ampi-neo-men' })], { notes: 'Sem a idade em dias, a quantidade grande usa a dose de até 7 dias (100 mg/kg). A dose de 8–28 dias fica na referência.' }),
+    oxacilina: pedRxEntryFromDrug('oxacilina', [
+      { id: 'oxa-ev', label: 'Frasco 500 mg EV direto com 5 mL (cerca de 93 mg/mL)', route: 'EV', kind: 'ml', conc: 93.1, source: 'Bula oxacilina 500 mg: uso EV direto, adicionar 5 mL, volume aproximado 5,37 mL, cerca de 93 mg/mL. Depois diluir para infusão conforme a bula.' }
+    ]),
+    cefotaxima: pedRxEntryFromDrug('cefotaxima', [cefotax]),
+    'cefotaxima-neonatal': pedRxEntryFromDrug('cefotaxima-neonatal', [Object.assign({}, cefotax, { id: 'cefotax-neo' })]),
+    vancomicina: pedRxEntryFromDrug('vancomicina', [
+      { id: 'vanco-50', label: 'Frasco 500 mg reconstituído com 10 mL (cerca de 50 mg/mL)', route: 'EV', kind: 'ml', conc: 50, source: 'Vancomicina 500 mg: reconstituir com 10 mL de água. Diluir depois até no máximo 5 mg/mL e infundir em pelo menos 60 min. O volume grande é o que se retira do frasco reconstituído, antes dessa diluição.' }
+    ]),
+    glucagon: pedRxEntryFromDrug('glucagon', [
+      { id: 'gluca-1', label: 'Frasco 1 mg reconstituído com 1 mL (1 mg/mL)', brands: 'GlucaGen', route: 'IM', kind: 'ml', conc: 1, source: 'Bula GlucaGen: 1 mg reconstituído com 1 mL, solução de 1 mg/mL.' }
+    ], { notes: 'Abaixo de 20 kg: 0,5 mg. De 20 a 25 kg a faixa é 0,5–1 mg; a prescrição escrita usa 0,5 mg. A partir de 25 kg: 1 mg.' }),
+    permetrina: pedRxEntryFromDrug('permetrina', [
+      { id: 'permet-5', label: 'Loção ou creme 5%', route: 'Tópico', kind: 'topico', source: 'Apresentação já citada nesta aba: permetrina 5%. Não é dose em mL por kg.' }
+    ]),
+    ivermectina: pedRxEntryFromDrug('ivermectina', [
+      { id: 'iver-6', label: 'Comprimido 6 mg', route: 'VO', kind: 'cp', strength: 6, minKg: 15, source: 'Comprimido 6 mg já citado nesta aba. Abaixo de 15 kg, preferir permetrina.' }
+    ]),
+    cefazolina: pedRxEntryFromDrug('cefazolina', [
+      { id: 'cefaz-ev', label: 'Frasco 1 g EV com 10 mL (volume final cerca de 10,6 mL, cerca de 94 mg/mL)', route: 'EV', kind: 'ml', conc: 94, source: 'Bula cefazolina 1 g EV: 10 mL de água, volume final cerca de 10,6 mL, cerca de 94 mg/mL.' },
+      { id: 'cefaz-im', label: 'Frasco 1 g IM com 2,5 mL (cerca de 312,5 mg/mL)', route: 'IM', kind: 'ml', conc: 312.5, source: 'Bula cefazolina 1 g IM: 2,5 mL, volume final cerca de 3,2 mL, cerca de 312,5 mg/mL.' }
+    ]),
+    macrogol: pedRxEntryFromDrug('macrogol', [
+      { id: 'macro-sache', label: 'Sachê Muvinlax com 13,125 g de macrogol 3350', brands: 'Muvinlax', route: 'VO', kind: 'sache', sacheG: 13.125, minAgeMeses: 84, source: 'Bula Muvinlax atual: envelope com 13,125 g de macrogol 3350, uso a partir de 7 anos. Dissolver em 125 mL. A dose desta aba é 0,4–0,8 g/kg/dia na manutenção.' },
+      { id: 'macro-sol', label: 'Solução oral 0,5 g/mL', brands: 'PEG-Lax', route: 'VO', kind: 'ml', conc: 500, minAgeMeses: 24, source: 'Bula PEG-Lax (macrogol 4000): 0,5 g/mL, acima de 2 anos. A bula traz 1,4 mL/kg/dia; esta aba usa a faixa 0,4–0,8 g/kg/dia.' }
+    ], { notes: 'Manutenção: a prescrição escrita usa 0,6 g/kg/dia, dentro de 0,4–0,8 g/kg/dia. A faixa e a desimpactação ficam na referência.' }),
+    'carvao-ativado': pedRxEntryFromDrug('carvao-ativado', [
+      { id: 'carvao-local', label: 'Suspensão — informar a concentração em mg/mL', route: 'VO/SNG', kind: 'ml', needsConc: true, source: 'A concentração da suspensão muda com o frasco. Informar o mg/mL para converter 1 g/kg em volume. Só com via aérea protegida.' }
+    ]),
+    'insulina-regular': pedRxEntryFromDrug('insulina-regular', [
+      { id: 'ins-1', label: 'Diluição usual 1 U/mL', route: 'EV', kind: 'ui', uiPerMl: 1, source: 'Diluição usual já citada nesta aba: 1 U/mL. Sem bolus na criança.' }
+    ], { concUnit: 'U/mL', notes: 'A faixa é 0,05–0,1 U/kg/h. A prescrição escrita usa 0,1 U/kg/h, dentro da faixa. Se o pH estiver acima de 7,15, o protocolo considera 0,05.' }),
+    'imunoglobulina-iv': pedRxEntryFromDrug('imunoglobulina-iv', [
+      { id: 'igiv-local', label: 'Imunoglobulina EV — informar a concentração em mg/mL', route: 'EV', kind: 'ml', needsConc: true, source: 'A concentração muda com o produto (há apresentações a 5% e a 10%). Informar o mg/mL do frasco para calcular o volume de 2 g/kg.' }
+    ]),
+    'aas-kawasaki': pedRxEntryFromDrug('aas-kawasaki', [
+      { id: 'aas-100', label: 'Comprimido 100 mg', brands: 'AAS Infantil', route: 'VO', kind: 'cp', strength: 100, source: 'Bula AAS Infantil: comprimido 100 mg. A posologia por idade dessa bula é de dor e febre e não serve para Kawasaki. Aqui a dose é a desta aba, só na doença de Kawasaki.' }
+    ], { notes: 'Fase aguda: a prescrição escrita usa 80 mg/kg/dia, piso da faixa 80–100. Não usar AAS para febre comum.' }),
+    mupirocina: pedRxEntryFromDrug('mupirocina', [
+      { id: 'mupi-2', label: 'Pomada 2%', route: 'Tópico', kind: 'topico', source: 'Pomada 2% já citada nesta aba. Camada fina, 3 vezes ao dia.' }
+    ]),
+    'hidrocortisona-topica': pedRxEntryFromDrug('hidrocortisona-topica', [
+      { id: 'hidro-top-1', label: 'Creme 1%', route: 'Tópico', kind: 'topico', source: 'Creme 1% já citado nesta aba. Camada fina, curso curto.' }
+    ]),
+    griseofulvina: pedRxEntryFromDrug('griseofulvina', [
+      { id: 'griseo-local', label: 'Suspensão ou comprimido — informar mg/mL ou usar o comprimido do serviço', route: 'VO', kind: 'ml', needsConc: true, source: 'Não confirmei nesta revisão uma suspensão brasileira única. Informar a concentração do frasco para converter a dose diária.' }
+    ], { notes: 'A faixa desta aba é 20–25 mg/kg/dia. A prescrição escrita usa 20 mg/kg/dia, o piso da faixa.' }),
+    terbinafina: pedRxEntryFromDrug('terbinafina', [
+      { id: 'terb-250', label: 'Comprimido 250 mg', route: 'VO', kind: 'cp', strength: 250, minKg: 10, source: 'Comprimido 250 mg já citado nesta aba. Faixas: 10–20 kg 62,5 mg; 20–40 kg 125 mg; acima de 40 kg 250 mg.' }
+    ]),
+    'gentamicina-neonatal': pedRxEntryFromDrug('gentamicina-neonatal', genta.map(f => Object.assign({}, f, { id: f.id + '-neo' }))),
+    gentamicina: pedRxEntryFromDrug('gentamicina', genta),
+    'glicose-neonatal': pedRxEntryFromDrug('glicose-neonatal', [
+      { id: 'g10-neo', label: 'Glicose 10% (100 mg/mL)', route: 'EV', kind: 'ml', conc: 100, source: 'Glicose 10% já citada nesta aba. A dose neonatal é 2 mL/kg.' }
+    ]),
+    'rhz-pediatrico': pedRxEntryFromDrug('rhz-pediatrico', [
+      { id: 'rhz-7550150', label: 'Comprimido dispersível RHZ 75/50/150 mg', route: 'VO', kind: 'cp', strength: 75, source: 'Ministério da Saúde: RHZ dispersível 75/50/150 mg, quantidade de comprimidos pela faixa de peso já descrita nesta aba.' }
+    ]),
+    cefepima: pedRxEntryFromDrug('cefepima', [
+      { id: 'cefep-ev', label: 'Frasco 1 g EV com 10 mL (volume final 11,4 mL, 90 mg/mL)', route: 'EV', kind: 'ml', conc: 90, source: 'Bula cefepima 1 g EV: 10 mL, volume final 11,4 mL, 90 mg/mL. Diluir depois para infusão.' }
+    ]),
+    'piperacilina-tazobactam': pedRxEntryFromDrug('piperacilina-tazobactam', [
+      { id: 'pip-tazo', label: 'Frasco 4 g + 0,5 g com 20 mL (volume final cerca de 23 mL, cerca de 174 mg/mL de piperacilina)', route: 'EV', kind: 'ml', conc: 174, source: 'Bula Tazocin 4,5 g: reconstituir com 20 mL, volume final aproximado 23 mL. 4.000 mg de piperacilina / 23 mL ≈ 174 mg/mL. A dose é pelo componente piperacilina.' }
+    ]),
+    artesunato: pedRxEntryFromDrug('artesunato', [
+      { id: 'arte-ev', label: 'Frasco 60 mg preparado para EV (10 mg/mL)', route: 'EV', kind: 'ml', conc: 10, source: 'Preparo do artesunato 60 mg usado no Brasil: 1 mL de bicarbonato e depois 5 mL de SF para via EV, 6 mL a 10 mg/mL. Não fazer infusão.' },
+      { id: 'arte-im', label: 'Frasco 60 mg preparado para IM (20 mg/mL)', route: 'IM', kind: 'ml', conc: 20, source: 'Mesmo frasco: após o bicarbonato, 2 mL de SF para via IM, 3 mL a 20 mg/mL.' }
+    ]),
+    cloroquina: pedRxEntryFromDrug('cloroquina', [
+      { id: 'cq-150', label: 'Comprimido 150 mg de cloroquina base', brands: 'Farmanguinhos', route: 'VO', kind: 'cp', strength: 150, minKg: 10, source: 'Comprimido de 150 mg de cloroquina base, apresentação do tratamento de malária no Brasil. Abaixo de 10 kg não usar cloroquina.' }
+    ], { notes: 'A quantidade grande é a dose do dia 1 (10 mg/kg). As doses dos dias 2 e 3 ficam na referência.' }),
+    primaquina: pedRxEntryFromDrug('primaquina', [
+      { id: 'prim-5', label: 'Comprimido 5 mg', route: 'VO', kind: 'cp', strength: 5, minKg: 5, source: 'Comprimido 5 mg já citado nesta aba.' },
+      { id: 'prim-15', label: 'Comprimido 15 mg', route: 'VO', kind: 'cp', strength: 15, minKg: 5, source: 'Comprimido 15 mg já citado nesta aba.' }
+    ]),
+    dolutegravir: pedRxEntryFromDrug('dolutegravir', [
+      { id: 'dtg-5', label: 'Comprimido dispersível 5 mg', route: 'VO', kind: 'cp', strength: 5, source: 'Comprimido dispersível 5 mg, faixa de peso do PCDT já descrita nesta aba.' },
+      { id: 'dtg-50', label: 'Comprimido 50 mg', route: 'VO', kind: 'cp', strength: 50, minKg: 20, minAgeMeses: 72, source: 'Comprimido 50 mg se tiver 6 anos ou mais e pelo menos 20 kg, conforme a faixa desta aba.' }
+    ]),
+    'metronidazol-pep': pedRxEntryFromDrug('metronidazol-pep', [
+      { id: 'metro-pep-40', label: 'Suspensão 40 mg/mL', route: 'VO', kind: 'ml', conc: 40, source: 'Mesma suspensão 40 mg/mL já usada no metronidazol desta aba.' }
     ])
   };
 }
 
 function pedRxEnsureCatalog () {
-  const extra = Object.assign({}, pedRxOralAntibioticCatalog(), pedRxRemainingCatalog());
+  const extra = Object.assign({}, pedRxOralAntibioticCatalog(), pedRxRemainingCatalog(), pedRxOpenCatalog());
   Object.keys(extra).forEach(id => {
     if (!PED_RX_CATALOG[id]) PED_RX_CATALOG[id] = extra[id];
   });
@@ -388,9 +502,37 @@ function pedRxParaDose (peso, idadeMeses) {
   return { low, high, mg, dayCap, dayLow: Math.min(50 * peso, dayCap), dayHigh: dayCap };
 }
 
+function pedRxChosenConc (form, chosenConc) {
+  if (Number.isFinite(chosenConc) && chosenConc > 0) return chosenConc;
+  if (form && Number.isFinite(form.conc) && form.conc > 0) return form.conc;
+  if (form && Number.isFinite(form.uiPerMl) && form.uiPerMl > 0) return form.uiPerMl;
+  return null;
+}
+
+function pedRxParseMgChoice (doseText) {
+  const text = String(doseText || '');
+  const range = text.match(/(\d+(?:[.,]\d+)?)\s*[–-]\s*(\d+(?:[.,]\d+)?)\s*mg/);
+  if (range) {
+    return {
+      mg: parseFloat(range[1].replace(',', '.')),
+      band: range[1].replace('.', ',') + '–' + range[2].replace('.', ',') + ' mg'
+    };
+  }
+  const single = text.match(/(\d+(?:[.,]\d+)?)\s*mg/);
+  if (single) return { mg: parseFloat(single[1].replace(',', '.')), band: '' };
+  return { mg: null, band: '' };
+}
+
+function pedRxFillMl (out, form, mg, conc, route, freq, name) {
+  const ml = mg / conc;
+  out.amountText = pedRxFmt(ml, ml < 1 ? 2 : 1) + ' mL';
+  out.mgText = (out.mgText ? out.mgText + ' · ' : '') + pedRxFmt(mg, mg < 10 ? 1 : 0) + ' mg';
+  out.rxText = name + ' ' + form.label + ' — ' + out.amountText + ' ' + (route || form.route || 'VO') + (freq ? ', ' + freq : '') + ' (' + pedRxFmt(mg, mg < 10 ? 1 : 0) + ' mg).';
+}
+
 function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
   const allow = pedRxFormAllowed(form, peso, idadeMeses);
-  const conc = Number.isFinite(chosenConc) && chosenConc > 0 ? chosenConc : form.conc;
+  const conc = pedRxChosenConc(form, chosenConc);
   const out = {
     form,
     allowed: allow.ok,
@@ -398,6 +540,8 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
     amountText: '',
     rxText: '',
     mgText: '',
+    bandText: '',
+    refText: '',
     extra: ''
   };
   if (!Number.isFinite(peso) || peso <= 0) {
@@ -409,44 +553,48 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
     out.rxText = form.label + ' — ' + allow.reason + '.';
     return out;
   }
+  if ((form.kind === 'ml' || form.kind === 'ui') && !conc) {
+    out.amountText = 'Informe a concentração preparada';
+    out.rxText = form.label + ' — sem a concentração não há volume para prescrever.';
+    return out;
+  }
 
   if (drugId === 'paracetamol') {
     const dose = pedRxParaDose(peso, idadeMeses);
-    out.mgText = pedRxFmt(dose.low, 0) + '–' + pedRxFmt(dose.high, 0) + ' mg/dose (10–15 mg/kg)';
+    out.bandText = 'Faixa permitida: 10–15 mg/kg = ' + pedRxFmt(dose.low, 0) + '–' + pedRxFmt(dose.high, 0) + ' mg/dose. A prescrição usa 15 mg/kg.';
+    out.mgText = pedRxFmt(dose.mg, 0) + ' mg/dose (15 mg/kg)';
     if (form.kind === 'gotas') {
       const drops = Math.min(form.maxDrops || 35, Math.max(1, Math.round((form.dropsPerKg || 1) * peso)));
-      let mgApprox;
-      if (form.mgPerDrop) mgApprox = drops * form.mgPerDrop;
-      else mgApprox = drops * ((form.mgPerDropLow + form.mgPerDropHigh) / 2);
       out.amountText = drops + ' gotas';
       const mgRange = form.mgPerDrop
         ? pedRxFmt(drops * form.mgPerDrop, 0) + ' mg'
         : pedRxFmt(drops * form.mgPerDropLow, 0) + '–' + pedRxFmt(drops * form.mgPerDropHigh, 0) + ' mg';
+      out.mgText = mgRange + ' nestas ' + drops + ' gotas';
+      out.bandText = 'Regra da bula: 1 gota/kg, máximo ' + (form.maxDrops || 35) + ' gotas. Faixa de paracetamol 10–15 mg/kg = ' + pedRxFmt(dose.low, 0) + '–' + pedRxFmt(dose.high, 0) + ' mg.';
       out.rxText = 'Paracetamol ' + form.label + ' — ' + drops + ' gotas VO (' + mgRange + '), de 4/4 h ou 6/6 h, se febre ou dor. Máximo ' + (form.maxDrops || 35) + ' gotas/dose e 5 doses/dia. Não passar de ' + pedRxFmt(dose.dayCap, 0) + ' mg/dia.';
       if (idadeMeses != null && idadeMeses >= 144) {
-        out.extra = 'Acima de 12 anos a bula das gotas 200 mg/mL usa 40–70/75 gotas, máx. 1.000 mg/dose.';
+        out.refText = 'Acima de 12 anos a bula das gotas 200 mg/mL usa 40–70/75 gotas, máx. 1.000 mg/dose. Isso não é a prescrição desta idade se o comprimido estiver liberado.';
       }
       return out;
     }
     if (form.kind === 'ml' && conc) {
-      const mlLow = dose.low / conc;
-      const mlHigh = dose.high / conc;
       const ml = dose.mg / conc;
-      out.amountText = pedRxFmt(mlLow, 1) + '–' + pedRxFmt(mlHigh, 1) + ' mL';
-      out.rxText = 'Paracetamol ' + form.label + ' — ' + pedRxFmt(ml, 1) + ' mL VO (15 mg/kg = ' + pedRxFmt(dose.mg, 0) + ' mg), de 4/4 h ou 6/6 h, se febre ou dor. Faixa 10–15 mg/kg = ' + pedRxFmt(mlLow, 1) + '–' + pedRxFmt(mlHigh, 1) + ' mL. Máximo 5 doses/dia e ' + pedRxFmt(dose.dayCap, 0) + ' mg/dia.';
+      out.amountText = pedRxFmt(ml, 1) + ' mL';
+      out.bandText = 'Faixa permitida: 10–15 mg/kg = ' + pedRxFmt(dose.low / conc, 1) + '–' + pedRxFmt(dose.high / conc, 1) + ' mL (' + pedRxFmt(dose.low, 0) + '–' + pedRxFmt(dose.high, 0) + ' mg). A prescrição usa 15 mg/kg.';
+      out.rxText = 'Paracetamol ' + form.label + ' — ' + out.amountText + ' VO (15 mg/kg = ' + pedRxFmt(dose.mg, 0) + ' mg), de 4/4 h ou 6/6 h, se febre ou dor. Máximo 5 doses/dia e ' + pedRxFmt(dose.dayCap, 0) + ' mg/dia.';
       if (form.id === 'para-32') {
         const row = PED_PARA_32_TABLE.find(r => peso >= r.minKg && peso <= r.maxKg);
-        if (row) out.extra = 'Tabela da bula Tylenol Criança para este peso: ' + pedRxFmt(row.ml, 1) + ' mL. A conta por 15 mg/kg pode diferir um pouco da tabela do copo-medida.';
-        else if (peso > 43) out.extra = 'A tabela da bula Tylenol Criança vai até 43 kg (15 mL). Acima disso, usar a conta por mg/kg e não passar do máximo diário, ou preferir comprimido a partir de 12 anos.';
+        if (row) out.refText = 'Tabela da bula Tylenol Criança para este peso: ' + pedRxFmt(row.ml, 1) + ' mL. Não usar este volume no lugar da prescrição por peso.';
+        else if (peso > 43) out.refText = 'A tabela da bula Tylenol Criança vai até 43 kg (15 mL). Acima disso, manter a conta por mg/kg.';
       }
       if (form.id === 'para-100') {
         const kg = Math.round(peso);
-        if (PED_PARA_100_TABLE[kg]) out.extra = 'Tabela da seringa Tylenol Bebê para ' + kg + ' kg: ' + pedRxFmt(PED_PARA_100_TABLE[kg], 1) + ' mL (cerca de 12–13 mg/kg).';
-        else if (peso > 20) out.extra = 'A tabela da seringa Tylenol Bebê vai até 20 kg. Acima disso, a conta por 10–15 mg/kg continua valendo; em criança maior a suspensão 32 mg/mL costuma ser a apresentação da bula.';
+        if (PED_PARA_100_TABLE[kg]) out.refText = 'Tabela da seringa Tylenol Bebê para ' + kg + ' kg: ' + pedRxFmt(PED_PARA_100_TABLE[kg], 1) + ' mL (cerca de 12–13 mg/kg). Não usar este volume no lugar da prescrição por peso.';
+        else if (peso > 20) out.refText = 'A tabela da seringa Tylenol Bebê vai até 20 kg. Acima disso, a conta por peso continua valendo.';
       }
       if (form.id === 'para-ev') {
-        out.rxText = 'Paracetamol 10 mg/mL EV — ' + pedRxFmt(dose.mg, 0) + ' mg (' + pedRxFmt(dose.mg / 10, 1) + ' mL) em 15 min, 6/6 h. Máximo 60 mg/kg/dia se 33–50 kg.';
-        out.amountText = pedRxFmt(dose.mg / 10, 1) + ' mL EV';
+        out.rxText = 'Paracetamol 10 mg/mL EV — ' + out.amountText + ' (' + pedRxFmt(dose.mg, 0) + ' mg) em 15 min, 6/6 h. Máximo 60 mg/kg/dia se 33–50 kg.';
+        out.amountText = pedRxFmt(dose.mg / conc, 1) + ' mL';
       }
       return out;
     }
@@ -466,25 +614,32 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
 
   if (drugId === 'dipirona') {
     const band = pedRxDipBand(peso);
-    const mgKg = Math.min(10 * peso, 1000);
+    let mgKg = Math.min(10 * peso, 1000);
+    if (band) mgKg = Math.min(band.mgHigh, Math.max(band.mgLow, mgKg));
     if (form.kind === 'dip-gotas' && band) {
-      out.mgText = band.mgLow + '–' + band.mgHigh + ' mg/dose (bula)';
-      out.amountText = band.gotasLow + '–' + band.gotasHigh + ' gotas';
-      out.rxText = 'Dipirona gotas 500 mg/mL — ' + band.gotasLow + ' a ' + band.gotasHigh + ' gotas VO 6/6 h (' + band.mgLow + '–' + band.mgHigh + ' mg). Máximo ' + band.dayGotas + ' gotas/dia (' + band.dayMg + ' mg). 1 gota = 25 mg.';
-      out.extra = 'Conta de 10 mg/kg desta aba: ' + pedRxFmt(mgKg, 0) + ' mg ≈ ' + Math.max(1, Math.round(mgKg / 25)) + ' gotas, dentro ou perto da faixa da bula.';
+      const drops = Math.min(band.gotasHigh, Math.max(band.gotasLow, Math.round(mgKg / 25)));
+      const mg = drops * 25;
+      out.bandText = 'Faixa da bula para este peso: ' + band.gotasLow + '–' + band.gotasHigh + ' gotas (' + band.mgLow + '–' + band.mgHigh + ' mg). A prescrição usa 10 mg/kg, dentro da faixa.';
+      out.mgText = mg + ' mg (' + drops + ' gotas × 25 mg)';
+      out.amountText = drops + ' gotas';
+      out.rxText = 'Dipirona gotas 500 mg/mL — ' + drops + ' gotas VO 6/6 h (' + mg + ' mg). Máximo ' + band.dayGotas + ' gotas/dia (' + band.dayMg + ' mg). 1 gota = 25 mg.';
+      out.refText = 'A faixa ' + band.gotasLow + '–' + band.gotasHigh + ' gotas é o limite da bula, não a quantidade a escrever.';
       return out;
     }
     if (form.kind === 'dip-sol' && band) {
-      out.mgText = band.mgLow + '–' + band.mgHigh + ' mg/dose (bula)';
-      out.amountText = pedRxFmt(band.mlLow, 2) + '–' + pedRxFmt(band.mlHigh, 1) + ' mL';
-      out.rxText = 'Dipirona solução 50 mg/mL — ' + pedRxFmt(band.mlLow, 2) + ' a ' + pedRxFmt(band.mlHigh, 1) + ' mL VO 6/6 h (' + band.mgLow + '–' + band.mgHigh + ' mg). Máximo ' + pedRxFmt(band.dayMl, 0) + ' mL/dia (' + band.dayMg + ' mg).';
-      out.extra = 'Conta de 10 mg/kg: ' + pedRxFmt(mgKg, 0) + ' mg = ' + pedRxFmt(mgKg / 50, 1) + ' mL.';
+      const ml = mgKg / 50;
+      out.bandText = 'Faixa da bula para este peso: ' + pedRxFmt(band.mlLow, 2) + '–' + pedRxFmt(band.mlHigh, 1) + ' mL (' + band.mgLow + '–' + band.mgHigh + ' mg). A prescrição usa 10 mg/kg, dentro da faixa.';
+      out.mgText = pedRxFmt(mgKg, 0) + ' mg (10 mg/kg)';
+      out.amountText = pedRxFmt(ml, 1) + ' mL';
+      out.rxText = 'Dipirona solução 50 mg/mL — ' + out.amountText + ' VO 6/6 h (' + pedRxFmt(mgKg, 0) + ' mg). Máximo ' + pedRxFmt(band.dayMl, 0) + ' mL/dia (' + band.dayMg + ' mg).';
+      out.refText = 'A faixa de volume da bula é o limite, não a quantidade a escrever.';
       return out;
     }
     if (form.kind === 'ml' && conc) {
+      out.bandText = 'Faixa desta aba: cerca de 10–15 mg/kg. A prescrição usa 10 mg/kg.';
       out.amountText = pedRxFmt(mgKg / conc, 2) + ' mL';
       out.mgText = pedRxFmt(mgKg, 0) + ' mg (10 mg/kg)';
-      out.rxText = 'Dipirona ' + form.label + ' — ' + pedRxFmt(mgKg, 0) + ' mg (' + pedRxFmt(mgKg / conc, 2) + ' mL) ' + form.route + ' 6/6 h, EV lento se injetável. Máximo 1.000 mg/dose.';
+      out.rxText = 'Dipirona ' + form.label + ' — ' + out.amountText + ' (' + pedRxFmt(mgKg, 0) + ' mg) ' + form.route + ' 6/6 h, EV lento se injetável. Máximo 1.000 mg/dose.';
       return out;
     }
     if (form.kind === 'cp') {
@@ -502,23 +657,24 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
   if (drugId === 'ibuprofeno') {
     const mgLow = 5 * peso;
     const mgHigh = Math.min(10 * peso, 400);
-    out.mgText = pedRxFmt(mgLow, 0) + '–' + pedRxFmt(mgHigh, 0) + ' mg/dose (5–10 mg/kg)';
+    out.bandText = 'Faixa permitida: 5–10 mg/kg = ' + pedRxFmt(mgLow, 0) + '–' + pedRxFmt(mgHigh, 0) + ' mg/dose. A prescrição usa 10 mg/kg.';
+    out.mgText = pedRxFmt(mgHigh, 0) + ' mg/dose (10 mg/kg)';
     if (form.kind === 'gotas') {
-      let dropsLow;
-      let dropsHigh;
+      const perKg = form.dropsPerKgHigh || form.dropsPerKg || 1;
+      const drops = Math.min(form.maxDrops, Math.max(1, Math.round(perKg * peso)));
+      out.amountText = drops + ' gotas';
+      out.mgText = pedRxFmt(drops * form.mgPerDrop, 0) + ' mg nestas gotas';
       if (form.dropsPerKgHigh) {
-        dropsLow = Math.min(form.maxDrops, Math.max(1, Math.round(form.dropsPerKgLow * peso)));
-        dropsHigh = Math.min(form.maxDrops, Math.max(dropsLow, Math.round(form.dropsPerKgHigh * peso)));
-      } else {
-        dropsLow = dropsHigh = Math.min(form.maxDrops, Math.max(1, Math.round((form.dropsPerKg || 1) * peso)));
+        const dropsLow = Math.min(form.maxDrops, Math.max(1, Math.round(form.dropsPerKgLow * peso)));
+        out.bandText = 'Faixa da bula: 1–2 gotas/kg = ' + dropsLow + '–' + drops + ' gotas. A prescrição usa 2 gotas/kg (10 mg/kg).';
       }
-      out.amountText = dropsLow === dropsHigh ? dropsLow + ' gotas' : dropsLow + '–' + dropsHigh + ' gotas';
-      out.rxText = 'Ibuprofeno ' + form.label + ' — ' + out.amountText + ' VO 6/8 h. 1 gota = ' + form.mgPerDrop + ' mg. Máximo ' + form.maxDrops + ' gotas/dose.';
+      out.rxText = 'Ibuprofeno ' + form.label + ' — ' + drops + ' gotas VO 6/8 h. 1 gota = ' + form.mgPerDrop + ' mg. Máximo ' + form.maxDrops + ' gotas/dose.';
       return out;
     }
     if (form.kind === 'ml' && conc) {
-      out.amountText = pedRxFmt(mgLow / conc, 1) + '–' + pedRxFmt(mgHigh / conc, 1) + ' mL';
-      out.rxText = 'Ibuprofeno ' + form.label + ' — ' + pedRxFmt(mgHigh / conc, 1) + ' mL VO (10 mg/kg = ' + pedRxFmt(mgHigh, 0) + ' mg), 6/8 h. Faixa 5–10 mg/kg = ' + out.amountText + '.';
+      out.amountText = pedRxFmt(mgHigh / conc, 1) + ' mL';
+      out.bandText = 'Faixa permitida: 5–10 mg/kg = ' + pedRxFmt(mgLow / conc, 1) + '–' + pedRxFmt(mgHigh / conc, 1) + ' mL. A prescrição usa 10 mg/kg.';
+      out.rxText = 'Ibuprofeno ' + form.label + ' — ' + out.amountText + ' VO (10 mg/kg = ' + pedRxFmt(mgHigh, 0) + ' mg), 6/8 h.';
       return out;
     }
     if (form.kind === 'cp') {
@@ -530,29 +686,250 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
 
   const drug = pedRxFindDrug(drugId);
   const calc = drug && typeof drug.calc === 'function' ? drug.calc(peso) : null;
-  const doseIsMg = !!(calc && /\bmg\b/i.test(calc.doseText || ''));
-  let mg = null;
-  if (doseIsMg) {
-    const range = String(calc.doseText).match(/(\d+(?:[.,]\d+)?)\s*[–-]\s*(\d+(?:[.,]\d+)?)\s*mg/);
-    const single = String(calc.doseText).match(/(\d+(?:[.,]\d+)?)/);
-    if (range) mg = parseFloat(range[2].replace(',', '.'));
-    else if (single) mg = parseFloat(single[1].replace(',', '.'));
+  const drugName = drug ? drug.name : drugId;
+  const freq = drug ? drug.freq : '';
+
+  if (drugId === 'nistatina' && calc) {
+    out.amountText = calc.doseText || calc.volumeText;
+    out.rxText = 'Nistatina suspensão 100.000 UI/mL — ' + out.amountText + ', ' + freq + '.';
+    if (calc.volumeText && calc.volumeText !== out.amountText) out.refText = calc.volumeText;
+    return out;
   }
+
+  if (form.kind === 'topico') {
+    out.amountText = calc ? calc.doseText : 'aplicar camada fina';
+    out.rxText = drugName + ' ' + form.label + ' — ' + out.amountText + ', ' + freq + '.';
+    if (calc && calc.volumeText) out.refText = calc.volumeText;
+    return out;
+  }
+
+  if (drugId === 'hidrocortisona' && conc) {
+    const asma = Math.min(4 * peso, 100);
+    const choque = Math.min(2 * peso, 100);
+    out.bandText = 'Asma desta aba: 4 mg/kg, máx. 100 mg. Choque: 2 mg/kg, máx. 100 mg.';
+    pedRxFillMl(out, form, asma, conc, form.route, 'dose de asma', drugName);
+    out.refText = 'Dose de choque, se for essa a indicação: ' + pedRxFmt(choque, 0) + ' mg = ' + pedRxFmt(choque / conc, 2) + ' mL. Não escrever as duas.';
+    return out;
+  }
+  if ((drugId === 'ceftriaxona-grave' || drugId === 'ceftriaxona-meningite' || drugId === 'ceftriaxona-pep' || drugId === 'ampicilina' || drugId === 'ampicilina-neonatal-sepse' || drugId === 'oxacilina' || drugId === 'cefotaxima' || drugId === 'cefotaxima-neonatal' || drugId === 'vancomicina' || drugId === 'cefazolina' || drugId === 'cefepima' || drugId === 'piperacilina-tazobactam' || drugId === 'artesunato' || drugId === 'gentamicina' || drugId === 'gentamicina-neonatal' || drugId === 'metronidazol-pep') && form.kind === 'ml' && conc) {
+    let mg = null;
+    if (drugId === 'ceftriaxona-grave') {
+      const found = typeof pedCommonMedDose === 'function' ? pedCommonMedDose(peso, 'ceftriaxona') : null;
+      mg = found && found.calc ? found.calc.dose : Math.min(50 * peso, 2000);
+    }
+    else if (drugId === 'ceftriaxona-meningite') mg = Math.min(50 * peso, 2000);
+    else if (drugId === 'ceftriaxona-pep') mg = peso < 45 ? 125 : 500;
+    else if (drugId === 'ampicilina') mg = Math.min(50 * peso, 2000);
+    else if (drugId === 'ampicilina-neonatal-sepse') mg = 50 * peso;
+    else if (drugId === 'artesunato') mg = (peso < 20 ? 3 : 2.4) * peso;
+    else if (drugId === 'piperacilina-tazobactam') mg = Math.min(100 * peso, 4000);
+    else if (drugId === 'metronidazol-pep') mg = (peso < 45 ? Math.min(15 * peso, 2000) : 2000) / 3;
+    else {
+      const parsed = pedRxParseMgChoice(calc && calc.doseText);
+      mg = parsed.mg;
+      if (parsed.band) out.bandText = 'Faixa: ' + parsed.band + '. A prescrição usa ' + pedRxFmt(mg, 0) + ' mg.';
+    }
+    if (drugId === 'ceftriaxona-grave') out.bandText = 'Esta linha usa 50 mg/kg/dia da calculadora, máx. 2 g. Meningite é outra linha.';
+    if (drugId === 'ceftriaxona-meningite') out.bandText = 'Meningite: 50 mg/kg/dose, máx. 2.000 mg/dose.';
+    if (drugId === 'ampicilina') out.refText = 'Meningite, se for essa a indicação: ' + pedRxFmt(Math.min(100 * peso, 2000), 0) + ' mg/dose. Não escrever as duas.';
+    if (drugId === 'vancomicina') out.refText = 'Depois de retirar este volume, diluir até no máximo 5 mg/mL e infundir em pelo menos 60 min.';
+    if (Number.isFinite(mg)) {
+      pedRxFillMl(out, form, mg, conc, form.route, freq, drugName);
+      return out;
+    }
+  }
+  if (drugId === 'ampicilina-neonatal-meningite' && conc) {
+    const early = 100 * peso;
+    const late = 75 * peso;
+    pedRxFillMl(out, form, early, conc, 'EV', 'se ≤ 7 dias, 8/8 h', drugName);
+    out.refText = 'De 8 a 28 dias: ' + pedRxFmt(late, 0) + ' mg = ' + pedRxFmt(late / conc, 2) + ' mL, 6/6 h. Confirmar a idade em dias antes de trocar.';
+    return out;
+  }
+  if ((drugId === 'penicilina-cristalina' || drugId === 'penicilina-leptospirose' || drugId === 'benzilpenicilina-benzatina' || drugId === 'benzatina-pep') && form.kind === 'ui' && conc) {
+    let ui = null;
+    let unit = 'UI';
+    if (drugId === 'penicilina-cristalina') {
+      const daily = Math.min(200000 * peso, 24000000);
+      ui = Math.min(daily / 6, 4000000);
+      out.bandText = 'Dose usual: 200.000 UI/kg/dia. A prescrição divide em 6 tomadas (6/6 h).';
+      out.refText = 'Infecção grave ou meningite: até ' + pedRxFmt(Math.min(400000 * peso, 24000000), 0) + ' UI/dia. Não escrever as duas. Diluir a infusão até 50.000 UI/mL.';
+    } else if (drugId === 'penicilina-leptospirose') {
+      const daily = 50000 * peso;
+      ui = daily / 6;
+      out.bandText = 'Faixa: 50.000–100.000 UI/kg/dia. A prescrição usa 50.000 UI/kg/dia, dividida em 6 tomadas.';
+    } else if (drugId === 'benzilpenicilina-benzatina') {
+      ui = peso <= 30 ? 600000 : 1200000;
+      out.refText = 'Sífilis, se for essa a indicação: ' + pedRxFmt(Math.min(50000 * peso, 2400000), 0) + ' UI. Não escrever as duas. Só IM profundo.';
+    } else {
+      ui = peso < 45 ? Math.min(50000 * peso, 2400000) : 2400000;
+    }
+    const ml = ui / conc;
+    out.amountText = pedRxFmt(ml, 2) + ' mL';
+    out.mgText = pedRxFmt(ui, 0) + ' ' + unit;
+    out.rxText = drugName + ' ' + form.label + ' — ' + out.amountText + ' IM/EV conforme a via (' + out.mgText + '), ' + freq + '.';
+    if (drugId.indexOf('benz') === 0 || drugId.indexOf('benzatina') !== -1) {
+      out.rxText = drugName + ' — ' + out.amountText + ' IM profundo (' + out.mgText + '), ' + freq + '. Nunca EV.';
+    }
+    return out;
+  }
+  if (drugId === 'glucagon' && conc) {
+    const mg = peso < 25 ? 0.5 : 1;
+    if (peso >= 20 && peso < 25) out.bandText = 'Faixa de 20 a 25 kg: 0,5–1 mg. A prescrição usa 0,5 mg.';
+    pedRxFillMl(out, form, mg, conc, 'IM', 'pode repetir se o protocolo local pedir', drugName);
+    return out;
+  }
+  if (drugId === 'glicose-neonatal') {
+    out.amountText = pedRxFmt(2 * peso, 1) + ' mL';
+    out.rxText = 'Glicose 10% — ' + out.amountText + ' EV (2 mL/kg). Nova glicemia em 15–30 min.';
+    return out;
+  }
+  if (drugId === 'insulina-regular' && conc) {
+    const low = 0.05 * peso;
+    const high = 0.1 * peso;
+    out.bandText = 'Faixa: 0,05–0,1 U/kg/h = ' + pedRxFmt(low, 2) + '–' + pedRxFmt(high, 2) + ' U/h. A prescrição usa 0,1 U/kg/h. Sem bolus.';
+    out.amountText = pedRxFmt(high / conc, 2) + ' mL/h';
+    out.mgText = pedRxFmt(high, 2) + ' U/h';
+    out.rxText = 'Insulina regular — ' + out.mgText + ' em BIC (' + out.amountText + ' se 1 U/mL). Sem bolus.';
+    return out;
+  }
+  if (drugId === 'lactulose' && conc) {
+    const daily = Math.min(1 * peso, 60);
+    out.bandText = 'Faixa: 1–3 mL/kg/dia, máx. 60 mL/dia. A prescrição começa em 1 mL/kg/dia e ajusta até fezes pastosas.';
+    out.amountText = pedRxFmt(daily / 2, 1) + ' mL';
+    out.rxText = 'Lactulose 667 mg/mL — ' + out.amountText + ' VO 12/12 h (' + pedRxFmt(daily, 1) + ' mL/dia).';
+    return out;
+  }
+  if (drugId === 'macrogol') {
+    const g = 0.6 * peso;
+    out.bandText = 'Manutenção desta aba: 0,4–0,8 g/kg/dia. A prescrição usa 0,6 g/kg/dia.';
+    out.refText = 'Desimpactação desta aba: 1–1,5 g/kg/dia por até 6 dias. Não misturar com a dose de manutenção.';
+    if (form.kind === 'sache') {
+      const frac = g / form.sacheG;
+      out.amountText = pedRxFmt(g, 1) + ' g';
+      out.mgText = pedRxFmt(frac, 2) + ' sachê de 13,125 g';
+      out.rxText = 'Macrogol — ' + out.amountText + '/dia (' + out.mgText + '), dissolvido, 1 vez ao dia na manutenção.';
+      return out;
+    }
+    if (form.kind === 'ml' && conc) {
+      out.amountText = pedRxFmt(g / (conc / 1000), 1) + ' mL';
+      out.mgText = pedRxFmt(g, 1) + ' g/dia';
+      out.rxText = 'Macrogol 0,5 g/mL — ' + out.amountText + ' VO 1 vez ao dia (' + out.mgText + ').';
+      out.refText = (out.refText ? out.refText + ' ' : '') + 'A bula do PEG-Lax traz 1,4 mL/kg/dia; esta prescrição segue a faixa em g/kg desta aba.';
+      return out;
+    }
+  }
+  if ((drugId === 'carvao-ativado' || drugId === 'imunoglobulina-iv' || drugId === 'griseofulvina') && form.kind === 'ml' && conc) {
+    let mg = null;
+    if (drugId === 'carvao-ativado') mg = Math.min(peso, 50) * 1000;
+    if (drugId === 'imunoglobulina-iv') mg = 2 * peso * 1000;
+    if (drugId === 'griseofulvina') {
+      mg = Math.min(20 * peso, 1000);
+      out.bandText = 'Faixa: 20–25 mg/kg/dia, máx. 1.000 mg. A prescrição usa 20 mg/kg/dia.';
+    }
+    if (Number.isFinite(mg)) {
+      pedRxFillMl(out, form, mg, conc, form.route, freq, drugName);
+      return out;
+    }
+  }
+  if (drugId === 'aas-kawasaki' && form.kind === 'cp') {
+    const daily = 80 * peso;
+    const per = daily / 4;
+    out.bandText = 'Fase aguda: 80–100 mg/kg/dia. A prescrição usa 80 mg/kg/dia, dividida de 6/6 h. Só na doença de Kawasaki.';
+    out.amountText = pedRxFmt(per, 0) + ' mg';
+    out.mgText = pedRxFmt(daily, 0) + ' mg/dia';
+    out.rxText = 'Ácido acetilsalicílico — ' + out.amountText + ' VO 6/6 h (' + out.mgText + ') na fase aguda de Kawasaki. Comprimido 100 mg: fracionar só se o serviço orientar.';
+    out.refText = 'Depois da fase aguda, 3–5 mg/kg/dia. A posologia por idade da bula do AAS Infantil não é esta indicação.';
+    return out;
+  }
+  if (drugId === 'rhz-pediatrico') {
+    if (peso < 4) {
+      out.amountText = 'doses separadas';
+      out.rxText = calc ? calc.doseText + '. ' + calc.volumeText : form.label;
+      return out;
+    }
+    let tabs = 4;
+    if (peso < 8) tabs = 1;
+    else if (peso < 12) tabs = 2;
+    else if (peso < 16) tabs = 3;
+    else if (peso >= 25) {
+      out.amountText = 'esquema do adolescente';
+      out.rxText = 'A partir de 25 kg, seguir RHZE do adolescente, não esta contagem.';
+      return out;
+    }
+    out.amountText = tabs + ' comprimido' + (tabs > 1 ? 's' : '');
+    out.rxText = 'RHZ 75/50/150 mg — ' + out.amountText + ' VO 1 vez ao dia, fase intensiva.';
+    return out;
+  }
+  if (drugId === 'cloroquina' && form.kind === 'cp') {
+    if (peso < 10) {
+      out.allowed = false;
+      out.amountText = 'Não usar abaixo de 10 kg';
+      return out;
+    }
+    const day1 = 10 * peso;
+    out.amountText = pedRxFmt(day1, 0) + ' mg';
+    out.mgText = 'dia 1 · cloroquina base';
+    out.rxText = 'Cloroquina — ' + out.amountText + ' VO no dia 1 (10 mg/kg de base). Comprimido 150 mg.';
+    out.refText = 'Dias 2 e 3: ' + pedRxFmt(7.5 * peso, 0) + ' mg/dia (7,5 mg/kg). Conferir G6PD no vivax. A tabela por faixa de peso do Ministério da Saúde é referência, não uma segunda dose.';
+    return out;
+  }
+  if (drugId === 'primaquina' && form.kind === 'cp') {
+    if (peso < 5) {
+      out.allowed = false;
+      out.amountText = 'Não usar abaixo de 5 kg';
+      return out;
+    }
+    const mg = 0.5 * peso;
+    out.amountText = pedRxFmt(mg, 1) + ' mg';
+    out.rxText = 'Primaquina — ' + out.amountText + ' VO (' + form.label + '). Frequência conforme a espécie. Conferir G6PD no vivax.';
+    return out;
+  }
+  if (drugId === 'dolutegravir') {
+    out.amountText = calc ? calc.doseText : form.label;
+    out.rxText = 'Dolutegravir — ' + (calc ? calc.doseText + '. ' + calc.volumeText : form.label) + '.';
+    return out;
+  }
+  if (drugId === 'ivermectina') {
+    if (peso < 15) {
+      out.allowed = false;
+      out.amountText = 'Não usar abaixo de 15 kg';
+      out.rxText = 'Preferir permetrina.';
+      return out;
+    }
+    const mg = 0.2 * peso;
+    out.amountText = pedRxFmt(mg, 1) + ' mg';
+    out.rxText = 'Ivermectina — ' + out.amountText + ' VO (0,2 mg/kg). Comprimido 6 mg. Repetir em 7–14 dias.';
+    return out;
+  }
+  if (drugId === 'terbinafina') {
+    out.amountText = calc ? calc.doseText : form.label;
+    out.rxText = 'Terbinafina — ' + (calc ? calc.doseText : '') + ', comprimido 250 mg, 1 vez ao dia.';
+    return out;
+  }
+
+  const doseIsMg = !!(calc && /\bmg\b/i.test(calc.doseText || ''));
+  const parsedMg = doseIsMg ? pedRxParseMgChoice(calc.doseText) : { mg: null, band: '' };
+  const mg = parsedMg.mg;
+  if (parsedMg.band) out.bandText = 'Faixa: ' + parsedMg.band + '. A prescrição usa ' + pedRxFmt(mg, mg < 10 ? 1 : 0) + ' mg, o piso da faixa.';
   if (drugId === 'hidroxizina' && Number.isFinite(peso)) {
     const appMg = Math.min(0.5 * peso, 25);
     const bulaMg = 0.7 * peso;
-    out.mgText = pedRxFmt(appMg, 1) + ' mg nesta aba (0,5 mg/kg) · bula Hixizine ' + pedRxFmt(bulaMg, 1) + ' mg (0,7 mg/kg)';
+    out.bandText = 'Faixa desta aba: 0,5 mg/kg, máx. 25 mg. A prescrição usa essa dose.';
+    out.mgText = pedRxFmt(appMg, 1) + ' mg (0,5 mg/kg)';
     if (form.kind === 'ml' && conc) {
-      out.amountText = pedRxFmt(appMg / conc, 1) + ' mL (aba) · ' + pedRxFmt(bulaMg / conc, 1) + ' mL (bula)';
-      out.rxText = 'Hidroxizina xarope 2 mg/mL — ' + pedRxFmt(appMg / conc, 1) + ' mL VO pela regra desta aba, ou ' + pedRxFmt(bulaMg / conc, 1) + ' mL pela bula 0,7 mg/kg. Intervalo 6–8 h. Máximo da bula: 2 mg/kg/dia até 40 kg.';
+      out.amountText = pedRxFmt(appMg / conc, 1) + ' mL';
+      out.rxText = 'Hidroxizina xarope 2 mg/mL — ' + out.amountText + ' VO (0,5 mg/kg = ' + pedRxFmt(appMg, 1) + ' mg), 6/8 h. Máximo 25 mg/dose.';
+      out.refText = 'Bula Hixizine: 0,7 mg/kg = ' + pedRxFmt(bulaMg, 1) + ' mg (' + pedRxFmt(bulaMg / conc, 1) + ' mL), 8/8 h, máx. 2 mg/kg/dia até 40 kg. Não escrever os dois volumes.';
       return out;
     }
   }
   if (drugId === 'sulfato-ferroso' && form.id === 'fe-25' && Number.isFinite(peso)) {
     const mgFe = 3 * peso;
+    out.bandText = 'Dose desta aba: 3 mg/kg/dia de ferro elementar.';
     out.mgText = pedRxFmt(mgFe, 0) + ' mg/dia de ferro elementar (3 mg/kg)';
-    out.amountText = pedRxFmt(mgFe / 25, 1) + ' mL · ' + pedRxFmt(mgFe, 0) + ' gotas se 1 mg/gota (FURP) · ' + Math.round(mgFe / 0.71) + ' gotas se ≈ 0,71 mg/gota (Anemifer)';
-    out.rxText = 'Sulfato ferroso 25 mg/mL — ' + out.amountText + ', 1 vez ao dia. Confirmar no frasco quantas gotas cabem em 1 mL antes de prescrever gotas.';
+    out.amountText = pedRxFmt(mgFe / 25, 1) + ' mL';
+    out.rxText = 'Sulfato ferroso 25 mg/mL — ' + out.amountText + ' VO, 1 vez ao dia (' + pedRxFmt(mgFe, 0) + ' mg de ferro elementar).';
+    out.refText = 'Gotas só depois de ler o frasco: ' + pedRxFmt(mgFe, 0) + ' gotas se 1 mg/gota (FURP), ou cerca de ' + Math.round(mgFe / 0.71) + ' gotas se ≈ 0,71 mg/gota (Anemifer). A gota não é a prescrição enquanto o frasco não estiver confirmado.';
     return out;
   }
   if (drugId === 'zinco' && form.kind === 'ml' && conc) {
@@ -592,10 +969,10 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
     return out;
   }
   if (form.kind === 'ml' && conc && doseIsMg && Number.isFinite(mg)) {
-    out.mgText = calc.doseText;
+    out.mgText = pedRxFmt(mg, mg < 10 ? 1 : 0) + ' mg';
     out.amountText = pedRxFmt(mg / conc, 1) + ' mL';
-    out.rxText = (drug ? drug.name : drugId) + ' ' + form.label + ' — ' + calc.doseText + ' = ' + out.amountText + ' ' + (form.route || '') + ', ' + (drug ? drug.freq : '') + '.';
-    if (calc.volumeText) out.extra = calc.volumeText;
+    out.rxText = (drug ? drug.name : drugId) + ' ' + form.label + ' — ' + out.amountText + ' ' + (form.route || '') + ' (' + out.mgText + '), ' + (drug ? drug.freq : '') + '.';
+    if (calc.doseText && calc.doseText !== out.mgText) out.refText = 'Texto da dose nesta aba: ' + calc.doseText + '. A quantidade a escrever é a de cima.';
     return out;
   }
   if (form.kind === 'cp' && doseIsMg && Number.isFinite(mg) && mg >= form.strength * 0.8) {
@@ -610,10 +987,16 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
     out.rxText = form.label + ' — a dose fica abaixo deste comprimido. Preferir a apresentação líquida.';
     return out;
   }
+  if (calc && calc.doseText && !/[–-]/.test(calc.doseText)) {
+    out.amountText = calc.doseText;
+    out.rxText = (drug ? drug.name + ' — ' : '') + calc.doseText + (drug && drug.freq ? ' · ' + drug.freq : '') + '.';
+    if (calc.volumeText) out.refText = calc.volumeText;
+    return out;
+  }
   out.mgText = calc ? calc.doseText : '';
-  out.amountText = calc ? calc.volumeText : (form.label || '');
-  out.rxText = (drug ? drug.name + ' — ' : '') + (calc ? calc.doseText + '. ' + calc.volumeText : form.label) + (drug && drug.freq ? ' · ' + drug.freq : '');
-  if (form.kind === 'texto') out.extra = form.source;
+  out.amountText = calc ? calc.doseText : (form.label || '');
+  out.rxText = (drug ? drug.name + ' — ' : '') + (calc ? calc.doseText : form.label) + (drug && drug.freq ? ' · ' + drug.freq : '');
+  if (calc && calc.volumeText) out.refText = calc.volumeText;
   return out;
 }
 
@@ -688,7 +1071,9 @@ function pedRxRenderDrugBlock (drugId, peso, idadeMeses) {
       </header>
       <p class="ped-rx-amount">${pedRxEsc(calc.amountText)}</p>
       ${calc.mgText ? '<p>' + pedRxEsc(calc.mgText) + '</p>' : ''}
+      ${calc.bandText ? '<p class="ped-rx-band">' + pedRxEsc(calc.bandText) + '</p>' : ''}
       <p class="ped-rx-line">${pedRxEsc(calc.rxText)}</p>
+      ${calc.refText ? '<p class="ped-rx-ref"><strong>Referência, não é a prescrição.</strong> ' + pedRxEsc(calc.refText) + '</p>' : ''}
       ${calc.extra ? '<p class="muted">' + pedRxEsc(calc.extra) + '</p>' : ''}
       <p class="ped-rx-source muted">${pedRxEsc(form.source || entry.source)}</p>
     </article>`;
@@ -700,8 +1085,8 @@ function pedRxRenderDrugBlock (drugId, peso, idadeMeses) {
     <p><strong>Dose:</strong> ${pedRxEsc(entry.doseKgLabel)} · <strong>Intervalo:</strong> ${pedRxEsc(entry.interval)} · <strong>Máximo:</strong> ${pedRxEsc(entry.maxDayLabel)}</p>
     ${entry.notes ? '<p class="muted">' + pedRxEsc(entry.notes) + '</p>' : ''}
     <div class="ped-rx-conc-row">
-      <label for="ped-rx-conc-${pedRxEsc(drugId)}">Se o frasco tiver outra concentração (mg/mL)</label>
-      <input id="ped-rx-conc-${pedRxEsc(drugId)}" data-ped-rx-conc="${pedRxEsc(drugId)}" type="number" min="0.1" step="0.1" placeholder="mg/mL" value="${custom ? pedRxEsc(String(custom)) : ''}">
+      <label for="ped-rx-conc-${pedRxEsc(drugId)}">Se a preparação tiver outra concentração (${pedRxEsc(entry.concUnit || 'mg/mL')})</label>
+      <input id="ped-rx-conc-${pedRxEsc(drugId)}" data-ped-rx-conc="${pedRxEsc(drugId)}" type="number" min="0.1" step="0.1" placeholder="${pedRxEsc(entry.concUnit || 'mg/mL')}" value="${custom ? pedRxEsc(String(custom)) : ''}">
     </div>
     <div class="ped-rx-forms">${formsHtml || '<p class="muted">Sem apresentação cadastrada.</p>'}</div>
     <p class="calc-note">${pedRxEsc(entry.source)}</p>
@@ -713,8 +1098,7 @@ function pedRxMissingPresentationIds () {
   pedRxEnsureCatalog();
   return PED_IV_ORAL_DRUGS.filter(drug => {
     const entry = PED_RX_CATALOG[drug.id];
-    if (entry && (entry.forms || []).some(f => f.kind === 'ml' || f.kind === 'gotas' || f.kind === 'cp' || f.kind === 'dip-gotas' || f.kind === 'dip-sol')) return false;
-    if (entry && (entry.forms || []).some(f => f.kind === 'texto' && /UI\/mL|mL/.test(f.label || ''))) return false;
+    if (entry && (entry.forms || []).some(f => f.kind === 'ml' || f.kind === 'gotas' || f.kind === 'cp' || f.kind === 'dip-gotas' || f.kind === 'dip-sol' || f.kind === 'ui' || f.kind === 'topico' || f.kind === 'sache' || f.kind === 'faixa' || f.needsConc)) return false;
     const conc = pedRxParseConc(drug.concLabel);
     return !conc;
   }).map(d => d.id);
