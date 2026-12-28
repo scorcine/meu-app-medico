@@ -7,8 +7,10 @@ const PED_COMMON_MEDS = [
     idade: '≥ 3 meses (geral) · evitar se mononucleose',
     peso: 'Qualquer peso pediátrico · ajustar suspensão',
     forms: [
-      { type: 'susp', conc: 50, label: 'Suspensão 250 mg/5 mL (50 mg/mL)' },
       { type: 'susp', conc: 25, label: 'Suspensão 125 mg/5 mL (25 mg/mL)' },
+      { type: 'susp', conc: 50, label: 'Suspensão 250 mg/5 mL (50 mg/mL)' },
+      { type: 'susp', conc: 80, label: 'Suspensão 400 mg/5 mL (80 mg/mL)' },
+      { type: 'susp', conc: 100, label: 'Suspensão 500 mg/5 mL (100 mg/mL)' },
       { type: 'cp', strength: 500, minKg: 18, label: 'Comprimido 500 mg' }
     ]
   },
@@ -17,7 +19,9 @@ const PED_COMMON_MEDS = [
     freq: '12/12 h', route: 'VO', indicacao: 'AMO resistente, otite recorrente, mordedura',
     idade: '≥ 3 meses', peso: 'Preferir suspensão &lt; 25 kg',
     forms: [
-      { type: 'susp', conc: 50, label: 'Suspensão 400+57 mg/5 mL (componente amoxicilina ~50 mg/mL)' },
+      { type: 'susp', conc: 50, label: 'Suspensão 250+62,5 mg/5 mL (50 mg/mL de amoxicilina)' },
+      { type: 'susp', conc: 40, label: 'Suspensão BD 200+28,5 mg/5 mL (40 mg/mL de amoxicilina)' },
+      { type: 'susp', conc: 80, label: 'Suspensão BD 400+57 mg/5 mL (80 mg/mL de amoxicilina)' },
       { type: 'cp', strength: 875, minKg: 25, label: 'Comprimido 875+125 mg' }
     ]
   },
@@ -63,21 +67,27 @@ const PED_COMMON_MEDS = [
     ]
   },
   {
-    id: 'paracetamol', name: 'Paracetamol', dosePerKg: 15, unit: 'mg', maxDose: 750, freq: '6/6 h', route: 'VO/PR',
-    indicacao: 'Analgesia, febre', idade: 'Qualquer idade (ajustar forma)', peso: '10–15 mg/kg · máx. 60 mg/kg/dia',
+    id: 'paracetamol', name: 'Paracetamol', dosePerKg: 15, unit: 'mg', maxDose: 1000, freq: '4–6 h', route: 'VO',
+    indicacao: 'Analgesia, febre', idade: 'Qualquer idade (ajustar forma) · comprimido ≥ 12 anos', peso: '10–15 mg/kg · máx. 5 doses/dia · até 75 mg/kg/dia',
     forms: [
-      { type: 'susp', conc: 32, label: 'Suspensão 32 mg/mL (200 mg/5 mL)' },
-      { type: 'gotas', mgPerDrop: 13, label: 'Gotas 200 mg/mL (~13 mg/gota)' },
-      { type: 'cp', strength: 750, minKg: 30, label: 'Comprimido 750 mg' }
+      { type: 'susp', conc: 100, label: 'Suspensão bebê 100 mg/mL' },
+      { type: 'susp', conc: 32, label: 'Suspensão criança 32 mg/mL' },
+      { type: 'gotas', mgPerDrop: 13.3, dropsPerKg: 1, maxDrops: 35, label: 'Gotas 200 mg/mL (1 gota/kg; ≈ 13,3 mg/gota na bula Aché)' },
+      { type: 'gotas', mgPerDrop: 14, dropsPerKg: 1, maxDrops: 35, label: 'Pratium 140 mg/mL (1 gota = 14 mg)' },
+      { type: 'cp', strength: 500, minKg: 33, minAgeMeses: 144, label: 'Comprimido 500 mg (≥ 12 anos)' },
+      { type: 'cp', strength: 750, minKg: 40, minAgeMeses: 144, label: 'Comprimido 750 mg (≥ 12 anos)' }
     ]
   },
   {
     id: 'ibuprofeno', name: 'Ibuprofeno', dosePerKg: 10, unit: 'mg', maxDose: 400, freq: '6/8 h', route: 'VO',
-    indicacao: 'Analgesia, febre, inflamação', idade: '≥ 6 meses', peso: '10 mg/kg · máx. 40 mg/kg/dia',
+    indicacao: 'Analgesia, febre, inflamação', idade: '≥ 6 meses', peso: '5–10 mg/kg · máx. 40 mg/kg/dia',
     minAgeMeses: 6,
     forms: [
       { type: 'susp', conc: 20, label: 'Suspensão 100 mg/5 mL (20 mg/mL)' },
-      { type: 'cp', strength: 400, minKg: 25, label: 'Comprimido 400 mg' }
+      { type: 'susp', conc: 30, label: 'Suspensão 30 mg/mL (Alivium)' },
+      { type: 'gotas', mgPerDrop: 5, label: 'Gotas 50 mg/mL (1 gota = 5 mg)' },
+      { type: 'gotas', mgPerDrop: 10, label: 'Gotas 100 mg/mL (1 gota = 10 mg)' },
+      { type: 'cp', strength: 400, minKg: 25, minAgeMeses: 144, label: 'Comprimido 400 mg (≥ 12 anos)' }
     ]
   },
   {
@@ -242,7 +252,9 @@ function pedSuggestFromForms (mg, forms, peso, idadeMeses) {
       const ml = mg / f.conc;
       lines.push(`${f.label}: <strong>${pedFmt(ml, 1)} mL</strong> (= ${pedFmt(mg, 1)} mg)`);
     } else if (f.type === 'gotas') {
-      const drops = Math.max(1, Math.round(mg / f.mgPerDrop));
+      const drops = f.dropsPerKg
+        ? Math.min(f.maxDrops || 99, Math.max(1, Math.round(f.dropsPerKg * peso)))
+        : Math.max(1, Math.round(mg / f.mgPerDrop));
       lines.push(`${f.label}: <strong>${drops} gotas</strong> (≈ ${pedFmt(drops * f.mgPerDrop, 0)} mg)`);
     } else if (f.type === 'cp') {
       if (mg <= f.strength * 1.05) {

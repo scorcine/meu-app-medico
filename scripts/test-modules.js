@@ -189,7 +189,7 @@ const SCRIPTS = [
   'med-apresentacoes-vo.js', 'receituario-data.js', 'receituario-ps-bridge.js', 'user-profile.js', 'receituario.js',
   'exames-data.js', 'exames.js', 'interpretacao-exame-data.js', 'interpretacao-exame.js',
   'pacientes.js', 'consultas.js', 'anamnese.js', 'legal-content.js', 'compliance.js', 'ferramentas.js', 'backup.js',
-  'medhub-config.js', 'pediatric-calc-panel.js', 'pediatria-content.js', 'pediatria.js', 'app-search.js', 'app.js'
+  'medhub-config.js', 'pediatric-calc-panel.js', 'pediatria-content.js', 'pediatria-apresentacoes.js', 'pediatria.js', 'app-search.js', 'app.js'
 ];
 
 const UI = [
@@ -369,7 +369,7 @@ try {
   }
 
   showSection('pediatria');
-  if (document.getElementById('section-pediatria') && document.getElementById('ped-hub-peso')) {
+  if (document.getElementById('section-pediatria') && document.getElementById('ped-hub-peso') && document.getElementById('ped-hub-nome') && document.getElementById('ped-hub-queixa')) {
     pass('UI · Pediatria', 'aba OK');
   } else fail('UI · Pediatria', 'seção ausente');
   const hubPeso = document.getElementById('ped-hub-peso');
@@ -377,9 +377,51 @@ try {
   if (hubPeso) {
     hubPeso.value = '12';
     if (hubAnos) hubAnos.value = '3';
+    const hubNome = document.getElementById('ped-hub-nome');
+    const hubQueixa = document.getElementById('ped-hub-queixa');
+    if (hubNome) hubNome.value = 'Ana';
+    hubPeso.value = '14';
+    if (hubAnos) hubAnos.value = '3';
+    if (hubQueixa) hubQueixa.value = 'febre';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const intakeHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    const rxAmounts = [...intakeHtml.matchAll(/class="ped-rx-amount">([^<]+)/g)].map(m => m[1]);
+    if (/Ana/.test(intakeHtml) && /Paracetamol/.test(intakeHtml) && /100 mg\/mL/.test(intakeHtml) && /32 mg\/mL/.test(intakeHtml) && /140 mg\/mL/.test(intakeHtml) && rxAmounts.includes('2,1 mL') && rxAmounts.includes('6,6 mL') && rxAmounts.includes('14 gotas') && /Dipirona/.test(intakeHtml) && /Ibuprofeno/.test(intakeHtml) && /não indicada abaixo de 144 meses/.test(intakeHtml) && /Referência, não é a prescrição/.test(intakeHtml) && /1,8 mL/.test(intakeHtml) && !rxAmounts.some(a => /–/.test(a))) {
+      pass('UI · Pediatria atendimento', '3 anos, 14 kg, febre: uma quantidade por apresentação de paracetamol');
+    } else fail('UI · Pediatria atendimento', intakeHtml.slice(0, 280) || 'vazio');
+    if (hubQueixa) hubQueixa.value = 'paracetamol';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const paraHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    const paraAmounts = [...paraHtml.matchAll(/class="ped-rx-amount">([^<]+)/g)].map(m => m[1]);
+    if (/Suspensão bebê 100 mg\/mL/.test(paraHtml) && paraAmounts.includes('2,1 mL') && paraAmounts.includes('6,6 mL') && paraAmounts.includes('14 gotas') && /Referência, não é a prescrição/.test(paraHtml) && !paraAmounts.some(a => /–/.test(a))) {
+      pass('UI · Pediatria paracetamol', 'busca por paracetamol com peso e idade gera uma quantidade');
+    } else fail('UI · Pediatria paracetamol', paraHtml.slice(0, 280) || 'vazio');
+    hubPeso.value = '7';
+    if (hubAnos) hubAnos.value = '0';
+    const hubMeses = document.getElementById('ped-hub-idade-meses');
+    if (hubMeses) hubMeses.value = '4';
+    if (hubQueixa) hubQueixa.value = 'febre';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const infantHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Paracetamol/.test(infantHtml) && /100 mg\/mL/.test(infantHtml) && /Não entram nesta idade: Ibuprofeno/.test(infantHtml)) {
+      pass('UI · Pediatria lactente', '4 meses: paracetamol bebê e ibuprofeno fora da idade');
+    } else fail('UI · Pediatria lactente', infantHtml.slice(0, 280) || 'vazio');
+    hubPeso.value = '40';
+    if (hubAnos) hubAnos.value = '13';
+    if (hubMeses) hubMeses.value = '0';
+    if (hubQueixa) hubQueixa.value = 'febre';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('inicio');
+    const teenHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Comprimido 500 mg/.test(teenHtml) && /Comprimido 750 mg/.test(teenHtml)) {
+      pass('UI · Pediatria adolescente', '13 anos mostra comprimido');
+    } else fail('UI · Pediatria adolescente', teenHtml.slice(0, 280) || 'vazio');
+    hubPeso.value = '12';
+    if (hubAnos) hubAnos.value = '3';
+    if (hubMeses) hubMeses.value = '0';
+    if (hubQueixa) hubQueixa.value = '';
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
     const doseHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Adrenalina — PCR/.test(doseHtml) && /1,2 mL de 1:10.000|1,2 mL/.test(doseHtml) && /Amoxicilina/.test(doseHtml) && /60 mL de G10%/.test(doseHtml) && /Penicilina G benzatina/.test(doseHtml) && /Loratadina/.test(doseHtml) && /60 mg\/dia nos dias 2–5/.test(doseHtml) && /14 gotas/.test(doseHtml) && /suspensão 2,4 mL/.test(doseHtml)) {
+    if (/Adrenalina — PCR/.test(doseHtml) && /1,2 mL de 1:10.000|1,2 mL/.test(doseHtml) && /Amoxicilina/.test(doseHtml) && /60 mL de G10%/.test(doseHtml) && /Penicilina G benzatina/.test(doseHtml) && /Loratadina/.test(doseHtml) && /60 mg\/dia nos dias 2–5/.test(doseHtml) && /12 gotas/.test(doseHtml) && /100 mg\/mL/.test(doseHtml) && /1,8 mL/.test(doseHtml)) {
       pass('UI · Pediatria doses', '12 kg calcula adrenalina, glicose, oral e sintomáticos');
     } else fail('UI · Pediatria doses', doseHtml.slice(0, 220) || 'vazio');
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'escabiose');
@@ -454,6 +496,10 @@ try {
     const doseHits = medhubSearchRun('adrenalina pediatrica', 8);
     if (doseHits.length) pass('Busca · dose pediátrica', doseHits[0].title);
     else fail('Busca · dose pediátrica', 'sem resultado');
+    const paraHits = medhubSearchRun('paracetamol', 12);
+    const paraHit = paraHits.find(h => /Paracetamol/i.test(h.title) && h.module === 'Pediatria');
+    if (paraHit) pass('Busca · paracetamol pediátrico', paraHit.title);
+    else fail('Busca · paracetamol pediátrico', paraHits.map(h => h.title).join(' | ') || 'sem resultado');
     const condHits = medhubSearchRun('escabiose pediatria', 8);
     const condHit = condHits.find(h => /Pediatria — Escabiose/i.test(h.title));
     if (condHit) pass('Busca · doença pediátrica', condHit.title);

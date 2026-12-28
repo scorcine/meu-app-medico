@@ -7,6 +7,8 @@ let pedHubConditionId = null;
 let pedHubPending = null;
 let pedHubDoseFilter = '';
 let pedHubConditionFilter = '';
+let pedHubQueixa = '';
+let pedHubNome = '';
 
 function pedHubGetWeight () {
   const v = parseFloat(document.getElementById('ped-hub-peso')?.value);
@@ -37,13 +39,27 @@ function pedHubSyncCalcWeight () {
   if (typeof pedCalcRun === 'function') pedCalcRun();
 }
 
+function pedHubGetNome () {
+  const typed = document.getElementById('ped-hub-nome')?.value;
+  if (typed != null && String(typed).trim()) return String(typed).trim();
+  return (pedHubNome || '').trim();
+}
+
+function pedHubGetQueixa () {
+  const typed = document.getElementById('ped-hub-queixa')?.value;
+  if (typed != null) return String(typed).trim();
+  return (pedHubQueixa || '').trim();
+}
+
 function pedHubPatientLine () {
   const peso = pedHubGetWeight();
   const idade = pedHubGetAgeMonths();
+  const nome = pedHubGetNome();
   if (!Number.isFinite(peso) && idade == null) {
     return '<p class="muted">Informe o peso (e a idade, se souber) para calcular doses, sinais e faixa etária.</p>';
   }
   const parts = [];
+  if (nome) parts.push('<strong>' + nome.replace(/</g, '&lt;') + '</strong>');
   if (Number.isFinite(peso)) parts.push('<strong>' + pedHubFmt(peso, 1) + ' kg</strong>');
   if (idade != null && typeof pedFmtAge === 'function') parts.push('<strong>' + pedFmtAge(idade) + '</strong>');
   const vitals = idade != null ? pedVitalsForAge(idade) : null;
@@ -62,6 +78,48 @@ function pedHubPatientLine () {
   return '<div class="ped-hub-patient">' + parts.join(' · ') + extra + '</div>';
 }
 
+function pedHubRenderComplaintChips () {
+  if (typeof PED_RX_COMPLAINTS === 'undefined') return '';
+  const current = pedHubGetQueixa().toLowerCase();
+  return `<div class="ped-hub-chips" role="group" aria-label="Queixas frequentes">
+    ${PED_RX_COMPLAINTS.map(c => `
+      <button type="button" class="ped-hub-chip-btn${current === c.label.toLowerCase() || current === c.id ? ' ped-hub-chip-btn--on' : ''}" data-ped-queixa="${c.label}">${c.label}</button>`).join('')}
+  </div>`;
+}
+
+function pedHubRenderTreatmentOptions () {
+  const peso = pedHubGetWeight();
+  const idade = pedHubGetAgeMonths();
+  const queixa = pedHubGetQueixa();
+  if (!Number.isFinite(peso) || idade == null) {
+    return '<p class="muted">Preencha peso e idade. A queixa (ou o nome do remédio, como paracetamol) mostra as opções adequadas a essa idade.</p>';
+  }
+  if (!queixa) {
+    return '<p class="muted">Informe a queixa para ver o tratamento. Também pode escrever o nome do medicamento, por exemplo paracetamol.</p>' + pedHubRenderComplaintChips();
+  }
+  const ids = typeof pedRxDrugsForComplaint === 'function' ? pedRxDrugsForComplaint(queixa) : [];
+  const visible = ids.filter(id => typeof pedRxDrugVisible !== 'function' || pedRxDrugVisible(id, idade, peso));
+  const hidden = ids.filter(id => visible.indexOf(id) === -1);
+  const complaint = typeof pedRxMatchComplaint === 'function' ? pedRxMatchComplaint(queixa) : null;
+  const condLinks = (complaint && complaint.conditions || []).map(cid => {
+    const item = typeof PED_CONDITIONS !== 'undefined' ? PED_CONDITIONS.find(c => c.id === cid) : null;
+    if (!item) return '';
+    return '<button type="button" class="ped-hub-dose-link" data-ped-cond="' + item.id + '">' + item.name + '</button>';
+  }).join('');
+  if (!visible.length) {
+    return pedHubRenderComplaintChips()
+      + '<p class="muted">Nenhuma opção de tratamento para esta queixa nesta idade. Tente o nome do medicamento ou abra Doenças.</p>'
+      + (hidden.length ? '<p class="ped-calc-warn">Fora da faixa etária: ' + hidden.join(', ') + '.</p>' : '');
+  }
+  return `
+    ${pedHubRenderComplaintChips()}
+    <h3>Opções para esta idade</h3>
+    <p class="muted">Apresentações conforme a idade: gotas ou suspensão bebê no lactente, suspensão criança no pré-escolar, comprimido a partir de 12 anos quando a bula permitir.</p>
+    ${visible.map(id => pedRxRenderDrugBlock(id, peso, idade)).join('')}
+    ${hidden.length ? '<p class="ped-calc-warn">Não entram nesta idade: ' + hidden.map(id => (typeof pedFindDrug === 'function' && pedFindDrug(id) ? pedFindDrug(id).name : id)).join(', ') + '.</p>' : ''}
+    ${condLinks ? '<h4>Fichas da queixa</h4><div class="ped-hub-dose-links">' + condLinks + '</div>' : ''}`;
+}
+
 function pedHubRenderHome () {
   const cards = [
     { tab: 'emergencias', icon: '🚨', title: 'Emergências', desc: 'PCR, choque, anafilaxia, convulsão, asma, crupe, bronquiolite, via aérea.' },
@@ -71,8 +129,10 @@ function pedHubRenderHome () {
     { tab: 'sinais', icon: '❤️', title: 'Sinais e peso', desc: 'Faixas de FC/FR/PA, hipotensão e estimativa de peso pela idade.' }
   ];
   return `
-    <p class="ped-hub-lead">Área só de pediatria, separada do fluxo adulto. Use o peso real quando houver; a fita de Broselow prevalece se o serviço usar.</p>
+    <p class="ped-hub-lead">Atendimento de plantão: nome, peso, idade e queixa. Em seguida aparecem as opções de tratamento adequadas à idade, com concentração, dose por kg, quantidade, intervalo e máximo diário.</p>
     ${pedHubPatientLine()}
+    ${pedHubRenderTreatmentOptions()}
+    <h3 class="ped-hub-more">Outras áreas da pediatria</h3>
     <div class="ped-hub-grid">
       ${cards.map(c => `
         <button type="button" class="ped-hub-card" data-ped-hub-tab="${c.tab}">
@@ -113,10 +173,14 @@ function pedHubRenderEmergencies () {
 function pedHubDoseRow (drug, peso) {
   const hasPeso = Number.isFinite(peso);
   const calc = hasPeso && typeof drug.calc === 'function' ? drug.calc(peso) : null;
+  const idade = pedHubGetAgeMonths();
+  const rx = hasPeso && typeof pedRxRenderDrugBlock === 'function'
+    ? '<div class="ped-hub-rx-inline">' + pedRxRenderDrugBlock(drug.id, peso, idade) + '</div>'
+    : '';
   return `<tr data-ped-drug="${drug.id}">
     <td><strong>${drug.name}</strong><br><span class="muted">${(drug.routes || []).join(' · ')}</span></td>
     <td>${drug.doseLabel}<br><span class="muted">${drug.maxLabel}</span></td>
-    <td>${hasPeso && calc ? '<strong>' + calc.doseText + '</strong><br>' + calc.volumeText : '<span class="muted">Informe o peso</span>'}</td>
+    <td>${hasPeso && calc ? '<strong>' + calc.doseText + '</strong><br>' + calc.volumeText : '<span class="muted">Informe o peso</span>'}${rx}</td>
     <td>${drug.concLabel}<br><span class="muted">${drug.freq}</span><br><span class="ped-hub-prep">${drug.prep}</span></td>
   </tr>`;
 }
@@ -132,7 +196,7 @@ function pedHubRenderDoses () {
   const tables = groups.map(g => {
     const rows = PED_IV_ORAL_DRUGS
       .filter(d => d.group === g.id)
-      .filter(d => !filter || (d.name + ' ' + d.doseLabel + ' ' + d.prep).toLowerCase().includes(filter))
+      .filter(d => !filter || (d.name + ' ' + d.doseLabel + ' ' + d.prep + ' ' + (d.concLabel || '')).toLowerCase().includes(filter))
       .map(d => pedHubDoseRow(d, peso))
       .join('');
     if (!rows) return '';
@@ -148,7 +212,7 @@ function pedHubRenderDoses () {
   return `
     ${pedHubPatientLine()}
     <label for="ped-hub-dose-filter">Filtrar medicamento</label>
-    <input id="ped-hub-dose-filter" type="search" placeholder="Ex.: adrenalina, amoxicilina, cetamina" value="${pedHubDoseFilter.replace(/"/g, '&quot;')}">
+    <input id="ped-hub-dose-filter" type="search" placeholder="Ex.: paracetamol, amoxicilina, adrenalina" value="${pedHubDoseFilter.replace(/"/g, '&quot;')}">
     ${tables || '<p class="muted">Nenhum medicamento neste filtro.</p>'}
     <p class="calc-note">Doses comuns (amoxicilina, dipirona, paracetamol, midazolam 0,2 mg/kg, fenitoína, ceftriaxona 50 mg/kg) vêm da calculadora pediátrica. PCR/Broselow vêm da tabela já existente. Antibióticos e sintomáticos novos seguem bula ou referência pediátrica usual e não copiam a dose adulta do catálogo. Confirme apresentação local.</p>`;
 }
@@ -381,6 +445,29 @@ function pedHubBindBody () {
   body.querySelectorAll('[data-ped-open-calc]').forEach(btn => {
     btn.addEventListener('click', () => pedHubOpenCalcTool(btn.dataset.pedOpenCalc));
   });
+  body.querySelectorAll('[data-ped-queixa]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pedHubQueixa = btn.dataset.pedQueixa || '';
+      const input = document.getElementById('ped-hub-queixa');
+      if (input) input.value = pedHubQueixa;
+      pedHubRenderTab();
+    });
+  });
+  body.querySelectorAll('[data-ped-rx-pick]').forEach(input => {
+    input.addEventListener('change', () => {
+      pedHubRxFormChoice[input.dataset.pedRxPick] = input.value;
+      pedHubRenderTab();
+    });
+  });
+  body.querySelectorAll('[data-ped-rx-conc]').forEach(input => {
+    input.addEventListener('change', () => {
+      const id = input.dataset.pedRxConc;
+      const n = parseFloat(input.value);
+      if (Number.isFinite(n) && n > 0) pedHubRxCustomConc[id] = n;
+      else delete pedHubRxCustomConc[id];
+      pedHubRenderTab();
+    });
+  });
   body.querySelectorAll('[data-ped-open-emerg]').forEach(btn => {
     btn.addEventListener('click', () => {
       const topic = btn.dataset.pedOpenEmerg;
@@ -412,14 +499,17 @@ function pediatriaOpen (opts) {
     pedHubShowTab('doencas', null, options.conditionId);
     return;
   }
-  pedHubShowTab(options.tab || 'inicio', options.emergencyId || null);
   if (options.drugId) {
-    pedHubDoseFilter = '';
-    pedHubShowTab('doses');
-    const row = document.querySelector('[data-ped-drug="' + options.drugId + '"]');
-    row?.scrollIntoView({ block: 'center' });
-    row?.classList.add('ped-hub-row-active');
+    const drug = typeof pedFindDrug === 'function' ? pedFindDrug(options.drugId) : null;
+    pedHubQueixa = drug ? drug.name : options.drugId;
+    const queixaInput = document.getElementById('ped-hub-queixa');
+    if (queixaInput) queixaInput.value = pedHubQueixa;
+    pedHubShowTab('inicio');
+    const block = document.querySelector('[data-ped-rx-drug="' + options.drugId + '"]');
+    block?.scrollIntoView({ block: 'center' });
+    return;
   }
+  pedHubShowTab(options.tab || 'inicio', options.emergencyId || null);
 }
 
 function initPediatria () {
@@ -435,8 +525,10 @@ function initPediatria () {
         pedHubShowTab(btn.dataset.pedHubTab);
       });
     });
-    ['ped-hub-peso', 'ped-hub-idade-anos', 'ped-hub-idade-meses'].forEach(id => {
+    ['ped-hub-peso', 'ped-hub-idade-anos', 'ped-hub-idade-meses', 'ped-hub-nome', 'ped-hub-queixa'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', () => {
+        if (id === 'ped-hub-nome') pedHubNome = document.getElementById('ped-hub-nome')?.value || '';
+        if (id === 'ped-hub-queixa') pedHubQueixa = document.getElementById('ped-hub-queixa')?.value || '';
         if (pedHubTab === 'calculadora') pedHubSyncCalcWeight();
         pedHubRenderTab();
       });

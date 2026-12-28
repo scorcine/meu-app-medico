@@ -12254,6 +12254,152 @@ body.app-page .app-content {
   border-color: var(--border);
 }
 
+.ped-hub-intake {
+  align-items: end;
+}
+
+.ped-calc-field--wide {
+  flex: 1 1 180px;
+  min-width: 160px;
+}
+
+.ped-hub-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.9rem;
+}
+
+.ped-hub-chip-btn {
+  border: 1px solid #99f6e4;
+  background: #f0fdfa;
+  color: #115e59;
+  border-radius: 999px;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.ped-hub-chip-btn--on {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+.ped-hub-more {
+  margin: 1.2rem 0 0.6rem;
+}
+
+.ped-rx-drug {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  margin: 0.7rem 0 1rem;
+  background: var(--bg-surface);
+}
+
+.ped-rx-drug h3 {
+  margin: 0 0 0.4rem;
+}
+
+.ped-rx-forms {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ped-rx-form {
+  border: 1px solid #ccfbf1;
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  background: #f8fffe;
+}
+
+.ped-rx-form--pick {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 1px #0f766e inset;
+}
+
+.ped-rx-form--block {
+  opacity: 0.78;
+  background: #f8fafc;
+}
+
+.ped-rx-form header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+}
+
+.ped-rx-amount {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin: 0.35rem 0;
+  color: #115e59;
+}
+
+.ped-rx-band {
+  margin: 0.2rem 0;
+  font-size: 0.86rem;
+  color: #334155;
+}
+
+.ped-rx-ref {
+  margin: 0.35rem 0 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  color: #64748b;
+  background: #f8fafc;
+  border-left: 3px solid #cbd5e1;
+}
+
+.ped-rx-line {
+  margin: 0.25rem 0;
+}
+
+.ped-rx-source {
+  font-size: 0.78rem;
+  margin: 0.3rem 0 0;
+}
+
+.ped-rx-conc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  align-items: center;
+  margin: 0.5rem 0 0.7rem;
+}
+
+.ped-rx-conc-row input {
+  width: 7rem;
+}
+
+.ped-hub-rx-inline {
+  margin-top: 0.6rem;
+}
+
+.ped-hub-rx-inline .ped-rx-drug {
+  margin: 0;
+  padding: 0.55rem;
+}
+
+[data-theme="dark"] .ped-hub-chip-btn,
+[data-theme="dark"] .ped-rx-form {
+  background: var(--bg-surface-muted);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+[data-theme="dark"] .ped-rx-amount {
+  color: var(--text);
+}
+
+[data-theme="dark"] .ped-rx-ref {
+  background: var(--bg-surface-muted);
+  color: var(--text);
+  border-left-color: var(--border);
+}
+
 @media (max-width: 768px) {
   .ped-hub-grid {
     grid-template-columns: 1fr;
@@ -12261,5 +12407,18 @@ body.app-page .app-content {
 
   .ped-hub-tabs {
     gap: 0.3rem;
+  }
+
+  .ped-hub-intake {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ped-calc-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .ped-rx-amount {
+    font-size: 1.05rem;
   }
 }
