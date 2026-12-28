@@ -245,7 +245,8 @@ function medhubSearchBuildIndex () {
               pediatriaOpen({
                 tab: item.tab,
                 emergencyId: item.emergencyId,
-                drugId: item.drugId
+                drugId: item.drugId,
+                conditionId: item.conditionId
               });
             } else {
               showSection('pediatria');

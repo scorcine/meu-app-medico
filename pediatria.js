@@ -3,8 +3,10 @@
 let pedHubBound = false;
 let pedHubTab = 'inicio';
 let pedHubEmergencyId = null;
+let pedHubConditionId = null;
 let pedHubPending = null;
 let pedHubDoseFilter = '';
+let pedHubConditionFilter = '';
 
 function pedHubGetWeight () {
   const v = parseFloat(document.getElementById('ped-hub-peso')?.value);
@@ -63,7 +65,8 @@ function pedHubPatientLine () {
 function pedHubRenderHome () {
   const cards = [
     { tab: 'emergencias', icon: '🚨', title: 'Emergências', desc: 'PCR, choque, anafilaxia, convulsão, asma, crupe, bronquiolite, via aérea.' },
-    { tab: 'doses', icon: '💊', title: 'Doses por kg', desc: 'Via oral e endovenosa, máximo, concentração e preparo.' },
+    { tab: 'doencas', icon: '🩺', title: 'Doenças comuns', desc: 'Alergia, otite, escabiose e as outras condições frequentes do plantão.' },
+    { tab: 'doses', icon: '💊', title: 'Doses por kg', desc: 'Antibióticos, sintomáticos, via oral e endovenosa, máximo e preparo.' },
     { tab: 'calculadora', icon: '🧮', title: 'Calculadora', desc: 'A mesma calculadora pediátrica: medicamentos, mg/kg, hidratação e emergência.' },
     { tab: 'sinais', icon: '❤️', title: 'Sinais e peso', desc: 'Faixas de FC/FR/PA, hipotensão e estimativa de peso pela idade.' }
   ];
@@ -122,11 +125,9 @@ function pedHubRenderDoses () {
   const peso = pedHubGetWeight();
   const filter = (pedHubDoseFilter || '').toLowerCase().trim();
   const groups = [
-    { id: 'emergencia', title: 'Emergência — EV / IO / IM' },
-    { id: 'endovenosa', title: 'Endovenosa' },
-    { id: 'ambas', title: 'Oral e endovenosa' },
-    { id: 'oral', title: 'Oral' },
-    { id: 'inalatoria', title: 'Inalatória' }
+    { id: 'emergencia', title: 'Emergência — EV / IO / IM / inalação' },
+    { id: 'antibiotico', title: 'Antibióticos, antivirais e antiparasitários' },
+    { id: 'sintomatico', title: 'Sintomáticos e tópicos' }
   ];
   const tables = groups.map(g => {
     const rows = PED_IV_ORAL_DRUGS
@@ -149,7 +150,63 @@ function pedHubRenderDoses () {
     <label for="ped-hub-dose-filter">Filtrar medicamento</label>
     <input id="ped-hub-dose-filter" type="search" placeholder="Ex.: adrenalina, amoxicilina, cetamina" value="${pedHubDoseFilter.replace(/"/g, '&quot;')}">
     ${tables || '<p class="muted">Nenhum medicamento neste filtro.</p>'}
-    <p class="calc-note">Doses comuns (amoxicilina, dipirona, paracetamol, midazolam 0,2 mg/kg, fenitoína, ceftriaxona 50 mg/kg) vêm da calculadora pediátrica. PCR/Broselow vêm da tabela já existente. Confirme apresentação local.</p>`;
+    <p class="calc-note">Doses comuns (amoxicilina, dipirona, paracetamol, midazolam 0,2 mg/kg, fenitoína, ceftriaxona 50 mg/kg) vêm da calculadora pediátrica. PCR/Broselow vêm da tabela já existente. Antibióticos e sintomáticos novos seguem bula ou referência pediátrica usual e não copiam a dose adulta do catálogo. Confirme apresentação local.</p>`;
+}
+
+function pedHubConditionDoseButtons (item, peso) {
+  return (item.doses || []).map(id => {
+    const drug = typeof pedFindDrug === 'function' ? pedFindDrug(id) : null;
+    if (!drug) return '';
+    let extra = '';
+    if (Number.isFinite(peso) && typeof drug.calc === 'function') {
+      const calc = drug.calc(peso);
+      if (calc && calc.doseText) extra = ' · ' + calc.doseText;
+    }
+    return '<button type="button" class="ped-hub-dose-link" data-ped-dose="' + drug.id + '">' + drug.name + extra + '</button>';
+  }).join('');
+}
+
+function pedHubRenderConditions () {
+  const peso = pedHubGetWeight();
+  if (pedHubConditionId) {
+    const item = PED_CONDITIONS.find(c => c.id === pedHubConditionId);
+    if (!item) {
+      pedHubConditionId = null;
+    } else {
+      const actions = [];
+      if (item.emergencyId) {
+        actions.push('<button type="button" class="btn" data-ped-open-hub-emerg="' + item.emergencyId + '">Abrir emergência pediátrica</button>');
+      }
+      if (item.psId) {
+        actions.push('<button type="button" class="btn-outline" data-ped-open-ps="' + item.psId + '">Abrir protocolo do Pronto-socorro</button>');
+      }
+      return `
+        <button type="button" class="btn-back" id="ped-hub-cond-back">← Voltar às doenças</button>
+        <h3>${item.icon} ${item.name}</h3>
+        ${pedHubPatientLine()}
+        <p>${item.summary}</p>
+        <ol class="emerg-steps">${(item.steps || []).map(step => '<li>' + step + '</li>').join('')}</ol>
+        <h4>Doses por peso</h4>
+        <div class="ped-hub-dose-links">${pedHubConditionDoseButtons(item, peso) || '<span class="muted">Sem fármaco específico nesta ficha.</span>'}</div>
+        <div class="ped-hub-condition-actions">${actions.join('')}</div>
+        <p class="emerg-note">${item.note || ''} O texto do Pronto-socorro pode trazer dose adulta; na criança, use a dose por kg.</p>`;
+    }
+  }
+  const filter = (pedHubConditionFilter || '').toLowerCase().trim();
+  const cards = PED_CONDITIONS
+    .filter(item => !filter || (item.name + ' ' + item.summary + ' ' + (item.aliases || []).join(' ')).toLowerCase().includes(filter))
+    .map(item => `
+      <button type="button" class="ped-hub-card" data-ped-cond="${item.id}">
+        <span class="ped-hub-card-icon" aria-hidden="true">${item.icon}</span>
+        <strong>${item.name}</strong>
+        <span class="muted">${item.summary}</span>
+      </button>`).join('');
+  return `
+    ${pedHubPatientLine()}
+    <p class="muted">Doenças frequentes do plantão pediátrico. Cada ficha traz a conduta prática e o atalho para a dose por kg. Protocolos já existentes no Pronto-socorro e nas emergências são reaproveitados.</p>
+    <label for="ped-hub-cond-filter">Filtrar doença</label>
+    <input id="ped-hub-cond-filter" type="search" placeholder="Ex.: alergia, otite, escabiose" value="${pedHubConditionFilter.replace(/"/g, '&quot;')}">
+    <div class="ped-hub-grid">${cards || '<p class="muted">Nenhuma doença neste filtro.</p>'}</div>`;
 }
 
 function pedHubRenderCalcLink () {
@@ -228,6 +285,7 @@ function pedHubRenderTab () {
     if (calcHome && calcWrap && calcWrap.parentElement !== calcHome) calcHome.appendChild(calcWrap);
     if (pedHubTab === 'inicio') body.innerHTML = pedHubRenderHome();
     else if (pedHubTab === 'emergencias') body.innerHTML = pedHubRenderEmergencies();
+    else if (pedHubTab === 'doencas') body.innerHTML = pedHubRenderConditions();
     else if (pedHubTab === 'doses') body.innerHTML = pedHubRenderDoses();
     else if (pedHubTab === 'sinais') body.innerHTML = pedHubRenderVitals();
     else body.innerHTML = pedHubRenderHome();
@@ -261,6 +319,40 @@ function pedHubBindBody () {
   document.getElementById('ped-hub-emerg-back')?.addEventListener('click', () => {
     pedHubEmergencyId = null;
     pedHubRenderTab();
+  });
+  body.querySelectorAll('[data-ped-cond]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pedHubShowTab('doencas', null, btn.dataset.pedCond);
+    });
+  });
+  document.getElementById('ped-hub-cond-back')?.addEventListener('click', () => {
+    pedHubConditionId = null;
+    pedHubRenderTab();
+  });
+  document.getElementById('ped-hub-cond-filter')?.addEventListener('input', event => {
+    pedHubConditionFilter = event.target.value || '';
+    const keep = pedHubConditionFilter;
+    pedHubRenderTab();
+    const again = document.getElementById('ped-hub-cond-filter');
+    if (again) {
+      again.value = keep;
+      again.focus();
+      again.setSelectionRange(keep.length, keep.length);
+    }
+  });
+  body.querySelectorAll('[data-ped-dose]').forEach(btn => {
+    btn.addEventListener('click', () => pediatriaOpen({ tab: 'doses', drugId: btn.dataset.pedDose }));
+  });
+  body.querySelectorAll('[data-ped-open-hub-emerg]').forEach(btn => {
+    btn.addEventListener('click', () => pedHubShowTab('emergencias', btn.dataset.pedOpenHubEmerg));
+  });
+  body.querySelectorAll('[data-ped-open-ps]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const psId = btn.dataset.pedOpenPs;
+      if (typeof medhubCanAccessSection === 'function' && !medhubCanAccessSection('pronto-socorro')) return;
+      if (typeof showSection === 'function') showSection('pronto-socorro');
+      if (typeof showProntoSocorroCondition === 'function') showProntoSocorroCondition(psId);
+    });
   });
   document.getElementById('ped-hub-dose-filter')?.addEventListener('input', event => {
     pedHubDoseFilter = event.target.value || '';
@@ -300,11 +392,13 @@ function pedHubBindBody () {
   });
 }
 
-function pedHubShowTab (tabId, emergencyId) {
+function pedHubShowTab (tabId, emergencyId, conditionId) {
   pedHubTab = tabId || 'inicio';
   if (tabId === 'emergencias') pedHubEmergencyId = emergencyId || pedHubEmergencyId;
   else pedHubEmergencyId = null;
   if (emergencyId && tabId === 'emergencias') pedHubEmergencyId = emergencyId;
+  if (tabId === 'doencas') pedHubConditionId = conditionId || null;
+  else pedHubConditionId = null;
   pedHubRenderTab();
 }
 
@@ -314,8 +408,13 @@ function pediatriaOpen (opts) {
   if (options.peso && document.getElementById('ped-hub-peso')) {
     document.getElementById('ped-hub-peso').value = String(options.peso);
   }
+  if (options.conditionId) {
+    pedHubShowTab('doencas', null, options.conditionId);
+    return;
+  }
   pedHubShowTab(options.tab || 'inicio', options.emergencyId || null);
   if (options.drugId) {
+    pedHubDoseFilter = '';
     pedHubShowTab('doses');
     const row = document.querySelector('[data-ped-drug="' + options.drugId + '"]');
     row?.scrollIntoView({ block: 'center' });
@@ -332,6 +431,7 @@ function initPediatria () {
     wrap.querySelectorAll('.ped-hub-tabs [data-ped-hub-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         pedHubEmergencyId = null;
+        pedHubConditionId = null;
         pedHubShowTab(btn.dataset.pedHubTab);
       });
     });

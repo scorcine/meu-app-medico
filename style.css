@@ -12218,6 +12218,36 @@ body.app-page .app-content {
   display: none;
 }
 
+.ped-hub-dose-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.9rem;
+}
+
+.ped-hub-dose-link {
+  border: 1px solid #99f6e4;
+  background: #f0fdfa;
+  color: #115e59;
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.ped-hub-condition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+[data-theme="dark"] .ped-hub-dose-link {
+  background: var(--bg-surface-muted);
+  border-color: var(--border);
+  color: var(--text);
+}
+
 [data-theme="dark"] .ped-hub-patient,
 [data-theme="dark"] .ped-hub-row-active {
   background: var(--bg-surface-muted);

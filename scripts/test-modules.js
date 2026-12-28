@@ -379,9 +379,19 @@ try {
     if (hubAnos) hubAnos.value = '3';
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
     const doseHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Adrenalina — PCR/.test(doseHtml) && /1,2 mL de 1:10.000|1,2 mL/.test(doseHtml) && /Amoxicilina/.test(doseHtml) && /60 mL de G10%/.test(doseHtml)) {
-      pass('UI · Pediatria doses', '12 kg calcula adrenalina, glicose e oral');
-    } else fail('UI · Pediatria doses', doseHtml.slice(0, 180) || 'vazio');
+    if (/Adrenalina — PCR/.test(doseHtml) && /1,2 mL de 1:10.000|1,2 mL/.test(doseHtml) && /Amoxicilina/.test(doseHtml) && /60 mL de G10%/.test(doseHtml) && /Penicilina G benzatina/.test(doseHtml) && /Loratadina/.test(doseHtml) && /60 mg\/dia nos dias 2–5/.test(doseHtml) && /14 gotas/.test(doseHtml) && /suspensão 2,4 mL/.test(doseHtml)) {
+      pass('UI · Pediatria doses', '12 kg calcula adrenalina, glicose, oral e sintomáticos');
+    } else fail('UI · Pediatria doses', doseHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'escabiose');
+    const condHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Escabiose/.test(condHtml) && /Permetrina/.test(condHtml) && /data-ped-open-ps="escabiose"/.test(condHtml)) {
+      pass('UI · Pediatria doenças', 'escabiose com dose e protocolo');
+    } else fail('UI · Pediatria doenças', condHtml.slice(0, 180) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas');
+    const listHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml)) {
+      pass('UI · Pediatria lista', 'alergia, otite e escabiose');
+    } else fail('UI · Pediatria lista', listHtml.slice(0, 180) || 'vazio');
     if (typeof pedHubShowTab === 'function') pedHubShowTab('emergencias', 'anafilaxia-ped');
     const emergHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
     if (/Adrenalina IM 0,01 mg\/kg/.test(emergHtml)) pass('UI · Pediatria emergência', 'anafilaxia OK');
@@ -394,6 +404,10 @@ try {
     const doseHits = medhubSearchRun('adrenalina pediatrica', 8);
     if (doseHits.length) pass('Busca · dose pediátrica', doseHits[0].title);
     else fail('Busca · dose pediátrica', 'sem resultado');
+    const condHits = medhubSearchRun('escabiose pediatria', 8);
+    const condHit = condHits.find(h => /Pediatria — Escabiose/i.test(h.title));
+    if (condHit) pass('Busca · doença pediátrica', condHit.title);
+    else fail('Busca · doença pediátrica', condHits.map(h => h.title).join(' | ') || 'sem resultado');
   }
   showSection('pronto-socorro');
   if ((document.getElementById('ps-condition-grid')?.children?.length || 0) >= 50) {
