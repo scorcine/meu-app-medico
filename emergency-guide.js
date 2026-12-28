@@ -1166,53 +1166,216 @@ const TRAUMA_PROTOCOLS = [
   }
 ];
 
+const EMERG_SEDACAO_LINK_HTML = `
+      <p class="emerg-sedacao-link"><button type="button" class="emerg-next-btn" data-emerg-sedacao-open>Ver manutenção da sedação e analgesia pós-intubação →</button></p>`;
+
+/* Preparos padrão de manutenção pós-IOT — mesmas concentrações da calculadora sedacao-manut-iot */
+const EMERG_SEDACAO_PREPAROS = {
+  fentanil: {
+    name: 'Fentanil', amps: 1, ampAmount: 500, ampMl: 10, amountUnit: 'mcg',
+    diluentMl: 90, dose: 1, doseUnit: 'mcg/kg/h'
+  },
+  midazolam: {
+    name: 'Midazolam', amps: 1, ampAmount: 50, ampMl: 10, amountUnit: 'mg',
+    diluentMl: 90, dose: 0.05, doseUnit: 'mg/kg/h'
+  },
+  propofol: {
+    name: 'Propofol', amps: 1, ampAmount: 500, ampMl: 50, amountUnit: 'mg', container: 'frasco',
+    diluentMl: 0, dose: 1.5, doseUnit: 'mg/kg/h'
+  },
+  dexmedetomidina: {
+    name: 'Dexmedetomidina', amps: 1, ampAmount: 200, ampMl: 2, amountUnit: 'mcg',
+    diluentMl: 48, dose: 0.2, doseUnit: 'mcg/kg/h'
+  },
+  morfina: {
+    name: 'Morfina', amps: 5, ampAmount: 10, ampMl: 1, amountUnit: 'mg',
+    diluentMl: 95, dose: 1, doseUnit: 'mg/h'
+  },
+  cetamina: {
+    name: 'Cetamina', amps: 1, ampAmount: 250, ampMl: 5, amountUnit: 'mg',
+    diluentMl: 95, dose: 0.2, doseUnit: 'mg/kg/h'
+  }
+};
+
+/* Concentrações dentro da faixa estudada por Wilson et al., 1998 (fentanil 13,2–38,9 mcg/mL; midazolam 0,282–0,959 mg/mL) */
+const EMERG_SEDACAO_MISTA = {
+  fentanil: { amps: 2, ampAmount: 500, ampMl: 10 },
+  midazolam: { amps: 3, ampAmount: 15, ampMl: 3 },
+  diluentMl: 21,
+  fentanilDose: 1
+};
+
+function emergSedacaoNum (n, dec = 2) {
+  return Number(n.toFixed(dec)).toString().replace('.', ',');
+}
+
+function emergSedacaoPreparo (id) {
+  const p = EMERG_SEDACAO_PREPAROS[id];
+  const drugMl = p.amps * p.ampMl;
+  const finalMl = drugMl + p.diluentMl;
+  const total = p.amps * p.ampAmount;
+  const conc = total / finalMl;
+  const container = p.container || 'ampola';
+  const plural = p.amps > 1 ? `${container}s` : container;
+  const strength = `${emergSedacaoNum(p.ampAmount / p.ampMl)} ${p.amountUnit}/mL`;
+  const ampText = `<strong>${p.amps} ${plural} de ${p.name.toLowerCase()}</strong> de ${p.ampAmount} ${p.amountUnit}/${p.ampMl} mL (${strength})`;
+  const prep = p.diluentMl
+    ? `Diluir ${ampText} em <strong>${p.diluentMl} mL de SF 0,9%</strong> → volume final <strong>${finalMl} mL</strong> (${emergSedacaoNum(conc)} ${p.amountUnit}/mL).`
+    : `Usar ${ampText} <strong>puro, sem diluente</strong> → volume final <strong>${finalMl} mL</strong> (${emergSedacaoNum(conc)} ${p.amountUnit}/mL).`;
+  return { ...p, drugMl, finalMl, conc, prep };
+}
+
+function emergSedacaoVazao (id, peso, dose) {
+  const p = emergSedacaoPreparo(id);
+  const d = dose == null ? p.dose : dose;
+  const amountH = p.doseUnit === 'mg/h' ? d : peso * d;
+  return amountH / p.conc;
+}
+
+function emergSedacaoMista () {
+  const c = EMERG_SEDACAO_MISTA;
+  const f = c.fentanil;
+  const m = c.midazolam;
+  const finalMl = f.amps * f.ampMl + m.amps * m.ampMl + c.diluentMl;
+  const fentConc = (f.amps * f.ampAmount) / finalMl;
+  const midazConc = (m.amps * m.ampAmount) / finalMl;
+  return { ...c, finalMl, fentConc, midazConc, ratio: midazConc / fentConc };
+}
+
+function emergSedacaoBombaHtml (entry, index) {
+  const [id, dose] = Array.isArray(entry) ? entry : [entry, EMERG_SEDACAO_PREPAROS[entry].dose];
+  const p = emergSedacaoPreparo(id);
+  const rate = emergSedacaoVazao(id, 70, dose);
+  return `<p><strong>Bomba ${index}:</strong> ${p.prep}<br>
+    Programar <strong>${emergSedacaoNum(rate)} mL/h</strong> para 70 kg a ${emergSedacaoNum(dose)} ${p.doseUnit}${p.doseUnit === 'mg/h' ? ' (dose fixa)' : ''}.</p>`;
+}
+
+function emergSedacaoEsquemaHtml (title, note, ids) {
+  return `<div class="emerg-rhythm-card emerg-sedacao-esquema">
+    <span class="emerg-rhythm-tag">${title}</span>
+    <p class="emerg-now-meds-hint">${note}</p>
+    ${ids.map((id, i) => emergSedacaoBombaHtml(id, i + 1)).join('')}
+  </div>`;
+}
+
+function emergSedacaoEsquemasHtml () {
+  const mix = emergSedacaoMista();
+  const f = mix.fentanil;
+  const m = mix.midazolam;
+  const mixRate = dose => (70 * dose) / mix.fentConc;
+  const mixDose = mix.fentanilDose;
+  const weights = [50, 60, 70, 80, 90, 100];
+  const cols = ['fentanil', 'midazolam', 'propofol', 'dexmedetomidina', 'cetamina'];
+
+  return `
+      <div class="emerg-now-meds emerg-sedacao-esquemas" role="region" aria-label="Esquemas prontos de diluição e infusão">
+        <strong>Esquemas prontos — diluição e vazão na bomba (adulto de 70 kg)</strong>
+        <p class="emerg-now-meds-hint">Confira a concentração e o volume de cada ampola antes de preparar. O volume de soro indicado é o que deve ser usado: se a bolsa tiver mais, retire o excesso. Prefira <strong>bombas separadas</strong>, que permitem ajustar analgesia e sedação de forma independente. Para outro peso, use a tabela abaixo; para outra dose, use a calculadora de manutenção.</p>
+        <p class="emerg-now-meds-hint"><strong>Fentanil:</strong> 1 ampola de 500 mcg/10 mL equivale a 2 ampolas de 250 mcg/5 mL ou 5 ampolas de 100 mcg/2 mL, com o mesmo volume de soro.</p>
+
+        <div class="emerg-rhythm-grid emerg-rhythm-grid-2 emerg-sedacao-grid">
+          ${emergSedacaoEsquemaHtml('Fentanil + midazolam', 'Bombas separadas · quando propofol não estiver disponível ou for inadequado.', ['fentanil', 'midazolam'])}
+          <div class="emerg-rhythm-card emerg-rhythm-card-shock emerg-sedacao-esquema">
+            <span class="emerg-rhythm-tag emerg-rhythm-tag-shock">Fentanil + midazolam na mesma seringa</span>
+            <p class="emerg-now-meds-hint">Alternativa quando houver apenas uma bomba disponível.</p>
+            <p>Diluir <strong>${f.amps} ampolas de fentanil</strong> de ${f.ampAmount} mcg/${f.ampMl} mL (${f.ampAmount / f.ampMl} mcg/mL) e <strong>${m.amps} ampolas de midazolam</strong> de ${m.ampAmount} mg/${m.ampMl} mL (${m.ampAmount / m.ampMl} mg/mL) em <strong>${mix.diluentMl} mL de SF 0,9%</strong> → volume final <strong>${mix.finalMl} mL</strong> em seringa (${emergSedacaoNum(mix.fentConc)} mcg/mL de fentanil e ${emergSedacaoNum(mix.midazConc)} mg/mL de midazolam).<br>
+            Programar <strong>${emergSedacaoNum(mixRate(mixDose))} mL/h</strong> para 70 kg → fentanil ${emergSedacaoNum(mixDose)} mcg/kg/h + midazolam ${emergSedacaoNum(mixDose * mix.ratio, 4)} mg/kg/h.</p>
+            <p><strong>Doses acopladas:</strong> mudar a vazão altera os dois fármacos juntos. Faixa para 70 kg: ${emergSedacaoNum(mixRate(0.5))}–${emergSedacaoNum(mixRate(2))} mL/h (fentanil 0,5–2 mcg/kg/h e midazolam ${emergSedacaoNum(0.5 * mix.ratio, 4)}–${emergSedacaoNum(2 * mix.ratio, 4)} mg/kg/h). Se precisar ajustar só um deles, separe as bombas.</p>
+            <p class="emerg-now-meds-hint">Fentanil e midazolam foram compatíveis em SF 0,9% nesta faixa de concentração, em seringa de polipropileno (Wilson et al., 1998). Confirmar com a farmácia do serviço e respeitar o prazo institucional da solução.</p>
+          </div>
+          ${emergSedacaoEsquemaHtml('Fentanil + propofol', 'Bombas e vias separadas · paciente hemodinamicamente estável. Não misturar propofol com outros fármacos.', ['fentanil', 'propofol'])}
+          ${emergSedacaoEsquemaHtml('Fentanil + dexmedetomidina', 'Bombas separadas · sedação leve e desmame. Dexmedetomidina em seringa de 50 mL.', ['fentanil', 'dexmedetomidina'])}
+          ${emergSedacaoEsquemaHtml('Morfina + midazolam', 'Bombas separadas · sem fentanil, paciente estável e com função renal preservada.', ['morfina', 'midazolam'])}
+          ${emergSedacaoEsquemaHtml('Fentanil + midazolam + cetamina', 'Bombas separadas · cetamina como adjuvante em choque ou broncoespasmo, com fentanil e midazolam na faixa baixa.', [['fentanil', 0.5], ['midazolam', 0.02], 'cetamina'])}
+        </div>
+
+        <p><strong>Vazão por peso</strong> com os preparos acima e as doses indicadas em cada coluna:</p>
+        <div class="emerg-sedacao-pesos-wrap">
+        <table class="emerg-table emerg-sedacao-pesos">
+          <tr><th>Peso</th>${cols.map(id => `<th>${EMERG_SEDACAO_PREPAROS[id].name}<br>${emergSedacaoNum(EMERG_SEDACAO_PREPAROS[id].dose)} ${EMERG_SEDACAO_PREPAROS[id].doseUnit}</th>`).join('')}<th>Mistura<br>fentanil + midazolam<br>${emergSedacaoNum(mixDose)} mcg/kg/h + ${emergSedacaoNum(mixDose * mix.ratio, 4)} mg/kg/h</th></tr>
+          ${weights.map(w => `<tr><td><strong>${w} kg</strong></td>${cols.map(id => `<td data-label="${EMERG_SEDACAO_PREPAROS[id].name} ${emergSedacaoNum(EMERG_SEDACAO_PREPAROS[id].dose)} ${EMERG_SEDACAO_PREPAROS[id].doseUnit}">${emergSedacaoNum(emergSedacaoVazao(id, w))} mL/h</td>`).join('')}<td data-label="Mistura fentanil ${emergSedacaoNum(mixDose)} mcg/kg/h + midazolam ${emergSedacaoNum(mixDose * mix.ratio, 4)} mg/kg/h">${emergSedacaoNum((w * mixDose) / mix.fentConc)} mL/h</td></tr>`).join('')}
+        </table>
+        </div>
+        <p class="emerg-now-meds-hint">Morfina: dose fixa de 1 mg/h → ${emergSedacaoNum(emergSedacaoVazao('morfina', 70))} mL/h em qualquer peso adulto. Ajustar pela dor, RASS e pressão arterial.</p>
+      </div>`;
+}
+
+const EMERG_SEDACAO_DOSES_HTML = `
+      <p><strong>Adultos intubados em ventilação mecânica.</strong> Preparar as bombas antes da indução e iniciar a analgesia e a sedação logo após confirmar a posição do tubo por capnografia. Escolher <strong>um analgésico opioide + um sedativo</strong>; os demais fármacos são alternativas ou adjuvantes.</p>
+      <table class="emerg-table emerg-sedacao-doses">
+        <tr><th>Categoria</th><th>Fármaco</th><th>Dose usual</th><th>Indicação / nota</th></tr>
+        <tr><td rowspan="2">Analgesia</td><td><strong>Fentanil</strong> (fentanila)</td><td><strong>0,5–2 mcg/kg/h</strong> IV contínuo</td><td>Analgésico preferencial, inclusive na disfunção renal e na instabilidade hemodinâmica. Iniciar com 0,5–1 mcg/kg/h.</td></tr>
+        <tr><td><strong>Morfina</strong></td><td>Iniciar <strong>1–2 mg/h</strong> IV contínuo e titular<br>ou 2–4 mg IV lento a cada 1–2 h, se necessário</td><td>Alternativa ao fentanil no paciente estável, com função renal preservada.</td></tr>
+        <tr><td rowspan="3">Sedação</td><td><strong>Propofol</strong></td><td><strong>0,5–3 mg/kg/h</strong> IV contínuo</td><td>Paciente estável; despertar rápido. Pode iniciar com 0,3 mg/kg/h. Não tem efeito analgésico.</td></tr>
+        <tr><td><strong>Midazolam</strong></td><td><strong>0,02–0,1 mg/kg/h</strong> IV contínuo</td><td>Alternativa quando propofol indisponível ou inadequado; útil em convulsões e abstinência alcoólica. Não tem efeito analgésico.</td></tr>
+        <tr><td><strong>Dexmedetomidina</strong></td><td><strong>0,2–0,7 mcg/kg/h</strong> IV contínuo</td><td>Sedação leve e desmame ventilatório. Início lento; inadequada para sedação profunda imediata.</td></tr>
+        <tr><td>Adjuvante</td><td><strong>Cetamina</strong> racêmica</td><td><strong>0,1–0,5 mg/kg/h</strong> IV contínuo</td><td>Adjuvante em choque, broncoespasmo ou para poupar opioides. Uso contínuo em UTI fora da bula.</td></tr>
+      </table>
+      <p class="emerg-note">Iniciar na faixa baixa em idosos, choque, obesidade e disfunção renal ou hepática. Doses acima destas faixas exigem reavaliação e acompanhamento intensivo.</p>
+${emergSedacaoEsquemasHtml()}`;
+
 const EMERG_IOT_BOMBA_HTML = `
       <div class="emerg-now-meds emerg-iot-bomba" role="region" aria-label="Sedação de manutenção em bomba">
         <strong>Manutenção pós-IOT — montar a bomba agora</strong>
-        <p class="emerg-now-meds-hint">Diluição padrão em <strong>SF 0,9% 100 mL</strong> (alternativa 250 mL). Bolus de ponte: midazolam 2–5 mg · fentanil 50–100 mcg · ou propofol 20–40 mg IV.</p>
+        <p class="emerg-now-meds-hint">Volume final padrão de <strong>100 mL</strong> com SF 0,9% (alternativa 250 mL), salvo indicação diferente. Usar exatamente o volume de soro indicado: se a bolsa tiver mais, retirar o excesso. Preferir bombas separadas e identificar cada uma.</p>
         <table class="emerg-table">
-          <tr><th>Fármaco</th><th>Ampolas / frascos comuns</th><th>Como montar (100 mL)</th><th>Conc.</th><th>Ex. 70 kg</th></tr>
+          <tr><th>Fármaco e dose</th><th>Ampolas / frascos comuns</th><th>Como montar (100 mL)</th><th>Conc.</th><th>Ex. 70 kg</th></tr>
           <tr>
-            <td><strong>Propofol</strong></td>
-            <td>10 mg/mL — frasco <strong>20 mL</strong> (200 mg), <strong>50 mL</strong> (500 mg) ou <strong>100 mL</strong> (1000 mg)</td>
-            <td>Puro na bomba (não diluir)</td>
-            <td>10 mg/mL</td>
-            <td>1,5 mg/kg/h → <strong>10,5 mL/h</strong></td>
-          </tr>
-          <tr>
-            <td><strong>Midazolam</strong></td>
-            <td><strong>5 mg/5 mL</strong> · <strong>15 mg/3 mL</strong> · <strong>50 mg/10 mL</strong></td>
-            <td><strong>50 mg</strong> + SF qsp 100 mL<br>
-              → 1× 50 mg/10 mL<br>
-              → ou 10× 5 mg/5 mL<br>
-              → ou ≈ 3× 15 mg/3 mL (45 mg) / 4× (60 mg)</td>
-            <td>0,5 mg/mL</td>
-            <td>0,05 mg/kg/h → <strong>7 mL/h</strong></td>
-          </tr>
-          <tr>
-            <td><strong>Fentanil</strong></td>
+            <td><strong>Fentanil</strong><br>0,5–2 mcg/kg/h</td>
             <td>50 mcg/mL — amp. <strong>2 mL</strong> (100 mcg), <strong>5 mL</strong> (250 mcg), <strong>10 mL</strong> (500 mcg)</td>
-            <td><strong>500 mcg</strong> + SF qsp 100 mL<br>
+            <td><strong>500 mcg</strong> (10 mL) + 90 mL de SF → 100 mL<br>
               → 1× 10 mL (500 mcg)<br>
               → ou 2× 5 mL (250 mcg)<br>
               → ou 5× 2 mL (100 mcg)</td>
             <td>5 mcg/mL</td>
-            <td>1 mcg/kg/h → <strong>14 mL/h</strong></td>
+            <td>1 mcg/kg/h → <strong>14 mL/h</strong><br>Faixa: 7–28 mL/h</td>
           </tr>
           <tr>
-            <td><strong>Cetamina</strong></td>
+            <td><strong>Propofol</strong><br>0,5–3 mg/kg/h</td>
+            <td>10 mg/mL — frasco <strong>20 mL</strong> (200 mg), <strong>50 mL</strong> (500 mg) ou <strong>100 mL</strong> (1000 mg)</td>
+            <td>Puro na bomba (não diluir)</td>
+            <td>10 mg/mL</td>
+            <td>1,5 mg/kg/h → <strong>10,5 mL/h</strong><br>Faixa: 3,5–21 mL/h</td>
+          </tr>
+          <tr>
+            <td><strong>Midazolam</strong><br>0,02–0,1 mg/kg/h</td>
+            <td><strong>5 mg/5 mL</strong> · <strong>15 mg/3 mL</strong> · <strong>50 mg/10 mL</strong></td>
+            <td><strong>50 mg</strong> → volume final 100 mL<br>
+              → 1× 50 mg/10 mL + 90 mL de SF<br>
+              → ou 10× 5 mg/5 mL + 50 mL de SF<br>
+              → ou 3× 15 mg/3 mL + 1 mL de outra ampola + 90 mL de SF</td>
+            <td>0,5 mg/mL</td>
+            <td>0,05 mg/kg/h → <strong>7 mL/h</strong><br>Faixa: 2,8–14 mL/h</td>
+          </tr>
+          <tr>
+            <td><strong>Morfina</strong><br>Início 1–2 mg/h</td>
+            <td><strong>10 mg/mL</strong> — ampola 1 mL (10 mg). Conferir a concentração: há outras apresentações.</td>
+            <td><strong>50 mg</strong> (5× 10 mg/1 mL = 5 mL) + 95 mL de SF → 100 mL</td>
+            <td>0,5 mg/mL</td>
+            <td>1–2 mg/h → <strong>2–4 mL/h</strong><br>Dose fixa, independente do peso</td>
+          </tr>
+          <tr>
+            <td><strong>Dexmedetomidina</strong><br>0,2–0,7 mcg/kg/h</td>
+            <td><strong>200 mcg/2 mL</strong> (100 mcg/mL)</td>
+            <td><strong>200 mcg</strong> (2 mL) + 48 mL de SF → <strong>50 mL</strong> em seringa. Mesmo preparo independentemente do soro escolhido.</td>
+            <td>4 mcg/mL</td>
+            <td>0,4 mcg/kg/h → <strong>7 mL/h</strong><br>Faixa: 3,5–12,25 mL/h</td>
+          </tr>
+          <tr>
+            <td><strong>Cetamina</strong><br>0,1–0,5 mg/kg/h</td>
             <td>50 mg/mL — amp. <strong>2 mL</strong> (100 mg), <strong>5 mL</strong> (250 mg), <strong>10 mL</strong> (500 mg)</td>
-            <td><strong>250 mg</strong> + SF qsp 100 mL<br>
+            <td><strong>250 mg</strong> (5 mL) + 95 mL de SF → 100 mL<br>
               → 1× 5 mL (250 mg)<br>
-              → ou 2,5× 2 mL (100 mg)<br>
+              → ou 2× 2 mL + 1 mL de outra ampola (250 mg)<br>
               → ou ½× 10 mL (500 mg)</td>
             <td>2,5 mg/mL</td>
-            <td>0,2 mg/kg/h → <strong>5,6 mL/h</strong></td>
+            <td>0,2 mg/kg/h → <strong>5,6 mL/h</strong><br>Faixa: 2,8–14 mL/h</td>
           </tr>
         </table>
-        <p><strong>Alternativa 250 mL:</strong> midazolam 50 mg (mesmas ampolas) → 0,2 mg/mL · fentanil 500 mcg → 2 mcg/mL · cetamina <strong>500 mg</strong> (1× amp. 10 mL ou 2× amp. 5 mL) → 2 mg/mL.</p>
-        <p><strong>Combinações:</strong> propofol + fentanil (estável) · midazolam + fentanil (hipotensão / sem propofol) · cetamina adjuvante em choque ou broncoespasmo.</p>
-        <p class="emerg-now-meds-hint">Alvo RASS −2 a −3 · titular a cada 10–15 min · reduzir se hipotensão · BNM contínuo só com sedação adequada.</p>
+        <p><strong>Alternativa 250 mL:</strong> fentanil 500 mcg (10 mL) + 240 mL de SF → 2 mcg/mL · midazolam 50 mg (10 mL) + 240 mL de SF → 0,2 mg/mL · morfina 50 mg (5 mL) + 245 mL de SF → 0,2 mg/mL · cetamina <strong>500 mg</strong> (1× amp. 10 mL ou 2× amp. 5 mL) + 240 mL de SF → 2 mg/mL. Propofol e dexmedetomidina mantêm o preparo acima.</p>
+        <p><strong>Combinações:</strong> fentanil + propofol (estável) · fentanil + midazolam em dose baixa (sem propofol ou sedação profunda) · fentanil + dexmedetomidina (sedação leve / desmame) · cetamina adjuvante em choque ou broncoespasmo.</p>
+        <p><strong>Bolus de ponte, somente se necessário:</strong> considerar o efeito residual da indução. Fentanil 25–50 mcg IV lento · midazolam 1–2 mg IV lento · ou propofol 10–20 mg IV lento, apenas se hemodinamicamente estável. Reavaliar antes de repetir; evitar bolus em choque.</p>
+        <p class="emerg-now-meds-hint">Alvo usual: <strong>RASS 0 a −2</strong> · sedação profunda apenas se indicada (SDRA grave, BNM contínuo, hipertensão intracraniana) · reduzir se hipotensão · BNM contínuo só com analgesia e sedação adequadas.</p>
       </div>`;
 
 const VIA_AEREA_PROTOCOLS = [
@@ -1306,20 +1469,31 @@ const VIA_AEREA_PROTOCOLS = [
         <tr><td rowspan="2">BNM</td><td>Succinilcolina</td><td>1–1,5 mg/kg</td><td>Início rápido</td></tr>
         <tr><td>Rocurônio</td><td>1–1,2 mg/kg</td><td>Alternativa (via aérea difícil prevista)</td></tr>
       </table>
-      <p class="emerg-note">Diluição e mL/h da manutenção estão no cartão <strong>montar a bomba</strong> no início deste protocolo e no protocolo dedicado. Adaptar ao choque, TCE, gravidez e idade. Plano B/C: Vortex.</p>
+      <p class="emerg-note">Adaptar ao choque, TCE, gravidez e idade. Plano B/C: Vortex.</p>
+
+      <h4>Manutenção da sedação e analgesia pós-intubação</h4>
+      ${EMERG_SEDACAO_DOSES_HTML}
+      <p>Outras apresentações de ampolas e a alternativa de 250 mL estão no protocolo dedicado.</p>
+      ${EMERG_SEDACAO_LINK_HTML}
     `
   },
   {
     id: 'sedacao-manut-pos-iot',
     icon: '🧴',
-    name: 'Manutenção pós-IOT — bomba e diluição',
+    name: 'Manutenção da sedação e analgesia pós-intubação',
     html: `
-      <p class="emerg-quick-banner"><strong>Uso imediato:</strong> escolha o esquema → dilua → programe mL/h na bomba. Meta porta-sedação: logo após capnografia positiva.</p>
+      <p class="emerg-quick-banner"><strong>Uso imediato:</strong> escolha o esquema → dilua → programe mL/h na bomba. Iniciar logo após capnografia positiva, antes do fim do efeito da indução.</p>
+      <p class="emerg-sedacao-link"><button type="button" class="emerg-next-btn" data-emerg-sedacao-back>← Voltar à sequência rápida de intubação</button></p>
 
+      <h4>Referência rápida — doses adulto (manutenção pós-IOT)</h4>
+      ${EMERG_SEDACAO_DOSES_HTML}
+      <p><strong>Choque ou idoso:</strong> iniciar fentanil 0,5 mcg/kg/h (70 kg, com o preparo padrão acima → <strong>7 mL/h</strong>) e sedativo na menor dose; considerar cetamina adjuvante 0,1–0,2 mg/kg/h. Manter vasopressor disponível.</p>
+
+      <h4>Diluição e preparo das bombas</h4>
       ${EMERG_IOT_BOMBA_HTML}
 
       <h4>Calculadora — mL/h por peso</h4>
-      <p>Informe o peso e a dose desejada. O resultado usa as diluições padrão da tabela.</p>
+      <p>Informe o peso e a dose desejada. Marque apenas os fármacos escolhidos. O resultado usa as diluições padrão da tabela.</p>
       <div class="calc-block calc-block-single emerg-calc-block emerg-calc-wide">
         <form class="calc-form" data-emerg-calc="sedacao-manut-iot" data-emerg-calc-inject="1">
           <button type="submit">Calcular bombas de manutenção</button>
@@ -1327,16 +1501,50 @@ const VIA_AEREA_PROTOCOLS = [
         <div class="calc-result" hidden></div>
       </div>
 
-      <h4>Passo a passo da seringa / equipo</h4>
+      <h4>Titulação e desmame</h4>
       <div class="emerg-flow-v">
-        <span class="emerg-flow-step">Confirmar IOT (capnografia) → bolus de ponte se o paciente acordar / asincronia</span>
+        <span class="emerg-flow-step">Confirmar IOT (capnografia) → bolus de ponte somente se necessário, considerando a indução</span>
         <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">Montar <strong>sedativo + analgésico</strong> (propofol+fentanil ou midazolam+fentanil)</span>
+        <span class="emerg-flow-step">Montar <strong>analgésico + sedativo</strong> em bombas separadas (fentanil + propofol ou fentanil + midazolam)</span>
         <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step emerg-flow-shock">Programar bomba em <strong>mL/h</strong> conforme peso · titular RASS a cada 10–15 min</span>
+        <span class="emerg-flow-step emerg-flow-shock">Programar bomba em <strong>mL/h</strong> conforme peso · reavaliar dor, RASS e PA a cada 10–15 min no início</span>
         <span class="emerg-flow-arrow" aria-hidden="true">↓</span>
-        <span class="emerg-flow-step">Hipotensão → reduzir propofol/midazolam · preferir cetamina/fentanil · volume/vasopressor</span>
+        <span class="emerg-flow-step">Hipotensão → reduzir propofol/midazolam · considerar cetamina adjuvante · volume se hipovolemia ou vasopressor</span>
       </div>
+      <table class="emerg-table">
+        <tr><th>Situação</th><th>Conduta</th></tr>
+        <tr><td><strong>Dor</strong> (BPS &gt; 5 ou CPOT ≥ 3)</td><td>Aumentar gradualmente o opioide, cerca de 10–25%, ou fazer bolus titulado. Reavaliar fentanil em 10–15 min; morfina tem início mais lento (reavaliar em 15–30 min).</td></tr>
+        <tr><td><strong>Agitação / assincronia</strong></td><td>Verificar tubo, ventilação, hipóxia, hipercapnia, dor, retenção urinária e delirium (DOPE se dessaturação). Tratar a dor primeiro; depois aumentar o sedativo.</td></tr>
+        <tr><td><strong>Sedação insuficiente</strong></td><td>Propofol: aumentar 0,3–0,5 mg/kg/h e aguardar pelo menos 5 min. Midazolam: aumentar gradualmente e aguardar 15–30 min ou mais. Dexmedetomidina: aumentar 0,1 mcg/kg/h e aguardar cerca de 30 min. Cetamina e morfina: ajustar um fármaco por vez e reavaliar.</td></tr>
+        <tr><td><strong>No alvo</strong></td><td>Manter a menor dose eficaz. Meta usual <strong>RASS 0 a −2</strong>; após estabilizar, registrar dor e RASS a cada 2–4 h e após cada ajuste.</td></tr>
+        <tr><td><strong>Sedação excessiva ou hipotensão</strong></td><td>Reduzir o sedativo cerca de 10–25% ou suspender temporariamente se instabilidade grave; reavaliar analgesia, perfusão e necessidade de vasopressor.</td></tr>
+        <tr><td><strong>Sedação profunda necessária</strong></td><td>SDRA grave, hipertensão intracraniana ou BNM contínuo: definir alvo individual (RASS −3 a −5) e retornar à sedação leve assim que possível.</td></tr>
+        <tr><td><strong>Desmame</strong></td><td>Avaliar diariamente redução ou interrupção da sedação quando seguro; manter analgesia. Após uso prolongado, reduzir gradualmente para evitar abstinência. Rastrear delirium com CAM-ICU.</td></tr>
+      </table>
+
+      <h4>Cuidados e precauções por fármaco</h4>
+      <table class="emerg-table">
+        <tr><th>Fármaco</th><th>Cuidados</th></tr>
+        <tr><td><strong>Fentanil</strong></td><td>Depressão respiratória, bradicardia e íleo; bolus rápido pode causar rigidez torácica. Acumula em infusão prolongada e na insuficiência hepática. Interação com outros serotoninérgicos.</td></tr>
+        <tr><td><strong>Morfina</strong></td><td>Evitar na insuficiência renal (acúmulo de metabólitos ativos), no choque e no broncoespasmo. Pode causar hipotensão, prurido e íleo. Escolher morfina ou fentanil, evitando associação rotineira.</td></tr>
+        <tr><td><strong>Propofol</strong></td><td>Hipotensão e bradicardia. Evitar bolus em choque. Não exceder 4 mg/kg/h, salvo avaliação especializada. Em uso &gt; 48 h, monitorar triglicérides, lactato e CK; suspender se suspeita de síndrome da infusão do propofol (acidose metabólica, rabdomiólise, hipercalemia, arritmia). Contabilizar calorias da emulsão (1,1 kcal/mL). Técnica asséptica; descartar frasco e equipo em até 12 h, conforme bula. Conferir alergia aos componentes.</td></tr>
+        <tr><td><strong>Midazolam</strong></td><td>Acumula na insuficiência renal e hepática; aumenta risco de delirium e prolonga a ventilação. Preferir propofol ou dexmedetomidina quando disponíveis e adequados.</td></tr>
+        <tr><td><strong>Dexmedetomidina</strong></td><td>Bradicardia, bloqueio AV e hipotensão. Iniciar sem dose de ataque, sobretudo em idosos e instáveis. Evitar em bradicardia significativa ou bloqueio AV avançado sem marca-passo. Manter o sedativo anterior até obter efeito.</td></tr>
+        <tr><td><strong>Cetamina</strong></td><td>Pode causar hipotensão em choque com depleção de catecolaminas, além de taquicardia, hipertensão, sialorreia e delirium. Conferir se o frasco é cetamina racêmica ou escetamina: as doses desta tabela são da cetamina racêmica.</td></tr>
+      </table>
+      <p><strong>Analgesia adjuvante:</strong> considerar dipirona 1 g IV lento 6/6 h ou paracetamol 1 g IV 6/6 h, respeitando contraindicações e limites individuais; pode reduzir a necessidade de opioides.</p>
+      <ul>
+        <li>Monitorar continuamente ECG, SpO₂, PA e ventilação. Verificar alergias, peso e concentração com dupla checagem.</li>
+        <li>Preferir bombas separadas. A única mistura prevista aqui é fentanil + midazolam. Não misturar propofol com outros fármacos; conferir compatibilidade das vias com a farmácia.</li>
+        <li>BNM contínuo exige analgesia e sedação profunda estabelecidas antes do bloqueio. A RASS não é confiável durante o bloqueio; suspender o BNM e aguardar recuperação antes de reduzir a sedação.</li>
+        <li>Etomidato é usado na indução; evitar infusão contínua para manutenção pela supressão adrenal.</li>
+        <li>TCE / hipertensão intracraniana: manter perfusão cerebral e evitar hipotensão. Gestação: individualizar com equipe obstétrica.</li>
+        <li>Extubação acidental: interromper as infusões sedativas, garantir ventilação e chamar ajuda.</li>
+        <li>Reversores (naloxona, flumazenil) não são de uso rotineiro em VM; podem provocar dor, agitação, abstinência ou convulsões. Ver SEDASIA — Sedação &amp; Monitorização.</li>
+        <li>Doses para adultos. Crianças e adolescentes: usar protocolo pediátrico específico. Obesidade: definir o peso de cálculo conforme o fármaco e o protocolo local.</li>
+        <li>Validar ampolas e diluição do serviço — concentrações institucionais podem variar.</li>
+      </ul>
+      <p class="emerg-note">Referências: <a href="https://www.amib.org.br/wp-content/uploads/2021/09/ManejoDor_Sedacao_Delirium_COVID-19__VMI_com_Anexo__1_.pdf" target="_blank" rel="noopener noreferrer">AMIB — manejo da dor, sedação e delirium em ventilação mecânica (2021)</a> · <a href="https://sccm.org/tab-pages/icu-liberation-bundle-(a-f)" target="_blank" rel="noopener noreferrer">SCCM — ICU Liberation Bundle</a> · <a href="https://doi.org/10.1097/ccm.0000000000006574" target="_blank" rel="noopener noreferrer">SCCM PADIS — atualização 2025</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d1ae9e26-ffd6-43df-bbd6-869cdede6afe" target="_blank" rel="noopener noreferrer">DailyMed — bula do propofol</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/9707657/" target="_blank" rel="noopener noreferrer">Wilson et al., 1998 — estabilidade de fentanil e midazolam</a>. Conteúdo educacional; confirmar bula e protocolo institucional.</p>
 
       <h4>Apresentações comuns (Brasil)</h4>
       <table class="emerg-table">
@@ -1350,6 +1558,8 @@ const VIA_AEREA_PROTOCOLS = [
         <tr><td rowspan="3"><strong>Fentanil</strong></td><td>Ampola 50 mcg/mL — 2 mL</td><td>100 mcg</td></tr>
         <tr><td>Ampola 50 mcg/mL — 5 mL</td><td>250 mcg</td></tr>
         <tr><td>Ampola 50 mcg/mL — 10 mL</td><td>500 mcg</td></tr>
+        <tr><td><strong>Morfina</strong></td><td>Ampola 10 mg/mL — 1 mL</td><td>10 mg</td></tr>
+        <tr><td><strong>Dexmedetomidina</strong></td><td>Ampola 200 mcg/2 mL (100 mcg/mL)</td><td>200 mcg</td></tr>
         <tr><td rowspan="3"><strong>Cetamina</strong></td><td>Ampola 50 mg/mL — 2 mL</td><td>100 mg</td></tr>
         <tr><td>Ampola 50 mg/mL — 5 mL</td><td>250 mg</td></tr>
         <tr><td>Ampola 50 mg/mL — 10 mL</td><td>500 mg</td></tr>
@@ -1361,48 +1571,54 @@ const VIA_AEREA_PROTOCOLS = [
         <tr>
           <td><strong>Propofol puro</strong></td>
           <td>Frasco 10 mg/mL na bomba (sem diluir). Preferir frasco 50 mL para manutenção.</td>
-          <td>mL/h = (mg/kg/h × peso) ÷ 10</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 10<br>70 kg, 1,5 mg/kg/h → <strong>10,5 mL/h</strong></td>
         </tr>
         <tr>
           <td><strong>Midazolam 100 mL</strong></td>
-          <td>50 mg + SF qsp 100 mL → 0,5 mg/mL.<br>Preferir <strong>1× amp. 50 mg/10 mL</strong>. Alternativas: 10× 5 mg/5 mL · ou 3–4× 15 mg/3 mL.</td>
-          <td>mL/h = (mg/kg/h × peso) ÷ 0,5</td>
+          <td>50 mg em volume final de 100 mL → 0,5 mg/mL.<br>Preferir <strong>1× amp. 50 mg/10 mL + 90 mL de SF</strong>. Alternativas: 10× 5 mg/5 mL + 50 mL de SF · ou 3× 15 mg/3 mL + 1 mL de outra ampola + 90 mL de SF.</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 0,5<br>70 kg, 0,05 mg/kg/h → <strong>7 mL/h</strong></td>
         </tr>
         <tr>
           <td><strong>Midazolam 250 mL</strong></td>
-          <td>Mesmas 50 mg (mesmas ampolas) + SF qsp 250 mL → 0,2 mg/mL.</td>
-          <td>mL/h = (mg/kg/h × peso) ÷ 0,2</td>
+          <td>1× amp. 50 mg/10 mL + 240 mL de SF → 250 mL → 0,2 mg/mL.</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 0,2<br>70 kg, 0,05 mg/kg/h → <strong>17,5 mL/h</strong></td>
         </tr>
         <tr>
           <td><strong>Fentanil 100 mL</strong></td>
-          <td>500 mcg + SF qsp 100 mL → 5 mcg/mL.<br>Preferir <strong>1× amp. 10 mL</strong>. Alternativas: 2× 5 mL · ou 5× 2 mL.</td>
-          <td>mL/h = (mcg/kg/h × peso) ÷ 5</td>
+          <td>500 mcg (10 mL) + 90 mL de SF → 100 mL → 5 mcg/mL.<br>Preferir <strong>1× amp. 10 mL</strong>. Alternativas: 2× 5 mL · ou 5× 2 mL.</td>
+          <td>mL/h = (mcg/kg/h × peso) ÷ 5<br>70 kg, 1 mcg/kg/h → <strong>14 mL/h</strong></td>
         </tr>
         <tr>
           <td><strong>Fentanil 250 mL</strong></td>
-          <td>Mesmas 500 mcg (mesmas ampolas) + SF qsp 250 mL → 2 mcg/mL.</td>
-          <td>mL/h = (mcg/kg/h × peso) ÷ 2</td>
+          <td>500 mcg (10 mL, mesmas ampolas) + 240 mL de SF → 250 mL → 2 mcg/mL.</td>
+          <td>mL/h = (mcg/kg/h × peso) ÷ 2<br>70 kg, 1 mcg/kg/h → <strong>35 mL/h</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Morfina 100 mL ou 250 mL</strong></td>
+          <td>50 mg (5× amp. 10 mg/1 mL) + 95 mL de SF → 100 mL → 0,5 mg/mL.<br>Ou 50 mg (5 mL) + 245 mL de SF → 250 mL → 0,2 mg/mL.</td>
+          <td>mL/h = mg/h ÷ concentração<br>2 mg/h → <strong>4 mL/h</strong> (100 mL) ou <strong>10 mL/h</strong> (250 mL)</td>
+        </tr>
+        <tr>
+          <td><strong>Dexmedetomidina 50 mL</strong></td>
+          <td>1× amp. 200 mcg/2 mL + 48 mL de SF 0,9% → 50 mL → 4 mcg/mL.</td>
+          <td>mL/h = (mcg/kg/h × peso) ÷ 4<br>70 kg, 0,4 mcg/kg/h → <strong>7 mL/h</strong></td>
         </tr>
         <tr>
           <td><strong>Cetamina 100 mL</strong></td>
-          <td>250 mg + SF qsp 100 mL → 2,5 mg/mL.<br>Preferir <strong>1× amp. 5 mL</strong>. Alternativas: 2–3× 2 mL · ou ½× 10 mL.</td>
-          <td>mL/h = (mg/kg/h × peso) ÷ 2,5</td>
+          <td>250 mg (5 mL) + 95 mL de SF → 100 mL → 2,5 mg/mL.<br>Preferir <strong>1× amp. 5 mL</strong>. Alternativas: 2× 2 mL + 1 mL de outra ampola · ou ½× 10 mL.</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 2,5<br>70 kg, 0,2 mg/kg/h → <strong>5,6 mL/h</strong></td>
         </tr>
         <tr>
           <td><strong>Cetamina 250 mL</strong></td>
-          <td>500 mg + SF qsp 250 mL → 2 mg/mL.<br>Preferir <strong>1× amp. 10 mL</strong> ou <strong>2× amp. 5 mL</strong>.</td>
-          <td>mL/h = (mg/kg/h × peso) ÷ 2</td>
+          <td>500 mg (10 mL) + 240 mL de SF → 250 mL → 2 mg/mL.<br>Preferir <strong>1× amp. 10 mL</strong> ou <strong>2× amp. 5 mL</strong>.</td>
+          <td>mL/h = (mg/kg/h × peso) ÷ 2<br>70 kg, 0,2 mg/kg/h → <strong>7 mL/h</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Fentanil + midazolam 50 mL</strong><br>(mistura, doses acopladas)</td>
+          <td>2× amp. fentanil 500 mcg/10 mL + 3× amp. midazolam 15 mg/3 mL + 21 mL de SF → 50 mL → 20 mcg/mL de fentanil e 0,9 mg/mL de midazolam.</td>
+          <td>mL/h = (mcg/kg/h de fentanil × peso) ÷ 20<br>70 kg, fentanil 1 mcg/kg/h + midazolam 0,045 mg/kg/h → <strong>3,5 mL/h</strong></td>
         </tr>
       </table>
-
-      <h4>Cuidados</h4>
-      <ul>
-        <li>Não usar BNM contínuo sem sedação/analgesia adequadas.</li>
-        <li>Idoso / choque: começar na faixa baixa; etomidato/cetamina na indução não dispensam manutenção.</li>
-        <li>Propofol: monitorar PA e triglicérides em uso prolongado; evitar dose alta prolongada (PRIS).</li>
-        <li>Validar ampolas e diluição do seu serviço — concentracões institucionais podem variar.</li>
-      </ul>
-      <p class="emerg-note">Referência educacional (SCCM PADIS / prática de PS-UTI). Confirme protocolo institucional e alergias antes de infundir.</p>
     `
   },
   {
@@ -2710,14 +2926,69 @@ const EMERG_NEXT_PROTOCOLS = {
   ],
   'parada-cardio:acls-adulto': [{ id: 'rosc', label: 'Retorno da circulação → cuidados pós-PCR' }],
   'via-aerea:rsi-7-passos': [
-    { id: 'sedacao-manut-pos-iot', label: 'Manutenção pós-IOT — bomba e diluição' },
+    { id: 'sedacao-manut-pos-iot', label: 'Manutenção da sedação e analgesia pós-intubação' },
     { id: 'dope-pos-iot', label: 'Hipoxemia pós-IOT → DOPE' }
   ],
   'via-aerea:sedacao-manut-pos-iot': [
+    { id: 'ventilacao-mecanica', label: 'Ajustar ventilação mecânica' },
     { id: 'dope-pos-iot', label: 'Hipoxemia pós-IOT → DOPE' },
-    { id: 'ventilacao-mecanica', label: 'Ajustar ventilação mecânica' }
+    { topic: 'procedimentos', id: 'sedasia', label: 'Sedação e monitorização — RASS' }
+  ],
+  'via-aerea:ventilacao-mecanica': [
+    { id: 'sedacao-manut-pos-iot', label: 'Manutenção da sedação e analgesia pós-intubação' }
+  ],
+  'trauma:via-aerea-vortex': [
+    { topic: 'via-aerea', id: 'sedacao-manut-pos-iot', label: 'Manutenção da sedação e analgesia pós-intubação' }
+  ],
+  'procedimentos:iot-covid-safe': [
+    { topic: 'via-aerea', id: 'sedacao-manut-pos-iot', label: 'Manutenção da sedação e analgesia pós-intubação' }
+  ],
+  'procedimentos:sedasia': [
+    { topic: 'via-aerea', id: 'sedacao-manut-pos-iot', label: 'Manutenção da sedação e analgesia pós-intubação' }
   ]
 };
+
+const EMERG_SEDACAO_SHORTCUT_PROTOCOLS = new Set([
+  'via-aerea:rsi-7-passos',
+  'via-aerea:ventilacao-mecanica',
+  'via-aerea:dope-pos-iot',
+  'trauma:via-aerea-vortex',
+  'procedimentos:iot-covid-safe',
+  'procedimentos:sedasia'
+]);
+
+function emergOpenSedacaoProtocol (protocolId, source) {
+  const rsiForm = source?.closest('#emerg-topic-content')?.querySelector('form[data-emerg-calc="rsi-farmacos"]');
+  const peso = rsiForm?.querySelector('[name="peso"]')?.value || '';
+  const idade = rsiForm?.querySelector('[name="idade"]')?.value || '';
+
+  showSection('guia-emergencia');
+  if (currentEmergTopicId !== 'via-aerea') showEmergenciaTopic('via-aerea');
+
+  if (protocolId === 'sedacao-manut-pos-iot') {
+    const state = emergReadProtocolProgress('via-aerea', protocolId);
+    state.page = 0;
+    emergSaveProtocolProgress('via-aerea', protocolId, state);
+  }
+  showEmergenciaProtocol(protocolId);
+
+  const content = document.getElementById('emerg-topic-content');
+  const form = content?.querySelector('form[data-emerg-calc="sedacao-manut-iot"]');
+  if (form) {
+    if (peso) form.querySelector('[name="peso"]').value = peso;
+    if (idade) form.querySelector('[name="idade"]').value = idade;
+  }
+  document.getElementById('emerg-topic-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', event => {
+    const open = event.target.closest?.('[data-emerg-sedacao-open]');
+    const back = event.target.closest?.('[data-emerg-sedacao-back]');
+    if (open) emergOpenSedacaoProtocol('sedacao-manut-pos-iot', open);
+    else if (back) emergOpenSedacaoProtocol('rsi-7-passos', back);
+  });
+}
 
 /* Material de consulta (atlas de ECG): citar escore não significa recalculá-lo aqui */
 const EMERG_REFERENCE_PROTOCOLS = new Set(['sca:ecg-modelos']);
@@ -4542,6 +4813,12 @@ function initEmergProtocolExperience (root, topicId, protocol) {
   }
 
   pager.appendChild(pageStatus);
+  if (EMERG_SEDACAO_SHORTCUT_PROTOCOLS.has(`${topicId}:${protocol.id}`)) {
+    const shortcut = document.createElement('div');
+    shortcut.className = 'emerg-sedacao-shortcut';
+    shortcut.innerHTML = '<button type="button" class="emerg-next-btn" data-emerg-sedacao-open>Manutenção da sedação e analgesia pós-intubação →</button>';
+    pager.appendChild(shortcut);
+  }
   prevButton.addEventListener('click', () => showPage(state.page - 1, true));
   nextButton.addEventListener('click', () => {
     if (state.page < groups.length - 1) {

@@ -7,6 +7,8 @@ const MEDHUB_SEARCH_EXTRAS = {
   dengue: 'arbovirose aedes',
   vm: 'ventilacao mecanica pbw vcv pcv',
   'ventilacao-mecanica': 'vm ventilacao mecanica intubacao',
+  'sedacao-manut-pos-iot': 'manutenção da sedação manutenção de sedação sedação de manutenção sedação pós-intubação sedação pos intubação pós-IOT pos iot após intubação depois da intubação paciente intubado sedação contínua analgesia pós-intubação analgesia pos intubacao analgossedação analgosedação sedoanalgesia bomba diluição infusão contínua fentanil fentanila midazolam dormonid propofol cetamina ketamina morfina dexmedetomidina precedex',
+  'sedacao-manut-iot': 'manutenção da sedação manutenção de sedação sedação pós-intubação pos intubacao pós-IOT analgesia analgossedação fentanil midazolam propofol cetamina morfina dexmedetomidina',
   itu: 'cistite pielonefrite urina',
   tep: 'embolia pulmonar tromboembolismo',
   tvp: 'trombose venosa profunda',
