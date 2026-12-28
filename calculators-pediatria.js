@@ -452,7 +452,7 @@ function broselowDrugDoses (peso) {
   const adeno2 = 0.2 * peso;
   const atrop = Math.min(Math.max(0.02 * peso, 0.1), 0.5);
   const midaz = 0.1 * peso;
-  const glu10 = 0.5 * peso;
+  const glu10 = 5 * peso;
   const choque2 = 2 * peso;
   const choque4 = 4 * peso;
 

@@ -183,6 +183,15 @@
     transform: translateX(0);
   }
 
+  /* O shell cria contexto de empilhamento (z-index 1); sem isto o fundo do menu cobre os links. */
+  body.app-page.app-mobile-nav-open .app-shell {
+    z-index: auto;
+  }
+
+  body.app-page.app-mobile-nav-open > header.app-header {
+    z-index: 210;
+  }
+
   .sidebar-nav {
     flex-direction: column;
     overflow-x: hidden;

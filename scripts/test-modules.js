@@ -189,7 +189,7 @@ const SCRIPTS = [
   'med-apresentacoes-vo.js', 'receituario-data.js', 'receituario-ps-bridge.js', 'user-profile.js', 'receituario.js',
   'exames-data.js', 'exames.js', 'interpretacao-exame-data.js', 'interpretacao-exame.js',
   'pacientes.js', 'consultas.js', 'anamnese.js', 'legal-content.js', 'compliance.js', 'ferramentas.js', 'backup.js',
-  'medhub-config.js', 'pediatric-calc-panel.js', 'app.js'
+  'medhub-config.js', 'pediatric-calc-panel.js', 'pediatria-content.js', 'pediatria.js', 'app-search.js', 'app.js'
 ];
 
 const UI = [
@@ -360,7 +360,45 @@ try {
     if (pedRes && !pedRes.hidden && /Como prescrever|ampola 4 mg\/2 mL|Ondansetrona/i.test(pedRes.innerHTML)) {
       pass('UI · Calc pediátrica meds', 'prescrição prática OK');
     } else fail('UI · Calc pediátrica meds', 'sem prescrição prática');
+    if (typeof pedSwitchTab === 'function') pedSwitchTab('emerg');
+    const emergCalc = document.getElementById('ped-calc-result')?.innerHTML || '';
+    if (/1,2 mL \(1:10\.000\)/.test(emergCalc) && /60 mL/.test(emergCalc)) {
+      pass('UI · Calc pediátrica emergência', 'PCR 1,2 mL e G10% 60 mL');
+    } else fail('UI · Calc pediátrica emergência', emergCalc.slice(0, 180) || 'vazio');
+    if (typeof pedSwitchTab === 'function') pedSwitchTab('meds');
   }
+
+  showSection('pediatria');
+  if (document.getElementById('section-pediatria') && document.getElementById('ped-hub-peso')) {
+    pass('UI · Pediatria', 'aba OK');
+  } else fail('UI · Pediatria', 'seção ausente');
+  const hubPeso = document.getElementById('ped-hub-peso');
+  const hubAnos = document.getElementById('ped-hub-idade-anos');
+  if (hubPeso) {
+    hubPeso.value = '12';
+    if (hubAnos) hubAnos.value = '3';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const doseHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Adrenalina — PCR/.test(doseHtml) && /1,2 mL de 1:10.000|1,2 mL/.test(doseHtml) && /Amoxicilina/.test(doseHtml) && /60 mL de G10%/.test(doseHtml)) {
+      pass('UI · Pediatria doses', '12 kg calcula adrenalina, glicose e oral');
+    } else fail('UI · Pediatria doses', doseHtml.slice(0, 180) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('emergencias', 'anafilaxia-ped');
+    const emergHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Adrenalina IM 0,01 mg\/kg/.test(emergHtml)) pass('UI · Pediatria emergência', 'anafilaxia OK');
+    else fail('UI · Pediatria emergência', 'anafilaxia ausente');
+  }
+  if (typeof medhubSearchRun === 'function') {
+    const hits = medhubSearchRun('pediatria', 8);
+    if (hits.some(h => /Pediatria/i.test(h.title) || h.module === 'Pediatria')) pass('Busca · Pediatria', hits.length + ' resultados');
+    else fail('Busca · Pediatria', 'sem resultado');
+    const doseHits = medhubSearchRun('adrenalina pediatrica', 8);
+    if (doseHits.length) pass('Busca · dose pediátrica', doseHits[0].title);
+    else fail('Busca · dose pediátrica', 'sem resultado');
+  }
+  showSection('pronto-socorro');
+  if ((document.getElementById('ps-condition-grid')?.children?.length || 0) >= 50) {
+    pass('UI · adulto após Pediatria', 'PS intacto');
+  } else fail('UI · adulto após Pediatria', 'grade PS vazia');
 } catch (e) {
   fail('jsdom', e.message);
 }
