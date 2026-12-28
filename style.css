@@ -12263,6 +12263,26 @@ body.app-page .app-content {
   min-width: 160px;
 }
 
+.ped-hub-assessment {
+  margin: 0.4rem 0 1rem;
+}
+
+.ped-hub-assessment-card {
+  border: 1px solid #dbe4ee;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  margin: 0.55rem 0;
+}
+
+.ped-hub-assessment-card h4 {
+  margin: 0 0 0.35rem;
+}
+
+[data-theme="dark"] .ped-hub-assessment-card {
+  border-color: var(--border);
+  background: var(--bg-surface-muted);
+}
+
 .ped-hub-chips {
   display: flex;
   flex-wrap: wrap;
