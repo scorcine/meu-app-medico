@@ -12055,3 +12055,59 @@ body.app-page .app-content {
     white-space: normal;
   }
 }
+
+.emerg-sedacao-esquemas {
+  margin: 0.75rem 0 1rem;
+}
+
+.emerg-rhythm-grid.emerg-sedacao-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0.6rem 0 0.75rem;
+}
+
+.emerg-sedacao-esquema p {
+  margin-bottom: 0.55rem;
+}
+
+.emerg-sedacao-esquema strong {
+  display: inline;
+  font-size: inherit;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.emerg-sedacao-pesos th {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .emerg-rhythm-grid.emerg-sedacao-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .emerg-sedacao-pesos tr:first-child {
+    display: none;
+  }
+
+  .emerg-sedacao-pesos td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 769px) {
+  .emerg-sedacao-pesos td,
+  .emerg-sedacao-pesos th {
+    padding: 0.4rem 0.35rem;
+  }
+
+  .emerg-sedacao-pesos td {
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+}
+
+.emerg-sedacao-pesos-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
