@@ -190,7 +190,7 @@ const PS_CONTENT_3 = {
       <li><strong>Antiviral (iniciar &lt; 48 h dos sintomas, ou até 5 dias se grave)</strong> —
         <ul class="ps-med-options">
           <li><strong>1ª linha (adulto):</strong> oseltamivir 75 mg VO 12/12 h por 5 dias.</li>
-          <li><strong>Pediatria:</strong> oseltamivir dose por peso (3 mg/kg/dose 12/12 h se &lt; 15 kg — ver bula).</li>
+          <li><strong>Pediatria:</strong> oseltamivir a partir de 12 meses: até 15 kg, 30 mg; acima de 15 kg até 23 kg, 45 mg; acima de 23 kg até 40 kg, 60 mg; acima de 40 kg, 75 mg. De 1 a 8 meses: 3 mg/kg. De 9 a 11 meses: 3,5 mg/kg. Tratamento 12/12 h por 5 dias.</li>
           <li><strong>Grave/hospitalizado:</strong> oseltamivir 75 mg VO 12/12 h por 10 dias; considerar ceftriaxona 1 g EV 24/24 h se pneumonia bacteriana sobreposta.</li>
         </ul>
       </li>
@@ -777,7 +777,7 @@ const PS_CONTENT_3 = {
       </li>
       <li><strong>Amebíase intestinal</strong> —
         <ul class="ps-med-options">
-          <li><strong>1ª linha (tecido):</strong> metronidazol 750 mg VO 8/8 h por 7–10 dias.</li>
+          <li><strong>1ª linha (tecido):</strong> adulto, metronidazol 750 mg VO 8/8 h por 7–10 dias; criança, 35–50 mg/kg/dia VO 8/8 h por 7–10 dias (máx. 750 mg/dose).</li>
           <li><strong>Alternativa (forma luminal/cistos):</strong> paromomicina 25–30 mg/kg/dia VO 8/8 h por 7 dias ou iodoquinol 650 mg VO 8/8 h por 20 dias.</li>
         </ul>
       </li>

@@ -274,7 +274,7 @@ const PED_IV_ORAL_DRUGS = [
     concLabel: '50 mg/mL',
     freq: 'dose única de indução',
     source: 'hub',
-    prep: 'Preferir se choque, asma ou instabilidade. IM 4–5 mg/kg se sem acesso. Não é manutenção — sedação pós-IOT adulta está no guia de via aérea.',
+    prep: 'Preferir se choque, asma ou instabilidade. IM 4–5 mg/kg se sem acesso. É indução, não manutenção. Depois da intubação, a manutenção segue as doses por kg desta aba.',
     calc (peso) {
       const low = Math.min(1 * peso, 100);
       const high = Math.min(2 * peso, 100);
@@ -439,7 +439,7 @@ const PED_IV_ORAL_DRUGS = [
     freq: '8/8 h',
     source: 'common',
     commonId: 'amoxicilina',
-    prep: 'Dividir a dose diária da calculadora em 3 tomadas. Preferir suspensão. Teto da calculadora: 3.000 mg/dia, igual à otite no PS. Na faringite, o texto do PS cita máx. 1 g/dia e o guia ANVISA de APS cita máx. 500 mg/dose — confirmar o protocolo do serviço.',
+    prep: 'Dividir a dose diária da calculadora em 3 tomadas. Preferir suspensão. Teto de 3.000 mg/dia, o mesmo da calculadora pediátrica, da otite e da faringite nesta aba.',
     calc (peso) {
       const found = pedCommonMedDose(peso, 'amoxicilina');
       const daily = found ? found.calc.dose : Math.min(50 * peso, 3000);
@@ -568,9 +568,9 @@ const PED_IV_ORAL_DRUGS = [
     concLabel: 'frasco 600.000 UI ou 1.200.000 UI',
     freq: 'dose única na faringite',
     source: 'hub',
-    prep: 'IM profunda. Não usar benzatina por via EV. ANVISA 2024: ≤ 30 kg 600.000 UI; ≥ 30 kg 1.200.000 UI. AIDPI usa corte de 20 kg e vários protocolos usam 27 kg — confirmar o serviço. Observar 30 min pelo risco de anafilaxia.',
+    prep: 'IM profunda. Não usar benzatina por via EV. Corte ANVISA de 30 kg: até 30 kg, inclusive, 600.000 UI; acima de 30 kg, 1.200.000 UI. Observar 30 min pelo risco de anafilaxia.',
     calc (peso) {
-      const far = peso < 30 ? 600000 : 1200000;
+      const far = peso <= 30 ? 600000 : 1200000;
       const sif = Math.min(50000 * peso, 2400000);
       return { doseText: 'Faringite ' + (far === 600000 ? '600.000' : '1.200.000') + ' UI (corte ANVISA 30 kg) · sífilis ' + pedHubFmt(sif, 0) + ' UI', volumeText: 'volume conforme reconstituição do frasco' };
     }
@@ -727,15 +727,20 @@ const PED_IV_ORAL_DRUGS = [
     name: 'Metronidazol',
     group: 'antibiotico',
     routes: ['VO', 'EV'],
-    doseLabel: '10 mg/kg/dose',
-    maxLabel: '500 mg/dose',
+    doseLabel: 'anaeróbio 10 mg/kg/dose · giárdia 5 mg/kg/dose · ameba 12–17 mg/kg/dose',
+    maxLabel: 'anaeróbio 500 mg · ameba 750 mg/dose',
     concLabel: 'suspensão 40 mg/mL · EV 5 mg/mL',
     freq: '8/8 h',
     source: 'hub',
-    prep: 'Anaeróbios: 10 mg/kg/dose 8/8 h. No PS, giardíase pediátrica está como 15 mg/kg/dia 8/8 h por 5 dias — usar esse esquema na parasitose, não a dose de anaeróbio. EV correr conforme bula.',
+    prep: 'Anaeróbios: 10 mg/kg/dose 8/8 h. Giardíase: 15 mg/kg/dia 8/8 h por 5 dias. Amebíase: 35–50 mg/kg/dia 8/8 h por 7–10 dias, máx. 750 mg/dose. EV correr conforme bula.',
     calc (peso) {
-      const mg = Math.min(10 * peso, 500);
-      return { doseText: pedHubFmt(mg, 0) + ' mg/dose', volumeText: 'VO ' + pedHubFmt(mg / 40, 1) + ' mL · EV ' + pedHubFmt(mg / 5, 1) + ' mL' };
+      const ana = Math.min(10 * peso, 500);
+      const gia = Math.min(5 * peso, 250);
+      const ameba = Math.min((50 / 3) * peso, 750);
+      return {
+        doseText: 'Anaeróbio ' + pedHubFmt(ana, 0) + ' mg · giárdia ' + pedHubFmt(gia, 0) + ' mg · ameba até ' + pedHubFmt(ameba, 0) + ' mg',
+        volumeText: 'VO anaeróbio ' + pedHubFmt(ana / 40, 1) + ' mL · giárdia ' + pedHubFmt(gia / 40, 1) + ' mL (40 mg/mL)'
+      };
     }
   },
   {
@@ -813,7 +818,7 @@ const PED_IV_ORAL_DRUGS = [
     concLabel: 'suspensão 6 mg/mL quando reconstituída',
     freq: '12/12 h por 5 dias no tratamento',
     source: 'hub',
-    prep: '≥ 12 meses: ≤ 15 kg 30 mg; 15–23 kg 45 mg; 23–40 kg 60 mg; > 40 kg 75 mg. 1–8 meses: 3 mg/kg. 9–11 meses: 3,5 mg/kg.',
+    prep: 'A partir de 12 meses: até 15 kg, 30 mg; acima de 15 kg até 23 kg, 45 mg; acima de 23 kg até 40 kg, 60 mg; acima de 40 kg, 75 mg. De 1 a 8 meses: 3 mg/kg. De 9 a 11 meses: 3,5 mg/kg.',
     calc (peso) {
       const idade = typeof pedHubGetAgeMonths === 'function' ? pedHubGetAgeMonths() : null;
       let mg;
@@ -961,7 +966,7 @@ const PED_IV_ORAL_DRUGS = [
     concLabel: 'xarope 2 mg/mL',
     freq: '6/8 h se prurido',
     source: 'hub',
-    prep: 'Prurido e urticária. Sedação. Cautela se QT longo. O PS adulto cita 25 mg — na criança use mg/kg.',
+    prep: 'Prurido e urticária. Sedação. Cautela se QT longo. Dose pediátrica: 0,5 mg/kg, máx. 25 mg.',
     calc (peso) {
       const mg = Math.min(0.5 * peso, 25);
       return { doseText: pedHubFmt(mg, 1) + ' mg', volumeText: pedHubFmt(mg / 2, 1) + ' mL (2 mg/mL)' };
@@ -1120,7 +1125,7 @@ const PED_IV_ORAL_DRUGS = [
     concLabel: 'frasco 1 mg reconstituído conforme bula',
     freq: 'pode repetir se protocolo local',
     source: 'hub',
-    prep: 'O fluxo de hipoglicemia cita 0,5 mg abaixo de 20–25 kg e 1 mg acima. Entre 20 e 25 kg, confirmar o protocolo. Se consciente, preferir glicose oral. Com acesso, G10% 5 mL/kg.',
+    prep: 'Mesma regra do fluxo de hipoglicemia: abaixo de 20 kg, 0,5 mg; de 20 a 25 kg, 0,5–1 mg; a partir de 25 kg, 1 mg. Se consciente, preferir glicose oral. Com acesso, G10% 5 mL/kg.',
     calc (peso) {
       if (peso < 20) return { doseText: '0,5 mg IM', volumeText: 'reconstituir o frasco de 1 mg' };
       if (peso < 25) return { doseText: '0,5–1 mg IM conforme protocolo', volumeText: 'reconstituir o frasco de 1 mg' };
@@ -1322,7 +1327,7 @@ const PED_EMERGENCIES = [
       <ol class="emerg-steps">
         <li>Consciente e aceita VO: suco / gel de glicose.</li>
         <li>Rebaixado ou sem VO: <strong>G10% 5 mL/kg</strong> IV/IO (0,5 g/kg) — mesma dose da calculadora.</li>
-        <li>Sem acesso: glucagon IM 0,5 mg (&lt; 20–25 kg) ou 1 mg (≥ 20–25 kg).</li>
+        <li>Sem acesso: glucagon IM 0,5 mg abaixo de 20 kg, 0,5–1 mg de 20 a 25 kg, e 1 mg a partir de 25 kg.</li>
         <li>Repetir glicemia em 15 min · manutenção com soro glicosado se persistir.</li>
       </ol>
       <p class="emerg-note">G50% puro é hiperosmolar demais no lactente. Diluir: 1 parte G50% + 4 partes AD = G10%.</p>`
@@ -1375,7 +1380,7 @@ const PED_EMERGENCIES = [
         <li>Bloqueio: <strong>rocurônio 1–1,2 mg/kg</strong> ou succinilcolina 1–2 mg/kg (máx. 150 mg) se sem contraindicação.</li>
         <li>Atropina 0,02 mg/kg (mín. 0,1 mg) pode ser considerada no lactente pequeno — protocolo local.</li>
       </ul>
-      <p>A sequência rápida e a sedação pós-IOT do adulto estão no guia de emergência. Não usar dose adulta na criança.</p>
+      <p>A sequência rápida pediátrica usa as doses por kg desta aba. Depois da intubação, manter sedação e analgesia também pelas doses por kg desta aba.</p>
       <p class="emerg-note">Confirmar posição com capnografia. Hipotensão pós-IOT: bolus e revisar sedativo.</p>`
   },
   {
@@ -1411,7 +1416,7 @@ const PED_CONDITIONS = [
     steps: [
       'Urticária isolada, sem dispneia, estridor, vômitos repetidos ou hipotensão: anti-histamínico e observar.',
       'Preferir loratadina ou desloratadina se a sedação atrapalha. Dexclorfeniramina e hidroxizina sedam.',
-      'O texto do PS cita hidroxizina 25 mg e dexclorfeniramina 2 mg — essas são doses adultas. Na criança, usar a dose por kg.',
+      'Na criança: loratadina 5 mg se menos de 30 kg e 10 mg se 30 kg ou mais; dexclorfeniramina 0,05 mg/kg, máx. 2 mg; hidroxizina 0,5 mg/kg, máx. 25 mg.',
       'Angioedema de língua, estridor, sibilância ou hipotensão: adrenalina IM e fluxo de anafilaxia. Anti-histamínico não substitui adrenalina.'
     ],
     note: 'O protocolo de alergia e anafilaxia já existe no Pronto-socorro. As doses pediátricas ficam na aba Doses / kg.'
@@ -1428,7 +1433,7 @@ const PED_CONDITIONS = [
     steps: [
       'Seguir o fluxo de anafilaxia da aba Emergências: adrenalina IM 0,01 mg/kg, máx. 0,5 mg, repetir 5–15 min.',
       'Decúbito, oxigênio, acesso e bolus 20 mL/kg se hipotensão.',
-      'Adjuvante só depois da adrenalina: dexclorfeniramina 0,05 mg/kg. Hidrocortisona se o serviço usar corticoide.',
+      'Adjuvante só depois da adrenalina: dexclorfeniramina 0,05 mg/kg, máx. 2 mg. Hidrocortisona se o serviço usar corticoide.',
       'Observar rebote. Alta só com orientação de retorno e, se indicado, plano de adrenalina.'
     ],
     note: 'O passo a passo completo está na emergência pediátrica e no protocolo de anafilaxia do guia. Não duplicamos o fluxo.'
@@ -1448,7 +1453,7 @@ const PED_CONDITIONS = [
       'Alergia sem anafilaxia: cefuroxima 30 mg/kg/dia 12/12 h, o mesmo que 15 mg/kg/dose. Anafilaxia a penicilina: azitromicina, dia 1 e dias 2–5.',
       'Mastoidite, toxemia ou complicação: ceftriaxona e avaliação com otorrino.'
     ],
-    note: 'Reutiliza o protocolo de otite média do Pronto-socorro. As doses adultas daquele texto não valem para a criança.'
+    note: 'Reutiliza o protocolo de otite média do Pronto-socorro. A dose da criança é a dose por kg desta ficha.'
   },
   {
     id: 'otite-externa',
@@ -1462,7 +1467,7 @@ const PED_CONDITIONS = [
       'Dor intensa à manipulação do pavilhão ou do trago, conduto edemaciado. Diferenciar de otite média.',
       'Limpeza e gotas tópicas conforme o PS, só depois de excluir perfuração se a gota tiver aminoglicosídeo.',
       'Analgesia por peso. Edema que impede a gota: mecha, se o serviço faz.',
-      'Celulite periauricular, febre ou imunossupressão: amoxicilina-clavulanato por peso. O PS lista a dose adulta de 875/125 mg — não usar essa dose na criança.'
+      'Celulite periauricular, febre ou imunossupressão: amoxicilina-clavulanato 45 mg/kg/dia do componente amoxicilina, a mesma regra da calculadora.'
     ],
     note: 'Conduta e gotas estão no protocolo de otite externa do Pronto-socorro.'
   },
@@ -1477,8 +1482,8 @@ const PED_CONDITIONS = [
     steps: [
       'Prurido noturno, espaços interdigitais, punhos, axilas e região genital. No lactente, incluir couro cabeludo e face, sem olhos e boca.',
       '1ª linha do PS: permetrina 5%, 8–12 h, repetir em 7 dias. Não é dose por kg.',
-      'Menor de 15 kg, gestante ou falha da permetrina: enxofre 6–10% conforme o PS. Ivermectina 200 mcg/kg só com peso ≥ 15 kg.',
-      'Prurido: hidroxizina ou dexclorfeniramina por kg. O PS cita 25 mg e 2 mg, que são doses adultas.',
+      'Menor de 15 kg ou falha da permetrina: enxofre 6–10% conforme o PS. Ivermectina 200 mcg/kg só com peso ≥ 15 kg.',
+      'Prurido na criança: hidroxizina 0,5 mg/kg, máx. 25 mg, ou dexclorfeniramina 0,05 mg/kg, máx. 2 mg.',
       'Tratar contactantes no mesmo dia, mesmo sem coceira. Lavar roupa e roupa de cama. A coceira pode durar 2–4 semanas.'
     ],
     note: 'O texto completo de escabiose já está no Pronto-socorro, inclusive a contraindicação de ivermectina abaixo de 15 kg.'
@@ -1510,7 +1515,7 @@ const PED_CONDITIONS = [
     steps: [
       'Crostas melicéricas ou bolhas. Comum na infância. Higiene e remoção suave das crostas.',
       'Até cerca de 3 lesões: mupirocina 2% 3×/dia por 5–7 dias, como no PS.',
-      'Forma extensa ou bolhosa: cefalexina por peso. O PS cita 500 mg, que é dose adulta.',
+      'Forma extensa ou bolhosa: cefalexina 50 mg/kg/dia, máx. 3 g/dia, a mesma regra da calculadora.',
       'Anafilaxia a penicilina: clindamicina por peso. Suspeita de MRSA: sulfametoxazol-trimetoprima pelo componente trimetoprima.',
       'Urina escura ou edema depois do quadro: pensar em glomerulonefrite e reavaliar.'
     ],
@@ -1527,11 +1532,11 @@ const PED_CONDITIONS = [
     steps: [
       'Coriza, tosse e conjuntivite falam a favor de vírus. Exsudato, adenopatia e ausência de tosse aumentam a chance de estreptococo. Teste rápido ou cultura quando disponível.',
       'Analgesia por peso. Evitar ácido acetilsalicílico.',
-      'Se tratar: amoxicilina 50 mg/kg/dia por 10 dias. A calculadora usa teto de 3 g/dia. O PS de faringite cita máx. 1 g/dia e o guia ANVISA cita máx. 500 mg/dose — confirmar o protocolo do serviço antes de prescrever.',
-      'Adesão duvidosa: penicilina benzatina IM dose única. Cortes de peso divergem (AIDPI 20 kg, vários protocolos 27 kg, ANVISA 30 kg). Observar 30 min.',
+      'Se tratar: amoxicilina 50 mg/kg/dia por 10 dias, máx. 3 g/dia, o mesmo teto da calculadora e da otite.',
+      'Adesão duvidosa: penicilina benzatina IM dose única. Até 30 kg, inclusive, 600.000 UI; acima de 30 kg, 1.200.000 UI. Observar 30 min.',
       'Alergia: azitromicina ou clindamicina por peso. Trismo, voz abafada ou abaulamento: abscesso, não é só amigdalite.'
     ],
-    note: 'O protocolo de amigdalite do Pronto-socorro orienta teste, complicação e duração. A dose pediátrica de amoxicilina da calculadora permanece a referência da aba de doses.'
+    note: 'O protocolo de amigdalite do Pronto-socorro orienta teste, complicação e duração. Amoxicilina e benzatina seguem a calculadora e o corte ANVISA de 30 kg.'
   },
   {
     id: 'sinusite',
@@ -1547,7 +1552,7 @@ const PED_CONDITIONS = [
       'Quando indicar antibiótico: amoxicilina ou amoxicilina-clavulanato por peso. Alergia sem anafilaxia: cefuroxima.',
       'Edema periorbitário, prostração, cefaleia intensa ou alteração visual: complicação, não tratar só como sinusite ambulatorial.'
     ],
-    note: 'O protocolo de sinusite do Pronto-socorro é sobretudo adulto. Na criança, usar as doses por kg.'
+    note: 'O protocolo de sinusite do Pronto-socorro orienta a investigação. Na criança, amoxicilina segue a calculadora: 50 mg/kg/dia, máx. 3 g/dia.'
   },
   {
     id: 'pneumonia',
@@ -1558,13 +1563,13 @@ const PED_CONDITIONS = [
     psId: 'pneumonia-comunitaria',
     doses: ['amoxicilina', 'azitromicina', 'ceftriaxona-grave', 'salbutamol', 'paracetamol', 'dipirona'],
     steps: [
-      'Contar a frequência respiratória e ver tiragem, gemido, batimento de asa nasal e saturação. O protocolo do PS usa CURB-65, que é escore de adulto.',
+      'Contar a frequência respiratória e ver tiragem, gemido, batimento de asa nasal e saturação. A gravidade na criança sai do exame, da saturação e da idade.',
       'Ambiente: criança toxemiada, hipoxêmica, que não aceita líquido ou com idade muito baixa precisa de internação e avaliação de sepse.',
-      'Ambulatorial típica, via oral ok: amoxicilina 50 mg/kg/dia, a mesma da calculadora. Macrolídeo se suspeita de atípico, sobretudo no escolar.',
+      'Ambulatorial típica, via oral ok: amoxicilina 50 mg/kg/dia, máx. 3 g/dia, a mesma da calculadora. Macrolídeo se suspeita de atípico, sobretudo no escolar.',
       'Grave ou sem via oral: ceftriaxona. A calculadora usa 50 mg/kg/dia; pneumonia grave e meningite podem pedir 100 mg/kg/dia — seguir o serviço.',
       'Sibilância associada: ver asma. Lactente chiando no primeiro episódio: ver bronquiolite, que não se trata como pneumonia de rotina.'
     ],
-    note: 'Não copiar as doses adultas de amoxicilina-clavulanato, levofloxacino e ceftriaxona do texto de pneumonia do Pronto-socorro.'
+    note: 'Na criança, amoxicilina 50 mg/kg/dia e ceftriaxona pela tabela de doses. O protocolo de pneumonia do Pronto-socorro fica para a investigação.'
   },
   {
     id: 'asma-crise',
@@ -1580,7 +1585,7 @@ const PED_CONDITIONS = [
       'Salbutamol: abaixo de 15 kg, 2,5 mg; demais, 0,15 mg/kg, máx. 5 mg — mesma regra da calculadora.',
       'Moderada ou grave: associar ipratrópio nas primeiras doses.',
       'Corticoide: prednisolona 1 mg/kg, máx. 60 mg, igual à calculadora. Prednisona comprimido usa a mesma dose em mg. Se não aceitar via oral, hidrocortisona.',
-      'Sem resposta: o fluxo de asma grave inclui sulfato de magnésio. O texto adulto do PS não substitui esse fluxo.'
+      'Sem resposta: o fluxo de asma grave inclui sulfato de magnésio 25–50 mg/kg, máx. 2 g.'
     ],
     note: 'Reutiliza a emergência de asma e o protocolo de asma do Pronto-socorro.'
   },
@@ -1627,11 +1632,10 @@ const PED_CONDITIONS = [
     steps: [
       'Lactente e pré-escolar: febre, irritabilidade ou vômitos, muitas vezes sem queixa urinária. Escolar: disúria e polaciúria.',
       'Urina por jato médio se já controla esfíncter; sondagem ou punção se não controla. Não atrasar antibiótico na criança toxemiada.',
-      'O protocolo de cistite do PS é de mulher adulta: nitrofurantoína 100 mg e fosfomicina 3 g não são a dose pediátrica.',
-      'ITU baixa em criança maior, sem febre: nitrofurantoína por peso, se a função renal permitir, ou cefalexina. Pielonefrite: ver a ficha de ITU alta.',
+      'ITU baixa em criança maior, sem febre: nitrofurantoína 1,5 mg/kg/dose 6/6 h, máx. 100 mg, se a função renal permitir, ou cefalexina por peso. Pielonefrite: ver a ficha de ITU alta.',
       'Menor de 2–3 meses com ITU febril: investigar e internar conforme o protocolo local. Febre no lactente jovem está na emergência correspondente.'
     ],
-    note: 'Reutiliza o alerta do PS de excluir pielonefrite. As doses adultas daquele texto ficam de fora da prescrição pediátrica.'
+    note: 'Reutiliza o alerta de excluir pielonefrite. A dose da criança é a dose por kg desta ficha.'
   },
   {
     id: 'pielonefrite',
@@ -1648,7 +1652,7 @@ const PED_CONDITIONS = [
       'Nitrofurantoína não alcança o rim. Gentamicina só com função renal e nível, e não como esquema de recém-nascido desta tabela.',
       'Má formação, ITU de repetição ou falha em 48 h: imagem e seguimento.'
     ],
-    note: 'O protocolo de pielonefrite do Pronto-socorro traz a investigação. Usar dose pediátrica, não a ceftriaxona 1 g fixa do texto adulto.'
+    note: 'O protocolo de pielonefrite do Pronto-socorro traz a investigação. Na criança, ceftriaxona segue a tabela de doses.'
   },
   {
     id: 'diarreia',
@@ -1664,9 +1668,9 @@ const PED_CONDITIONS = [
       'Soro de reidratação oral é o tratamento. Manter alimentação.',
       'Zinco: 10 mg/dia até 6 meses e 20 mg/dia de 6 meses a 5 anos, por 10–14 dias, junto com o soro.',
       'Ondansetrona se vômitos e idade compatível com a calculadora, para facilitar a via oral.',
-      'O PS cita racecadotril 100 mg, ciprofloxacino e sulfametoxazol em dose adulta. Na criança, antibiótico só em disenteria grave ou indicação específica, com dose pediátrica. Evitar loperamida.'
+      'Antibiótico só em disenteria grave ou indicação específica, com dose pediátrica. Evitar loperamida, sobretudo abaixo de 2 anos.'
     ],
-    note: 'Hidratação reutiliza o fluxo pediátrico e a calculadora. O texto de diarreia do PS é sobretudo adulto.'
+    note: 'Hidratação reutiliza o fluxo pediátrico e a calculadora. Zinco e soro são o tratamento da criança.'
   },
   {
     id: 'vomitos',
@@ -1684,7 +1688,7 @@ const PED_CONDITIONS = [
       'Bromoprida é contraindicada abaixo de 1 ano e pode causar reação extrapiramidal. Metoclopramida também pede cautela na criança.',
       'Sem aceitar líquido ou com sinais de choque: acesso e plano de hidratação, não só antiemético.'
     ],
-    note: 'O protocolo de vômitos do Pronto-socorro ajuda no diagnóstico diferencial. Doses adultas de antiemético não entram na criança.'
+    note: 'O protocolo de vômitos do Pronto-socorro ajuda no diagnóstico diferencial. O antiemético da criança é a dose por kg.'
   },
   {
     id: 'constipacao',
@@ -1700,7 +1704,7 @@ const PED_CONDITIONS = [
       'Desimpactação e manutenção seguem o protocolo do serviço. Aumentar líquido e fibra quando a idade permitir.',
       'Escopolamina só se cólica, na dose da bula por faixa etária. Não trata a constipação.'
     ],
-    note: 'Reutiliza o protocolo de constipação do Pronto-socorro, que inclui doses adultas de laxante — conferir a apresentação pediátrica local.'
+    note: 'Reutiliza o protocolo de constipação do Pronto-socorro. O laxante da criança segue a apresentação pediátrica e o peso.'
   },
   {
     id: 'parasitoses',
@@ -1712,25 +1716,25 @@ const PED_CONDITIONS = [
     doses: ['albendazol', 'mebendazol', 'metronidazol', 'secnidazol'],
     steps: [
       'Oxiúro: prurido anal noturno. Helminto comum: albendazol em dose única; mebendazol é alternativa. Repetir oxiúro em 14 dias.',
-      'Giardíase no PS pediátrico: metronidazol 15 mg/kg/dia dividido 8/8 h por 5 dias. A linha de metronidazol da tabela mostra também a dose de anaeróbio, que é maior — na giardíase, usar o esquema do PS.',
+      'Giardíase: metronidazol 15 mg/kg/dia dividido 8/8 h por 5 dias. Na tabela, essa linha aparece separada da dose de anaeróbio e da amebíase.',
       'Secnidazol 30 mg/kg em dose única é alternativa prática para giárdia, se a apresentação pediátrica estiver disponível.',
-      'Amebíase: o PS traz metronidazol adulto. Na criança, calcular por kg e seguir o tempo do protocolo, não a cápsula de 750 mg.',
+      'Amebíase intestinal na criança: metronidazol 35–50 mg/kg/dia dividido 8/8 h por 7–10 dias, máx. 750 mg/dose. Depois, amebicida luminal conforme o serviço.',
       'Diarreia com desidratação: primeiro hidratar. Contactantes em parasitose contagiosa.'
     ],
-    note: 'Reutiliza o protocolo de parasitoses do Pronto-socorro. Onde o texto só traz dose adulta, a dose da criança está na aba Doses / kg.'
+    note: 'Reutiliza o protocolo de parasitoses do Pronto-socorro. A dose da criança está na aba Doses / kg.'
   },
   {
     id: 'candidiase-oral',
     icon: '🔬',
     name: 'Candidíase oral',
     aliases: ['sapinho', 'candidiase', 'moniliase'],
-    summary: 'Placas brancas que não saem à raspagem leve. Nistatina por faixa etária, não a colher adulta.',
+    summary: 'Placas brancas que não saem à raspagem leve. Nistatina por faixa etária.',
     psId: 'candidiase',
     doses: ['nistatina'],
     steps: [
       'Placas brancas na mucosa, comuns após antibiótico ou em lactente. Diferenciar de resto de leite, que sai com facilidade.',
       'Nistatina 100.000 UI/mL: cerca de 1 mL no recém-nascido, 2 mL no lactente e 4–6 mL na criança maior, 4×/dia. Pincelar e manter alguns dias depois de sumir a placa.',
-      'O PS cita 4–6 mL de gargarejo, volume da criança maior ou do adulto que já gargareja.',
+      '4–6 mL é o volume da criança maior que já consegue manter o líquido na boca.',
       'Recusa alimentar, lesão extensa ou imunossupressão: reavaliar. Candidíase vaginal e fluconazol do PS são outros contextos.'
     ],
     note: 'Reutiliza o protocolo de candidíase do Pronto-socorro apenas para a forma oral da criança.'
@@ -1746,10 +1750,10 @@ const PED_CONDITIONS = [
     steps: [
       'Viral: aquosa, muitas vezes com resfriado. Bacteriana: secreção purulenta. Alérgica: prurido e os dois olhos.',
       'Higiene, compressa e lavagem. Colírio conforme o protocolo do PS, se o serviço indicar.',
-      'Alérgica com rinite: loratadina por peso se a idade permitir. O PS cita loratadina 10 mg, dose de criança maior ou adulto.',
+      'Alérgica com rinite: loratadina 5 mg se menos de 30 kg e 10 mg se 30 kg ou mais, a partir de 2 anos.',
       'Recém-nascido com secreção: oftalmia neonatal, avaliação imediata. Dor, fotofobia, trauma ou lente de contato: não tratar como conjuntivite comum.'
     ],
-    note: 'O protocolo de conjuntivite do Pronto-socorro diferencia as formas. Esta ficha não repete o colírio adulto.'
+    note: 'O protocolo de conjuntivite do Pronto-socorro diferencia as formas. O anti-histamínico da criança é a dose por peso.'
   },
   {
     id: 'rinite',
@@ -1761,7 +1765,7 @@ const PED_CONDITIONS = [
     doses: ['loratadina', 'desloratadina'],
     steps: [
       'Espirros em salva, prurido e coriza clara, sem febre. Lavagem com soro fisiológico.',
-      'Loratadina ou desloratadina pela faixa de peso e idade. O PS cita 10 mg e 5 mg, que são doses de criança maior ou adulto.',
+      'Loratadina: 5 mg se menos de 30 kg e 10 mg se 30 kg ou mais, a partir de 2 anos. Desloratadina pela faixa etária da tabela.',
       'Moderada ou persistente: corticoide nasal, como no protocolo do PS, respeitando a idade da apresentação.',
       'Febre, dor facial persistente ou secreção unilateral fétida: rever o diagnóstico.'
     ],
@@ -1778,10 +1782,10 @@ const PED_CONDITIONS = [
     steps: [
       'Resfriado: coriza e tosse, febre baixa ou ausente. Gripe: febre, mialgia e prostração mais intensas.',
       'Antitérmico por peso. Ibuprofeno só a partir de 6 meses. Não usar ácido acetilsalicílico.',
-      'Oseltamivir se influenza suspeita ou confirmada e início precoce, ou doença grave. A dose por faixa de peso está na tabela; o PS resume abaixo de 15 kg como 3 mg/kg, que vale sobretudo no lactente — conferir a faixa.',
+      'Oseltamivir se influenza suspeita ou confirmada e início precoce, ou doença grave. A partir de 12 meses: até 15 kg, 30 mg; acima de 15 kg até 23 kg, 45 mg; acima de 23 kg até 40 kg, 60 mg; acima de 40 kg, 75 mg. De 1 a 8 meses: 3 mg/kg. De 9 a 11 meses: 3,5 mg/kg.',
       'Dispneia, saturação baixa, recusa de líquidos ou piora depois de melhora: reavaliar pneumonia e desidratação.'
     ],
-    note: 'Reutiliza o protocolo de gripe do Pronto-socorro. A dose adulta de oseltamivir 75 mg só vale acima de 40 kg.'
+    note: 'Reutiliza o protocolo de gripe do Pronto-socorro. Oseltamivir 75 mg só entra acima de 40 kg.'
   },
   {
     id: 'dengue',
@@ -1860,7 +1864,7 @@ const PED_CONDITIONS = [
       'Ver se a criança aceita líquido. Desidratação é o motivo mais comum de retorno.',
       'Analgesia por peso antes de oferecer líquido frio. Ibuprofeno a partir de 6 meses.',
       'Gengivoestomatite herpética: gengiva muito inflamada e vesículas. Aciclovir oral se início precoce e quadro importante, na dose por kg.',
-      'Lesão só de um lado, toxemia ou incapacidade de engolir saliva: reavaliar. O protocolo de afta do PS inclui adulto.'
+      'Lesão só de um lado, toxemia ou incapacidade de engolir saliva: reavaliar. Analgésico e aciclovir pela dose por kg.'
     ],
     note: 'Reutiliza o protocolo de afta e estomatite do Pronto-socorro.'
   },

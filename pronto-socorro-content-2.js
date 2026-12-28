@@ -709,7 +709,7 @@ const PS_CONTENT_2 = {
     <ul class="ps-med-options">
       <li><strong>1ª linha:</strong> permetrina 5% creme — pescoço aos pés · 8–12 h · repetir em 7 dias (Elimite®).</li>
       <li><strong>Alternativa:</strong> ivermectina 200 mcg/kg VO dose única — repetir em 7–14 dias (Revectina®) se crostosa ou falha tópica.</li>
-      <li><strong>Alérgico / contraindicação:</strong> gestante/lactante ou &lt; 15 kg → enxofre 6–10% pomada noturna · 3 noites consecutivas; prurido — hidroxizina 25 mg VO à noite ou dexclorfeniramina 2 mg 8/8 h.</li>
+      <li><strong>Alérgico / contraindicação:</strong> gestante/lactante ou &lt; 15 kg → enxofre 6–10% pomada noturna · 3 noites consecutivas; prurido no adulto — hidroxizina 25 mg VO à noite ou dexclorfeniramina 2 mg 8/8 h; na criança — hidroxizina 0,5 mg/kg (máx. 25 mg) ou dexclorfeniramina 0,05 mg/kg (máx. 2 mg).</li>
     </ul>
     <h4>Prescrições de pronto-socorro</h4>
     <ol class="emerg-steps">
@@ -717,7 +717,7 @@ const PS_CONTENT_2 = {
       <li><strong>Tratamento tópico (1ª linha):</strong> permetrina 5% creme — aplicar pescoço aos pés (incluir couro cabeludo em lactentes) · 8–12 h · repetir em 7 dias (Elimite®).</li>
       <li><strong>Alternativa tópica:</strong> enxofre 6–10% pomada noturna · 3 noites consecutivas (gestantes/lactantes — opção segura).</li>
       <li><strong>Escabiose norueguesa/crostosa ou falha tópica:</strong> ivermectina 200 mcg/kg VO dose única — repetir em 7–14 dias (Revectina®).</li>
-      <li><strong>Anti-histamínico</strong> para prurido: hidroxizina 25 mg VO à noite ou dexclorfeniramina 2 mg 8/8 h.</li>
+      <li><strong>Anti-histamínico</strong> para prurido: adulto, hidroxizina 25 mg VO à noite ou dexclorfeniramina 2 mg 8/8 h; criança, hidroxizina 0,5 mg/kg (máx. 25 mg) ou dexclorfeniramina 0,05 mg/kg (máx. 2 mg).</li>
       <li><strong>Corticóide tópico baixa potência</strong> 3–5 dias se dermatite eczematizada secundária.</li>
       <li><strong>Tratar contactantes</strong> simultaneamente (mesmo esquema) — mesmo assintomáticos.</li>
     </ol>

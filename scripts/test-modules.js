@@ -384,9 +384,24 @@ try {
     } else fail('UI · Pediatria doses', doseHtml.slice(0, 220) || 'vazio');
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'escabiose');
     const condHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Escabiose/.test(condHtml) && /Permetrina/.test(condHtml) && /data-ped-open-ps="escabiose"/.test(condHtml)) {
-      pass('UI · Pediatria doenças', 'escabiose com dose e protocolo');
-    } else fail('UI · Pediatria doenças', condHtml.slice(0, 180) || 'vazio');
+    if (/Escabiose/.test(condHtml) && /Permetrina/.test(condHtml) && /0,5 mg\/kg/.test(condHtml) && /0,05 mg\/kg/.test(condHtml) && !/doses adultas/.test(condHtml) && /data-ped-open-ps="escabiose"/.test(condHtml)) {
+      pass('UI · Pediatria doenças', 'escabiose com anti-histamínico pediátrico');
+    } else fail('UI · Pediatria doenças', condHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'faringoamigdalite');
+    const faringeHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/máx\. 3 g\/dia/.test(faringeHtml) && /até 30 kg/i.test(faringeHtml) && /600\.000 UI/.test(faringeHtml) && !/1 g\/dia/.test(faringeHtml) && !/27 kg/.test(faringeHtml) && !/AIDPI/.test(faringeHtml)) {
+      pass('UI · Pediatria faringite', 'amoxicilina 3 g/dia e benzatina no corte de 30 kg');
+    } else fail('UI · Pediatria faringite', faringeHtml.slice(0, 240) || 'vazio');
+    hubPeso.value = '30';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const benz30Html = document.querySelector('[data-ped-drug="benzilpenicilina-benzatina"]')?.textContent || '';
+    hubPeso.value = '30.1';
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const benz31Html = document.querySelector('[data-ped-drug="benzilpenicilina-benzatina"]')?.textContent || '';
+    hubPeso.value = '12';
+    if (/600\.000/.test(benz30Html) && /1\.200\.000/.test(benz31Html)) {
+      pass('UI · Pediatria benzatina', '30 kg fica em 600.000 UI');
+    } else fail('UI · Pediatria benzatina', benz30Html.slice(0, 120) + ' / ' + benz31Html.slice(0, 120));
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas');
     const listHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
     if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml)) {

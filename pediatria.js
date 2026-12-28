@@ -57,7 +57,7 @@ function pedHubPatientLine () {
   if (Number.isFinite(peso) && typeof broselowZoneFromWeight === 'function') {
     const zone = broselowZoneFromWeight(peso);
     if (zone) extra += '<span class="ped-hub-chip">Broselow ' + zone.label + ' (' + zone.kgRange + ' kg)</span>';
-    else if (peso > 36) extra += '<span class="ped-hub-chip">≥ 36–40 kg: conferir se já cabe dose adulta</span>';
+    else if (peso > 36) extra += '<span class="ped-hub-chip">Acima de 36 kg: conferir o teto da dose pediátrica</span>';
   }
   return '<div class="ped-hub-patient">' + parts.join(' · ') + extra + '</div>';
 }
@@ -189,7 +189,7 @@ function pedHubRenderConditions () {
         <h4>Doses por peso</h4>
         <div class="ped-hub-dose-links">${pedHubConditionDoseButtons(item, peso) || '<span class="muted">Sem fármaco específico nesta ficha.</span>'}</div>
         <div class="ped-hub-condition-actions">${actions.join('')}</div>
-        <p class="emerg-note">${item.note || ''} O texto do Pronto-socorro pode trazer dose adulta; na criança, use a dose por kg.</p>`;
+        <p class="emerg-note">${item.note || ''} Nesta aba, a dose da criança é a dose por kg.</p>`;
     }
   }
   const filter = (pedHubConditionFilter || '').toLowerCase().trim();

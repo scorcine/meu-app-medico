@@ -152,7 +152,7 @@ const PS_CONTENT_1 = {
         </li>
         <li><strong>Adjuvantes (após epinefrina)</strong> — anti-H1:
           <ul class="ps-med-options">
-            <li><strong>1ª linha:</strong> difenidramina 25–50 mg IV/IM ou dexclorfeniramina 5 mg IV</li>
+            <li><strong>1ª linha:</strong> adulto, difenidramina 25–50 mg IV/IM ou dexclorfeniramina 5 mg IV; criança, dexclorfeniramina 0,05 mg/kg VO (máx. 2 mg) depois da adrenalina</li>
             <li><strong>Alternativa / resistência:</strong> prometazina 25 mg IM (cautela sedação)</li>
           </ul>
           Corticoide:
@@ -256,25 +256,25 @@ const PS_CONTENT_1 = {
         <li><strong>Teste rápido estreptocócico ou cultura de orofaringe</strong> — tratar se positivo ou alta suspeita clínica (exsudato + linfonodos + ausência de tosse).</li>
         <li><strong>Antibiótico</strong> — completar 10 dias mesmo com melhora em 48 h:
           <ul class="ps-med-options">
-            <li><strong>1ª linha:</strong> amoxicilina 500 mg VO 8/8 h × 10 dias (adulto) ou 50 mg/kg/dia VO (máx. 1 g/dia) pediátrico</li>
-            <li><strong>Alternativa / resistência:</strong> amoxicilina-clavulanato 875/125 mg VO 12/12 h × 10 dias; ou penicilina benzatina 1,2 milhões UI IM dose única (se adesão oral duvidosa)</li>
-            <li><strong>Alérgico à penicilina:</strong> azitromicina 500 mg VO 1×/dia × 5 dias ou clindamicina 300 mg VO 6/6 h × 10 dias</li>
-            <li><strong>Refratário / grave:</strong> ceftriaxona 1 g IV 24 h × 3–5 dias + clindamicina 600 mg IV 8/8 h se falha ou abscesso</li>
+            <li><strong>1ª linha:</strong> amoxicilina 500 mg VO 8/8 h × 10 dias (adulto) ou 50 mg/kg/dia VO (máx. 3 g/dia) pediátrico, igual à calculadora e à otite</li>
+            <li><strong>Alternativa / resistência:</strong> amoxicilina-clavulanato 875/125 mg VO 12/12 h × 10 dias; ou penicilina benzatina IM dose única (se adesão oral duvidosa): adulto 1,2 milhão UI; criança até 30 kg, inclusive, 600.000 UI; acima de 30 kg, 1.200.000 UI</li>
+            <li><strong>Alérgico à penicilina:</strong> adulto, azitromicina 500 mg VO 1×/dia × 5 dias ou clindamicina 300 mg VO 6/6 h × 10 dias; criança, azitromicina 10 mg/kg no dia 1 e 5 mg/kg/dia nos dias 2–5 (máx. 500 mg) ou clindamicina 10 mg/kg/dose 8/8 h (máx. 600 mg/dose)</li>
+            <li><strong>Refratário / grave:</strong> adulto, ceftriaxona 1 g IV 24 h × 3–5 dias + clindamicina 600 mg IV 8/8 h se falha ou abscesso; criança, ceftriaxona e clindamicina pelas doses por kg</li>
           </ul>
         </li>
         <li><strong>Sintomáticos</strong> — analgesia e suporte:
           <ul class="ps-med-options">
-            <li><strong>1ª linha:</strong> dipirona 1 g VO 6/6 h ou paracetamol 750 mg VO 6/6 h</li>
-            <li><strong>Alternativa / resistência:</strong> ibuprofeno 400 mg VO 8/8 h (adulto; cautela pediátrica) ou naproxeno 250 mg VO 12/12 h</li>
-            <li><strong>Refratário / grave:</strong> tramadol 50 mg VO 6/6 h se odinofagia incapacitante; gargarejo com água morna e sal</li>
+            <li><strong>1ª linha:</strong> adulto, dipirona 1 g VO 6/6 h ou paracetamol 750 mg VO 6/6 h; criança, dipirona 10–15 mg/kg ou paracetamol 15 mg/kg</li>
+            <li><strong>Alternativa / resistência:</strong> adulto, ibuprofeno 400 mg VO 8/8 h ou naproxeno 250 mg VO 12/12 h; criança a partir de 6 meses, ibuprofeno 10 mg/kg</li>
+            <li><strong>Refratário / grave:</strong> adulto, tramadol 50 mg VO 6/6 h se odinofagia incapacitante; criança, manter analgesia por peso. Gargarejo com água morna e sal se a criança já conseguir</li>
           </ul>
         </li>
         <li><strong>Abscesso peritonsilar</strong> — punção/derivação + otorrino/urgência cirúrgica:
           <ul class="ps-med-options">
-            <li><strong>1ª linha:</strong> clindamicina 600 mg IV 8/8 h</li>
-            <li><strong>Alternativa / resistência:</strong> amoxicilina-clavulanato 875/125 mg VO 12/12 h se estável após drenagem</li>
-            <li><strong>Alérgico à penicilina:</strong> clindamicina 600 mg IV 8/8 h + metronidazol 500 mg IV 8/8 h</li>
-            <li><strong>Refratário / grave:</strong> ceftriaxona 1 g IV 12/12 h + clindamicina 600 mg IV 8/8 h + internação</li>
+            <li><strong>1ª linha:</strong> adulto, clindamicina 600 mg IV 8/8 h; criança, clindamicina 10 mg/kg/dose 8/8 h (máx. 600 mg/dose)</li>
+            <li><strong>Alternativa / resistência:</strong> adulto, amoxicilina-clavulanato 875/125 mg VO 12/12 h se estável após drenagem; criança, amoxicilina-clavulanato 45 mg/kg/dia do componente amoxicilina</li>
+            <li><strong>Alérgico à penicilina:</strong> adulto, clindamicina 600 mg IV 8/8 h + metronidazol 500 mg IV 8/8 h; criança, clindamicina 10 mg/kg/dose e metronidazol 10 mg/kg/dose</li>
+            <li><strong>Refratário / grave:</strong> adulto, ceftriaxona 1 g IV 12/12 h + clindamicina 600 mg IV 8/8 h + internação; criança, ceftriaxona e clindamicina por kg + internação</li>
           </ul>
         </li>
       </ol>
