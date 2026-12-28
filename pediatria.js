@@ -101,19 +101,28 @@ function pedHubRenderTreatmentOptions () {
   const visible = ids.filter(id => typeof pedRxDrugVisible !== 'function' || pedRxDrugVisible(id, idade, peso));
   const hidden = ids.filter(id => visible.indexOf(id) === -1);
   const complaint = typeof pedRxMatchComplaint === 'function' ? pedRxMatchComplaint(queixa) : null;
+  const matchedId = complaint && complaint.id ? String(complaint.id) : '';
+  const specificCard = matchedId.startsWith('cond:') || matchedId.startsWith('emerg:');
   const conditionIds = (complaint && complaint.conditions || []).filter(cid => {
+    if (specificCard) return true;
     return typeof pedRxConditionFitsAge !== 'function' || pedRxConditionFitsAge(cid, idade);
   });
   const condLinks = conditionIds.map(cid => {
-    const item = typeof PED_CONDITIONS !== 'undefined' ? PED_CONDITIONS.find(c => c.id === cid) : null;
-    if (!item) return '';
-    return '<button type="button" class="ped-hub-dose-link" data-ped-cond="' + item.id + '">' + item.name + '</button>';
+    const found = pedHubFindAssessmentItem(cid);
+    if (!found) return '';
+    if (found.kind === 'emerg') {
+      return '<button type="button" class="ped-hub-dose-link" data-ped-open-hub-emerg="' + found.item.id + '">' + found.item.name + '</button>';
+    }
+    return '<button type="button" class="ped-hub-dose-link" data-ped-cond="' + found.item.id + '">' + found.item.name + '</button>';
   }).join('');
   const assessment = pedHubRenderComplaintAssessment(complaint, idade, conditionIds);
   if (!visible.length) {
+    const noDrug = assessment
+      ? '<p class="muted">Esta avaliação não indica medicamento de rotina nesta idade. A conduta está nos cartões acima.</p>'
+      : '<p class="muted">Nenhuma opção de tratamento para esta queixa nesta idade. Tente o nome do medicamento ou abra Doenças.</p>';
     return pedHubRenderComplaintChips()
       + assessment
-      + '<p class="muted">Nenhuma opção de tratamento para esta queixa nesta idade. Tente o nome do medicamento ou abra Doenças.</p>'
+      + noDrug
       + (hidden.length ? '<p class="ped-calc-warn">Fora da faixa etária: ' + hidden.join(', ') + '.</p>' : '');
   }
   return `
@@ -126,22 +135,47 @@ function pedHubRenderTreatmentOptions () {
     ${condLinks ? '<h4>Fichas da queixa</h4><div class="ped-hub-dose-links">' + condLinks + '</div>' : ''}`;
 }
 
+function pedHubFindAssessmentItem (id) {
+  if (typeof PED_CONDITIONS !== 'undefined') {
+    const condition = PED_CONDITIONS.find(item => item.id === id);
+    if (condition) return { kind: 'cond', item: condition };
+  }
+  if (typeof PED_EMERGENCIES !== 'undefined') {
+    const emergency = PED_EMERGENCIES.find(item => item.id === id);
+    if (emergency) return { kind: 'emerg', item: emergency };
+  }
+  return null;
+}
+
 function pedHubRenderComplaintAssessment (complaint, idade, conditionIds) {
-  if (!complaint || typeof PED_CONDITIONS === 'undefined') return '';
-  const items = (conditionIds || []).map(cid => PED_CONDITIONS.find(c => c.id === cid)).filter(Boolean);
-  if (!items.length) return '';
+  if (!complaint) return '';
+  const found = (conditionIds || []).map(pedHubFindAssessmentItem).filter(Boolean);
+  if (!found.length) return '';
   const idadeTxt = idade != null && typeof pedFmtAge === 'function' ? pedFmtAge(idade) : '';
   return `
     <section class="ped-hub-assessment">
       <h3>Avaliação: ${pedRxEsc(complaint.label)}</h3>
       <p class="muted">${idadeTxt ? 'Conduta para ' + idadeTxt + '. ' : ''}A queixa digitada abre a avaliação desta idade e as prescrições que cabem nela, com uma quantidade por apresentação.</p>
-      ${items.map(item => `
+      ${found.map(entry => {
+        const item = entry.item;
+        if (entry.kind === 'emerg') {
+          const conduct = typeof pedEmergencyHtml === 'function' ? pedEmergencyHtml(item) : ('<p>' + (item.summary || '') + '</p>');
+          return `
+            <article class="ped-hub-assessment-card">
+              <h4>${item.icon || ''} ${item.name}</h4>
+              <p>${item.summary || ''}</p>
+              <div class="emerg-content ped-hub-emerg-content">${conduct}</div>
+              <button type="button" class="ped-hub-dose-link" data-ped-open-hub-emerg="${item.id}">Abrir emergência de ${item.name}</button>
+            </article>`;
+        }
+        return `
         <article class="ped-hub-assessment-card">
           <h4>${item.icon || ''} ${item.name}</h4>
           <p>${item.summary}</p>
           <ol class="emerg-steps">${(item.steps || []).map(step => '<li>' + step + '</li>').join('')}</ol>
           <button type="button" class="ped-hub-dose-link" data-ped-cond="${item.id}">Abrir ficha de ${item.name}</button>
-        </article>`).join('')}
+        </article>`;
+      }).join('')}
     </section>`;
 }
 
