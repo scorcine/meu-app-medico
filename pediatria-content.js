@@ -1,7 +1,7 @@
 /* Pediatria — conteúdo de plantão (doses reutilizam calculadora e guia existentes) */
 
 const PED_HUB_TABS = [
-  { id: 'inicio', label: 'Visão geral' },
+  { id: 'inicio', label: 'Atendimento' },
   { id: 'emergencias', label: 'Emergências' },
   { id: 'doencas', label: 'Doenças' },
   { id: 'doses', label: 'Doses / kg' },
@@ -410,19 +410,22 @@ const PED_IV_ORAL_DRUGS = [
     id: 'paracetamol',
     name: 'Paracetamol',
     group: 'sintomatico',
-    routes: ['VO', 'VR'],
-    doseLabel: '15 mg/kg',
-    maxLabel: '750 mg/dose na calculadora · 60 mg/kg/dia',
-    concLabel: '32 mg/mL · gotas 200 mg/mL',
-    freq: '6/6 h',
+    routes: ['VO', 'EV'],
+    doseLabel: '10–15 mg/kg',
+    maxLabel: '5 doses/dia · cerca de 50–75 mg/kg/dia · máx. 1.000 mg/dose acima de 12 anos',
+    concLabel: '100 mg/mL · 32 mg/mL · gotas 200 mg/mL · Pratium 140 mg/mL',
+    freq: '4–6 h',
     source: 'common',
     commonId: 'paracetamol',
-    prep: 'Reutilizar as apresentações da calculadora (suspensão, gotas, comprimido).',
+    prep: 'Bula: 10–15 mg/kg/dose. Suspensão bebê 100 mg/mL, suspensão criança 32 mg/mL, gotas 200 mg/mL (1 gota/kg, máx. 35) e Pratium 140 mg/mL. Comprimido só acima de 12 anos.',
     calc (peso) {
-      const found = pedCommonMedDose(peso, 'paracetamol');
-      const mg = found ? found.calc.dose : Math.min(15 * peso, 750);
-      const drops = Math.max(1, Math.round(mg / 13));
-      return { doseText: pedHubFmt(mg, 0) + ' mg', volumeText: pedHubFmt(mg / 32, 1) + ' mL da suspensão 32 mg/mL · ' + drops + ' gotas (200 mg/mL, ≈ 13 mg/gota)' };
+      const mgLow = 10 * peso;
+      const mg = 15 * peso;
+      const drops = Math.min(35, Math.max(1, Math.round(peso)));
+      return {
+        doseText: pedHubFmt(mgLow, 0) + '–' + pedHubFmt(mg, 0) + ' mg',
+        volumeText: pedHubFmt(mg / 100, 1) + ' mL da suspensão 100 mg/mL · ' + pedHubFmt(mg / 32, 1) + ' mL da 32 mg/mL · ' + drops + ' gotas (200 mg/mL ou Pratium, 1 gota/kg)'
+      };
     }
   },
   {
@@ -432,7 +435,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '10 mg/kg',
     maxLabel: '400 mg/dose · 40 mg/kg/dia',
-    concLabel: '20 mg/mL (100 mg/5 mL)',
+    concLabel: '20 mg/mL · 30 mg/mL · gotas 50 mg/mL · gotas 100 mg/mL',
     freq: '6/8 h',
     source: 'common',
     commonId: 'ibuprofeno',
@@ -440,7 +443,9 @@ const PED_IV_ORAL_DRUGS = [
     calc (peso) {
       const found = pedCommonMedDose(peso, 'ibuprofeno');
       const mg = found ? found.calc.dose : Math.min(10 * peso, 400);
-      return { doseText: pedHubFmt(mg, 0) + ' mg', volumeText: pedHubFmt(mg / 20, 1) + ' mL (20 mg/mL)' };
+      const drops50 = Math.min(40, Math.max(1, Math.round(peso)));
+      const drops100 = Math.min(20, Math.max(1, Math.round(peso)));
+      return { doseText: pedHubFmt(mg, 0) + ' mg', volumeText: pedHubFmt(mg / 20, 1) + ' mL (20 mg/mL) · ' + pedHubFmt(mg / 30, 1) + ' mL (30 mg/mL) · ' + drops50 + '–' + Math.min(40, drops50 * 2) + ' gotas 50 mg/mL · ' + drops100 + ' gotas 100 mg/mL' };
     }
   },
   {
@@ -450,7 +455,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '50 mg/kg/dia',
     maxLabel: '3.000 mg/dia',
-    concLabel: '50 mg/mL ou 25 mg/mL',
+    concLabel: '25 mg/mL · 50 mg/mL · 80 mg/mL · 100 mg/mL',
     freq: '8/8 h',
     source: 'common',
     commonId: 'amoxicilina',
@@ -469,7 +474,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '45 mg/kg/dia (amoxicilina)',
     maxLabel: '3.000 mg/dia',
-    concLabel: '~50 mg/mL de amoxicilina (400+57 mg/5 mL)',
+    concLabel: '40 mg/mL · 50 mg/mL · 80 mg/mL de amoxicilina',
     freq: '12/12 h',
     source: 'common',
     commonId: 'amox_clav',
@@ -507,11 +512,11 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '50 mg/kg/dia',
     maxLabel: '3.000 mg/dia',
-    concLabel: '50 mg/mL (250 mg/5 mL)',
+    concLabel: '50 mg/mL (250 mg/5 mL) · 100 mg/mL (500 mg/5 mL)',
     freq: '6/6 h',
     source: 'common',
     commonId: 'cefalexina',
-    prep: 'Mesma posologia da calculadora.',
+    prep: 'Mesma posologia da calculadora. Keflex 500 mg/5 mL é 100 mg/mL — não usar o volume da 250 mg/5 mL.',
     calc (peso) {
       const found = pedCommonMedDose(peso, 'cefalexina');
       const daily = found ? found.calc.dose : Math.min(50 * peso, 3000);
@@ -526,7 +531,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '1 mg/kg (faixa 1–2 mg/kg/dia)',
     maxLabel: '60 mg',
-    concLabel: '3 mg/mL',
+    concLabel: '1 mg/mL · 3 mg/mL · gotas 11 mg/mL',
     freq: '12/24 h',
     source: 'common',
     commonId: 'prednisolona',
@@ -1045,7 +1050,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO', 'EV', 'IM'],
     doseLabel: '1,25 mg/kg/dose',
     maxLabel: '50 mg/dose',
-    concLabel: 'gotas conforme apresentação · EV/IM 50 mg/mL',
+    concLabel: 'gotas 25 mg/mL · EV/IM 50 mg/mL',
     freq: '6/8 h',
     source: 'hub',
     prep: 'Náusea e vômito. Sedação. Confirmar gotas/mL do frasco local antes de converter.',
@@ -1085,7 +1090,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '10 mg/dia até 6 meses · 20 mg/dia de 6 meses a 5 anos',
     maxLabel: '20 mg/dia',
-    concLabel: 'solução conforme apresentação local',
+    concLabel: '4 mg/mL de zinco elementar',
     freq: '1×/dia por 10–14 dias',
     source: 'hub',
     prep: 'Ministério da Saúde, junto com SRO. Não substitui hidratação. Acima de 5 anos não é rotina do plano de diarreia.',
@@ -1253,7 +1258,7 @@ const PED_IV_ORAL_DRUGS = [
     routes: ['VO'],
     doseLabel: '3 mg/kg/dia de ferro elementar',
     maxLabel: 'adolescente: 65 mg/dia',
-    concLabel: 'gotas: conferir mg/mL de ferro elementar',
+    concLabel: '25 mg/mL de ferro elementar · gotas conforme o frasco',
     freq: '1 vez ao dia',
     source: 'hub',
     prep: 'AAP 2026: criança, sulfato ferroso 3 mg/kg/dia de ferro elementar, uma vez ao dia. Adolescente: 65 mg/dia. Longe do leite. Reavaliar hemoglobina. A gota muda com a concentração do frasco.',
@@ -3268,7 +3273,7 @@ function pedEmergencyHtml (item) {
 
 function pedSearchCatalog () {
   const items = [
-    { id: 'hub', title: 'Pediatria — atendimento', tab: 'inicio', keywords: 'pediatria crianca pediatrico plantao pediatrico aba pediatria' },
+    { id: 'hub', title: 'Pediatria — atendimento', tab: 'inicio', keywords: 'pediatria crianca pediatrico plantao pediatrico aba pediatria febre queixa peso idade paracetamol' },
     { id: 'doses', title: 'Doses pediátricas por kg', tab: 'doses', keywords: 'dose por kg mg kg endovenosa oral pediatrica' },
     { id: 'calc', title: 'Calculadora pediátrica', tab: 'calculadora', keywords: 'calculadora pediatrica peso idade' },
     { id: 'sinais', title: 'Sinais vitais e peso pediátrico', tab: 'sinais', keywords: 'sinais vitais frequencia cardiaca peso estimado broselow holliday' },
@@ -3296,9 +3301,9 @@ function pedSearchCatalog () {
     items.push({
       id: 'dose-' + drug.id,
       title: 'Dose pediátrica — ' + drug.name,
-      tab: 'doses',
+      tab: 'inicio',
       drugId: drug.id,
-      keywords: drug.name + ' ' + drug.doseLabel + ' ' + (drug.routes || []).join(' ') + ' mg kg pediatria'
+      keywords: drug.name + ' ' + drug.doseLabel + ' ' + (drug.concLabel || '') + ' ' + (drug.routes || []).join(' ') + ' mg kg pediatria apresentacao gotas suspensao xarope comprimido febre'
     });
   });
   return items;
