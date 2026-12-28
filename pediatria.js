@@ -65,7 +65,7 @@ function pedHubPatientLine () {
 function pedHubRenderHome () {
   const cards = [
     { tab: 'emergencias', icon: '🚨', title: 'Emergências', desc: 'PCR, choque, anafilaxia, convulsão, asma, crupe, bronquiolite, via aérea.' },
-    { tab: 'doencas', icon: '🩺', title: 'Doenças comuns', desc: 'Alergia, otite, escabiose e as outras condições frequentes do plantão.' },
+    { tab: 'doencas', icon: '🩺', title: 'Doenças comuns', desc: 'Alergia, otite, escabiose, meningite, cetoacidose e as outras condições do plantão.' },
     { tab: 'doses', icon: '💊', title: 'Doses por kg', desc: 'Antibióticos, sintomáticos, via oral e endovenosa, máximo e preparo.' },
     { tab: 'calculadora', icon: '🧮', title: 'Calculadora', desc: 'A mesma calculadora pediátrica: medicamentos, mg/kg, hidratação e emergência.' },
     { tab: 'sinais', icon: '❤️', title: 'Sinais e peso', desc: 'Faixas de FC/FR/PA, hipotensão e estimativa de peso pela idade.' }

@@ -404,9 +404,29 @@ try {
     } else fail('UI · Pediatria benzatina', benz30Html.slice(0, 120) + ' / ' + benz31Html.slice(0, 120));
     if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas');
     const listHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
-    if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml)) {
-      pass('UI · Pediatria lista', 'alergia, otite e escabiose');
+    if (/Alergia e urticária/.test(listHtml) && /Otite média aguda/.test(listHtml) && /Escabiose/.test(listHtml) && /Meningite bacteriana/.test(listHtml) && /Cetoacidose diabética/.test(listHtml) && /Escorpionismo/.test(listHtml) && /Coqueluche/.test(listHtml) && /Acidente por aranha/.test(listHtml) && /Leptospirose/.test(listHtml) && /Estenose hipertrófica de piloro/.test(listHtml)) {
+      pass('UI · Pediatria lista', 'alergia, otite, escabiose e condições novas');
     } else fail('UI · Pediatria lista', listHtml.slice(0, 180) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'meningite');
+    const meningiteHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/100 mg\/kg\/dia/.test(meningiteHtml) && /0,15 mg\/kg/.test(meningiteHtml) && /Ceftriaxona — meningite · 600 mg\/dose/.test(meningiteHtml) && /1,8 mg/.test(meningiteHtml) && !/Dexametasona — crupe/.test(meningiteHtml) && !/mg\/dia \(calculadora\)/.test(meningiteHtml)) {
+      pass('UI · Pediatria meningite', 'ceftriaxona 100 mg/kg/dia e dexametasona 0,15 mg/kg');
+    } else fail('UI · Pediatria meningite', meningiteHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'escorpionismo');
+    const escorpHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/3 frascos/.test(escorpHtml) && /6 frascos/.test(escorpHtml) && /dipirona por peso/.test(escorpHtml)) {
+      pass('UI · Pediatria escorpião', 'soro 3 ou 6 frascos e analgesia por peso');
+    } else fail('UI · Pediatria escorpião', escorpHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doencas', null, 'cad-pediatrica');
+    const cadHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/0,05–0,1 U\/kg\/h/.test(cadHtml) && /Não fazer bolus/.test(cadHtml) && /Insulina regular/.test(cadHtml)) {
+      pass('UI · Pediatria cetoacidose', 'insulina sem bolus');
+    } else fail('UI · Pediatria cetoacidose', cadHtml.slice(0, 220) || 'vazio');
+    if (typeof pedHubShowTab === 'function') pedHubShowTab('doses');
+    const doseNovaHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
+    if (/Cefazolina/.test(doseNovaHtml) && /Macrogol/.test(doseNovaHtml) && /Carvão ativado/.test(doseNovaHtml) && /33 mg\/kg/.test(doseNovaHtml)) {
+      pass('UI · Pediatria doses novas', 'cefazolina, macrogol e carvão');
+    } else fail('UI · Pediatria doses novas', doseNovaHtml.slice(0, 180) || 'vazio');
     if (typeof pedHubShowTab === 'function') pedHubShowTab('emergencias', 'anafilaxia-ped');
     const emergHtml = document.getElementById('ped-hub-body')?.innerHTML || '';
     if (/Adrenalina IM 0,01 mg\/kg/.test(emergHtml)) pass('UI · Pediatria emergência', 'anafilaxia OK');

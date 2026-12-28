@@ -335,7 +335,7 @@ const PED_IV_ORAL_DRUGS = [
   },
   {
     id: 'ceftriaxona-grave',
-    name: 'Ceftriaxona — infecção grave / meningite',
+    name: 'Ceftriaxona — infecção grave',
     group: 'antibiotico',
     routes: ['EV', 'IM'],
     doseLabel: '50 mg/kg (calculadora) · 100 mg/kg se meningite/sepse',
@@ -344,15 +344,30 @@ const PED_IV_ORAL_DRUGS = [
     freq: '1×/dia ou 12/12 h se dose alta',
     source: 'common',
     commonId: 'ceftriaxona',
-    prep: 'A calculadora usa 50 mg/kg/dia (máx. 2 g). Em meningite, muitos protocolos usam 100 mg/kg/dia — confirmar serviço. RN: cautela com hiperbilirrubinemia e cálcio EV.',
+    prep: 'A calculadora usa 50 mg/kg/dia (máx. 2 g). Esta linha não é a da meningite. RN: cautela com hiperbilirrubinemia e cálcio EV.',
     calc (peso) {
       const found = pedCommonMedDose(peso, 'ceftriaxona');
       const daily = found ? found.calc.dose : Math.min(50 * peso, 2000);
-      const mening = Math.min(100 * peso, 4000);
       return {
-        doseText: pedHubFmt(daily, 0) + ' mg/dia (calculadora) · meningite até ' + pedHubFmt(mening, 0) + ' mg/dia',
+        doseText: pedHubFmt(daily, 0) + ' mg/dia',
         volumeText: 'reconstituição institucional'
       };
+    }
+  },
+  {
+    id: 'ceftriaxona-meningite',
+    name: 'Ceftriaxona — meningite',
+    group: 'antibiotico',
+    routes: ['EV', 'IM'],
+    doseLabel: '50 mg/kg/dose · 100 mg/kg/dia',
+    maxLabel: '2.000 mg/dose · 4.000 mg/dia',
+    concLabel: 'reconstituir 1 g conforme bula',
+    freq: '12/12 h',
+    source: 'hub',
+    prep: 'Meningite bacteriana na criança: 50 mg/kg/dose 12/12 h, máx. 2 g/dose e 4 g/dia. Não usar a dose de 50 mg/kg/dia da calculadora. RN: esquema da unidade.',
+    calc (peso) {
+      const dose = Math.min(50 * peso, 2000);
+      return { doseText: pedHubFmt(dose, 0) + ' mg/dose', volumeText: '12/12 h · máx. 4 g/dia · reconstituição institucional' };
     }
   },
   {
@@ -533,11 +548,27 @@ const PED_IV_ORAL_DRUGS = [
     freq: 'dose única (pode repetir 12/12 h)',
     source: 'common',
     commonId: 'dexametasona',
-    prep: 'Ampola 4 mg/mL por VO diluída ou IM. Mesma dose da calculadora.',
+    prep: 'Ampola 4 mg/mL por VO diluída ou IM. Mesma dose da calculadora. Esta linha é a do crupe, 0,6 mg/kg.',
     calc (peso) {
       const found = pedCommonMedDose(peso, 'dexametasona');
       const mg = found ? found.calc.dose : Math.min(0.6 * peso, 16);
       return { doseText: pedHubFmt(mg, 1) + ' mg', volumeText: pedHubFmt(mg / 4, 2) + ' mL (4 mg/mL)' };
+    }
+  },
+  {
+    id: 'dexametasona-meningite',
+    name: 'Dexametasona — meningite',
+    group: 'sintomatico',
+    routes: ['EV'],
+    doseLabel: '0,15 mg/kg/dose',
+    maxLabel: '10 mg/dose · não usar a dose de 0,6 mg/kg do crupe',
+    concLabel: '4 mg/mL',
+    freq: '6/6 h por 2–4 dias',
+    source: 'hub',
+    prep: 'Meningite bacteriana: 0,15 mg/kg/dose 6/6 h, máx. 10 mg/dose, antes ou junto da primeira dose de antibiótico. Não usar a dose de crupe.',
+    calc (peso) {
+      const mg = Math.min(0.15 * peso, 10);
+      return { doseText: pedHubFmt(mg, 1) + ' mg/dose', volumeText: pedHubFmt(mg / 4, 2) + ' mL (4 mg/mL) EV' };
     }
   },
   {
@@ -652,7 +683,7 @@ const PED_IV_ORAL_DRUGS = [
     concLabel: 'reconstituir conforme bula',
     freq: '8/8 h · meningite 6/6 h',
     source: 'hub',
-    prep: '150 mg/kg/dia usual. Meningite: 200 mg/kg/dia. Não é esquema de UTI neonatal.',
+    prep: '150 mg/kg/dia usual. Meningite: 50 mg/kg/dose 6/6 h, 200–300 mg/kg/dia conforme o serviço. Não é esquema de UTI neonatal.',
     calc (peso) {
       const dose = Math.min(50 * peso, 2000);
       return { doseText: pedHubFmt(dose, 0) + ' mg/dose', volumeText: 'reconstituição institucional' };
@@ -1163,6 +1194,217 @@ const PED_IV_ORAL_DRUGS = [
       const mg = 0.2 * peso;
       return { doseText: pedHubFmt(mg, 1) + ' mg', volumeText: 'comprimido 6 mg, arredondar conforme bula' };
     }
+  },
+  {
+    id: 'cefazolina',
+    name: 'Cefazolina',
+    group: 'antibiotico',
+    routes: ['EV'],
+    doseLabel: '33 mg/kg/dose',
+    maxLabel: '2.000 mg/dose',
+    concLabel: 'reconstituir conforme bula',
+    freq: '8/8 h',
+    source: 'hub',
+    prep: 'Celulite e infecção de pele que precisa de via venosa. 33 mg/kg/dose 8/8 h, máx. 2 g/dose. Via oral, quando couber: cefalexina 50 mg/kg/dia, a mesma da calculadora.',
+    calc (peso) {
+      const mg = Math.min(33 * peso, 2000);
+      return { doseText: pedHubFmt(mg, 0) + ' mg/dose', volumeText: 'EV 8/8 h; volume conforme reconstituição' };
+    }
+  },
+  {
+    id: 'lactulose',
+    name: 'Lactulose',
+    group: 'sintomatico',
+    routes: ['VO'],
+    doseLabel: '1–3 mL/kg/dia',
+    maxLabel: '60 mL/dia',
+    concLabel: 'xarope 667 mg/mL',
+    freq: '12/12 h',
+    source: 'hub',
+    prep: 'Constipação quando o polietilenoglicol não estiver disponível. 1–3 mL/kg/dia, máx. 60 mL/dia. Ajustar até fezes pastosas.',
+    calc (peso) {
+      const low = Math.min(1 * peso, 60);
+      const high = Math.min(3 * peso, 60);
+      return { doseText: pedHubFmt(low, 1) + '–' + pedHubFmt(high, 1) + ' mL/dia', volumeText: 'dividir 12/12 h; xarope 667 mg/mL' };
+    }
+  },
+  {
+    id: 'macrogol',
+    name: 'Macrogol (polietilenoglicol)',
+    group: 'sintomatico',
+    routes: ['VO'],
+    doseLabel: 'manutenção 0,4–0,8 g/kg/dia · desimpactação 1–1,5 g/kg/dia',
+    maxLabel: 'desimpactação por até 6 dias',
+    concLabel: 'sachê conforme apresentação',
+    freq: '1–2 vezes ao dia',
+    source: 'hub',
+    prep: 'Laxante de primeira linha na constipação funcional. Manutenção 0,4–0,8 g/kg/dia. Desimpactação 1–1,5 g/kg/dia por até 6 dias.',
+    calc (peso) {
+      return {
+        doseText: 'Manutenção ' + pedHubFmt(0.4 * peso, 1) + '–' + pedHubFmt(0.8 * peso, 1) + ' g/dia · desimpactação ' + pedHubFmt(peso, 1) + '–' + pedHubFmt(1.5 * peso, 1) + ' g/dia',
+        volumeText: 'dissolver o sachê conforme a apresentação'
+      };
+    }
+  },
+  {
+    id: 'sulfato-ferroso',
+    name: 'Sulfato ferroso',
+    group: 'sintomatico',
+    routes: ['VO'],
+    doseLabel: '3 mg/kg/dia de ferro elementar',
+    maxLabel: 'adolescente: 65 mg/dia',
+    concLabel: 'gotas: conferir mg/mL de ferro elementar',
+    freq: '1 vez ao dia',
+    source: 'hub',
+    prep: 'AAP 2026: criança, sulfato ferroso 3 mg/kg/dia de ferro elementar, uma vez ao dia. Adolescente: 65 mg/dia. Longe do leite. Reavaliar hemoglobina. A gota muda com a concentração do frasco.',
+    calc (peso) {
+      const child = 3 * peso;
+      return { doseText: pedHubFmt(child, 0) + ' mg/dia de ferro elementar', volumeText: 'adolescente: 65 mg/dia · converter pela concentração do frasco' };
+    }
+  },
+  {
+    id: 'carvao-ativado',
+    name: 'Carvão ativado',
+    group: 'sintomatico',
+    routes: ['VO', 'SNG'],
+    doseLabel: '1 g/kg',
+    maxLabel: '50 g',
+    concLabel: 'suspensão conforme apresentação',
+    freq: 'dose única se indicado',
+    source: 'hub',
+    prep: 'Só com via aérea protegida, ingestão recente e indicação toxicológica. 1 g/kg até a dose adulta de 50 g. Não usar em corrosivo, hidrocarboneto ou obstrução.',
+    calc (peso) {
+      const g = Math.min(peso, 50);
+      return { doseText: pedHubFmt(g, 0) + ' g', volumeText: '1 g/kg, máx. 50 g; via aérea protegida' };
+    }
+  },
+  {
+    id: 'insulina-regular',
+    name: 'Insulina regular — cetoacidose',
+    group: 'emergencia',
+    routes: ['EV'],
+    doseLabel: '0,05–0,1 U/kg/h',
+    maxLabel: 'sem bolus na criança',
+    concLabel: 'diluição usual 1 U/mL',
+    freq: 'BIC contínua',
+    source: 'hub',
+    prep: 'ISPAD 2022: começar 1 h depois do soro, sem bolus. 0,05 U/kg/h pode ser considerada se pH > 7,15. Não iniciar se potássio baixo.',
+    calc (peso) {
+      return { doseText: pedHubFmt(0.05 * peso, 2) + '–' + pedHubFmt(0.1 * peso, 2) + ' U/h', volumeText: 'BIC; sem bolus de insulina' };
+    }
+  },
+  {
+    id: 'imunoglobulina-iv',
+    name: 'Imunoglobulina EV — Kawasaki',
+    group: 'emergencia',
+    routes: ['EV'],
+    doseLabel: '2 g/kg',
+    maxLabel: 'dose única',
+    concLabel: 'conforme apresentação',
+    freq: 'infusão única',
+    source: 'hub',
+    prep: 'Doença de Kawasaki: 2 g/kg em dose única, junto com ácido acetilsalicílico na fase aguda. Velocidade conforme bula e serviço.',
+    calc (peso) {
+      return { doseText: pedHubFmt(2 * peso, 1) + ' g', volumeText: 'infusão EV única; velocidade conforme bula' };
+    }
+  },
+  {
+    id: 'aas-kawasaki',
+    name: 'Ácido acetilsalicílico — Kawasaki',
+    group: 'sintomatico',
+    routes: ['VO'],
+    doseLabel: '80–100 mg/kg/dia na fase aguda',
+    maxLabel: 'só nesta indicação',
+    concLabel: 'comprimido conforme apresentação',
+    freq: '6/6 h na fase aguda',
+    source: 'hub',
+    prep: 'Usar só na doença de Kawasaki, não para febre comum. Fase aguda 80–100 mg/kg/dia 6/6 h. Depois, 3–5 mg/kg/dia.',
+    calc (peso) {
+      return { doseText: pedHubFmt(80 * peso, 0) + '–' + pedHubFmt(100 * peso, 0) + ' mg/dia', volumeText: 'fase aguda, dividir 6/6 h; depois 3–5 mg/kg/dia' };
+    }
+  },
+  {
+    id: 'mupirocina',
+    name: 'Mupirocina 2%',
+    group: 'sintomatico',
+    routes: ['tópico'],
+    doseLabel: 'camada fina na lesão',
+    maxLabel: '3 vezes ao dia',
+    concLabel: 'pomada 2%',
+    freq: '8/8 h por 5–7 dias',
+    source: 'hub',
+    prep: 'Impetigo com poucas lesões e ferida superficial. Não substitui antibiótico se houver celulite extensa ou febre.',
+    calc () {
+      return { doseText: 'aplicar camada fina', volumeText: '3 vezes ao dia por 5–7 dias' };
+    }
+  },
+  {
+    id: 'hidrocortisona-topica',
+    name: 'Hidrocortisona tópica 1%',
+    group: 'sintomatico',
+    routes: ['tópico'],
+    doseLabel: 'camada fina na área afetada',
+    maxLabel: 'curso curto',
+    concLabel: 'creme 1%',
+    freq: '1–2 vezes ao dia',
+    source: 'hub',
+    prep: 'Dermatite atópica leve em área limitada. Evitar face e uso prolongado sem reavaliação. Não é a hidrocortisona venosa da asma.',
+    calc () {
+      return { doseText: 'aplicar camada fina', volumeText: '1–2 vezes ao dia, curso curto' };
+    }
+  },
+  {
+    id: 'penicilina-leptospirose',
+    name: 'Penicilina G cristalina — leptospirose',
+    group: 'antibiotico',
+    routes: ['EV'],
+    doseLabel: '50.000–100.000 UI/kg/dia',
+    maxLabel: 'não usar a dose de 200.000–400.000 UI/kg da tabela geral',
+    concLabel: 'reconstituir o frasco; concentração final varia',
+    freq: '4–6 tomadas ao dia',
+    source: 'hub',
+    prep: 'Leptospirose hospitalar na criança, Ministério da Saúde: 50.000–100.000 UI/kg/dia EV. Esta linha não é a dose usual nem a de meningite.',
+    calc (peso) {
+      const low = 50000 * peso;
+      const high = 100000 * peso;
+      return { doseText: pedHubFmt(low, 0) + '–' + pedHubFmt(high, 0) + ' UI/dia', volumeText: 'dividir em 4–6 tomadas; diluir conforme reconstituição' };
+    }
+  },
+  {
+    id: 'griseofulvina',
+    name: 'Griseofulvina microsize',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: '20–25 mg/kg/dia',
+    maxLabel: '1.000 mg/dia',
+    concLabel: 'suspensão ou comprimido conforme apresentação',
+    freq: '1 vez ao dia, com alimento gorduroso',
+    source: 'hub',
+    prep: 'Tinha do couro cabeludo: 20–25 mg/kg/dia da forma microsize, máx. 1 g/dia, por pelo menos 6 semanas. A forma ultramicrosize é outra dose.',
+    calc (peso) {
+      const low = Math.min(20 * peso, 1000);
+      const high = Math.min(25 * peso, 1000);
+      return { doseText: pedHubFmt(low, 0) + '–' + pedHubFmt(high, 0) + ' mg/dia', volumeText: '1 vez ao dia, com alimento gorduroso' };
+    }
+  },
+  {
+    id: 'terbinafina',
+    name: 'Terbinafina',
+    group: 'antibiotico',
+    routes: ['VO'],
+    doseLabel: '10–20 kg: 62,5 mg · 20–40 kg: 125 mg · > 40 kg: 250 mg',
+    maxLabel: '250 mg/dia',
+    concLabel: 'comprimido 250 mg',
+    freq: '1 vez ao dia',
+    source: 'hub',
+    prep: 'Tinha do couro cabeludo por Trichophyton. Abaixo de 10 kg, confirmar com dermatologia. Tinha de pele costuma ser só tópica.',
+    calc (peso) {
+      let mg = 250;
+      if (peso < 10) return { doseText: 'abaixo de 10 kg: confirmar dose', volumeText: 'comprimido 250 mg' };
+      if (peso < 20) mg = 62.5;
+      else if (peso <= 40) mg = 125;
+      return { doseText: pedHubFmt(mg, 1) + ' mg/dia', volumeText: 'comprimido 250 mg, fracionar conforme a faixa' };
+    }
   }
 ];
 
@@ -1511,7 +1753,7 @@ const PED_CONDITIONS = [
     aliases: ['impetigo', 'crosta melicerica', 'piodermite'],
     summary: 'Poucas lesões: mupirocina. Extenso ou bolhoso: cefalexina por peso.',
     psId: 'impetigo',
-    doses: ['cefalexina', 'amox-clav', 'clindamicina', 'smx-tmp'],
+    doses: ['mupirocina', 'cefalexina', 'amox-clav', 'clindamicina', 'smx-tmp'],
     steps: [
       'Crostas melicéricas ou bolhas. Comum na infância. Higiene e remoção suave das crostas.',
       'Até cerca de 3 lesões: mupirocina 2% 3×/dia por 5–7 dias, como no PS.',
@@ -1697,12 +1939,12 @@ const PED_CONDITIONS = [
     aliases: ['constipacao', 'intestino preso', 'fecaloma'],
     summary: 'Excluir abdome agudo. Desimpactar se fecaloma e orientar manutenção. Não é quadro de antibiótico.',
     psId: 'constipacao',
-    doses: ['escopolamina'],
+    doses: ['macrogol', 'lactulose', 'escopolamina'],
     steps: [
       'Dor abdominal, fezes endurecidas e escape. Examinar o abdome: defesa, massa ou distensão importante pedem outra hipótese.',
       'Sinais de alarme: vômitos biliosos, sangue, atraso de eliminação de mecônio, déficit neurológico ou falha de crescimento.',
-      'Desimpactação e manutenção seguem o protocolo do serviço. Aumentar líquido e fibra quando a idade permitir.',
-      'Escopolamina só se cólica, na dose da bula por faixa etária. Não trata a constipação.'
+      'Fecaloma: desimpactação com macrogol 1–1,5 g/kg/dia por até 6 dias. Depois, manutenção 0,4–0,8 g/kg/dia.',
+      'Sem macrogol: lactulose 1–3 mL/kg/dia, máx. 60 mL/dia. Escopolamina só se cólica, e não trata a constipação.'
     ],
     note: 'Reutiliza o protocolo de constipação do Pronto-socorro. O laxante da criança segue a apresentação pediátrica e o peso.'
   },
@@ -1885,6 +2127,664 @@ const PED_CONDITIONS = [
       'Orientar a família sobre o que fazer se repetir e quando voltar.'
     ],
     note: 'O tratamento da crise em curso reutiliza a emergência de convulsão e o protocolo de crise do Pronto-socorro.'
+  },
+  {
+    id: 'celulite',
+    icon: '🩹',
+    name: 'Celulite e erisipela',
+    aliases: ['celulite', 'erisipela', 'infeccao de pele'],
+    summary: 'Eritema, calor e dor. Via oral se a criança aceita e está estável. Via venosa se toxemia ou progressão rápida.',
+    psId: 'celulite',
+    doses: ['cefalexina', 'amox-clav', 'cefazolina', 'oxacilina', 'clindamicina', 'smx-tmp', 'dipirona', 'paracetamol'],
+    steps: [
+      'Marcar a borda. Dor desproporcional, bolha, crepitação ou toxemia: pensar em infecção necrotizante e chamar cirurgia.',
+      'Leve, via oral: cefalexina 50 mg/kg/dia, máx. 3 g/dia, a mesma da calculadora. Mordedura ou falha: amoxicilina-clavulanato 45 mg/kg/dia.',
+      'Precisa de veia: cefazolina 33 mg/kg/dose 8/8 h, máx. 2 g/dose, ou oxacilina pela tabela.',
+      'Suspeita de MRSA: sulfametoxazol-trimetoprima pelo trimetoprima. Anafilaxia a penicilina: clindamicina por peso.',
+      'Analgesia por peso. Reavaliar em 24–48 h se a borda avançar.'
+    ],
+    note: 'O protocolo de celulite do Pronto-socorro traz critérios de gravidade. Na criança, o antibiótico é a dose por kg desta ficha.'
+  },
+  {
+    id: 'abscesso-cutaneo',
+    icon: '🩹',
+    name: 'Abscesso de pele',
+    aliases: ['abscesso', 'furunculo', 'colecao'],
+    summary: 'Coleção flutuante. O tratamento principal é a drenagem. Antibiótico se febre, celulite ao redor ou imunossupressão.',
+    psId: 'abscesso-cutaneo',
+    doses: ['cefalexina', 'smx-tmp', 'clindamicina', 'dipirona'],
+    steps: [
+      'Flutuação, calor e dor. Abscesso pequeno e criança bem: drenagem e cuidado local.',
+      'Antibiótico se febre, celulite extensa, face, imunossupressão ou falha da drenagem.',
+      'Cefalexina 50 mg/kg/dia, máx. 3 g/dia. MRSA: sulfametoxazol-trimetoprima ou clindamicina por peso.',
+      'Face, olho ou abscesso profundo: não drenar às cegas no plantão sem avaliação adequada.'
+    ],
+    note: 'Reutiliza o protocolo de abscesso do Pronto-socorro. A dose da criança é a dose por kg.'
+  },
+  {
+    id: 'celulite-periorbitaria',
+    icon: '👁️',
+    name: 'Celulite periorbitária e orbitária',
+    aliases: ['celulite periorbitaria', 'celulite orbitaria', 'olho inchado febre'],
+    summary: 'Pálpebra vermelha e inchada. Dor ao mover o olho, proptose ou visão alterada: celulite orbitária, emergência.',
+    doses: ['amox-clav', 'cefazolina', 'ceftriaxona-grave', 'vancomicina', 'dipirona'],
+    steps: [
+      'Pré-septal: pálpebra inchada, olho que se move sem dor e visão preservada. Orbitária: dor à movimentação, proptose, oftalmoplegia ou queda visual.',
+      'Pré-septal leve, criança maior e bem: amoxicilina-clavulanato 45 mg/kg/dia e retorno precoce.',
+      'Pré-septal com febre, lactente ou dúvida: internar e ceftriaxona ou cefazolina por peso.',
+      'Orbitária: emergência, imagem e antibiótico venoso. Ceftriaxona e, se o serviço cobrir MRSA, vancomicina pela tabela. Oftalmologia.'
+    ],
+    note: 'Não há ficha isolada no Pronto-socorro. A distinção entre pré-septal e orbitária muda a via do antibiótico.'
+  },
+  {
+    id: 'dermatite-atopica',
+    icon: '🧴',
+    name: 'Dermatite atópica',
+    aliases: ['dermatite atopica', 'eczema', 'pele seca'],
+    summary: 'Pele seca e coceira. Hidratante sempre. Corticoide tópico de baixa potência em crise leve. Infecção se crosta e secreção.',
+    doses: ['hidrocortisona-topica', 'hidroxizina', 'loratadina', 'cefalexina'],
+    steps: [
+      'Placas secas, pruriginosas, em face e dobras conforme a idade. Banho curto e hidratante várias vezes ao dia.',
+      'Crise leve: hidrocortisona 1% em camada fina, curso curto. Face e dobra: potência baixa.',
+      'Coceira que impede o sono: hidroxizina 0,5 mg/kg, máx. 25 mg, ou loratadina por peso.',
+      'Crosta melicérica, secreção ou febre: tratar como infecção de pele. Eritrodermia ou falha: dermatologia.'
+    ],
+    note: 'Não há protocolo específico no Pronto-socorro. O anti-histamínico e o antibiótico, se precisar, saem da tabela por kg.'
+  },
+  {
+    id: 'dermatite-fraldas',
+    icon: '🧴',
+    name: 'Dermatite de fraldas',
+    aliases: ['dermatite de fraldas', 'assadura', 'candidiase de fralda'],
+    summary: 'Troca frequente e barreira. Se satélite e dobras: candidíase. Não usar corticoide forte de rotina.',
+    doses: ['nistatina'],
+    steps: [
+      'Irritativa: eritema nas áreas de contato, poupando dobras. Trocar fralda, lavar com água e passar pasta de óxido de zinco ou barreira.',
+      'Candidíase: vermelho vivo, bordas e lesões satélites, acomete dobras. Nistatina tópica a cada troca, alguns dias depois de melhorar.',
+      'Úlcera, febre, bolha ou falha: reavaliar. Corticoide só se o serviço indicar, potência baixa e curso curto.'
+    ],
+    note: 'A nistatina oral da tabela é outra apresentação. Na fralda, usar a forma tópica da bula.'
+  },
+  {
+    id: 'mao-pe-boca',
+    icon: '🫧',
+    name: 'Mão-pé-boca',
+    aliases: ['mao pe boca', 'coxsackie', 'vesicula boca'],
+    summary: 'Febre, aftas e vesículas em mãos e pés. Tratamento de suporte. O risco é a criança parar de beber.',
+    doses: ['paracetamol', 'dipirona', 'ibuprofeno'],
+    steps: [
+      'Febre, recusa alimentar, úlceras na boca e vesículas em mãos, pés ou nádegas.',
+      'Analgesia por peso antes de oferecer líquido. Ibuprofeno a partir de 6 meses.',
+      'Desidratação, sonolência, vômitos persistentes ou sinais neurológicos: reavaliar, não é só virose de pele.',
+      'Orientar higiene das mãos. A maioria melhora em poucos dias.'
+    ],
+    note: 'Não precisa de antibiótico. A dose útil é a do analgésico por kg.'
+  },
+  {
+    id: 'exantema-subito',
+    icon: '🌡️',
+    name: 'Exantema súbito',
+    aliases: ['exantema subito', 'roseola', 'febre que some e mancha'],
+    summary: 'Lactente com febre alta por 3–5 dias e, quando a febre cede, exantema no tronco. Suporte.',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Febre alta em lactente, bom estado geral entre os picos, e depois manchas rosadas no tronco quando a febre desaparece.',
+      'Antitérmico por peso. Convulsão febril pode ocorrer no pico da febre.',
+      'Toxemia, petéquias, rigidez de nuca ou febre que não cede: não fechar como exantema súbito.'
+    ],
+    note: 'O diagnóstico costuma ser retrospectivo. Durante a febre, seguir a ficha de febre sem foco conforme a idade.'
+  },
+  {
+    id: 'escarlatina',
+    icon: '🦠',
+    name: 'Escarlatina',
+    aliases: ['escarlatina', 'lingua em framboesa', 'exantema aspero'],
+    summary: 'Faringite estreptocócica com exantema áspero. O antibiótico é o mesmo da faringite.',
+    psId: 'amigdalite-bacteriana',
+    doses: ['amoxicilina', 'benzilpenicilina-benzatina', 'azitromicina', 'dipirona', 'paracetamol'],
+    steps: [
+      'Febre, odinofagia, língua em framboesa e exantema em lixa, que pode poupar a região ao redor da boca.',
+      'Amoxicilina 50 mg/kg/dia por 10 dias, máx. 3 g/dia, o mesmo teto da calculadora e da otite.',
+      'Adesão duvidosa: benzatina. Até 30 kg, inclusive, 600.000 UI; acima de 30 kg, 1.200.000 UI.',
+      'Alergia: azitromicina por peso. Descamação tardia de mãos e pés pode aparecer depois da melhora.'
+    ],
+    note: 'Mesma regra de antibiótico da faringoamigdalite desta aba.'
+  },
+  {
+    id: 'kawasaki',
+    icon: '❤️',
+    name: 'Doença de Kawasaki',
+    aliases: ['kawasaki', 'febre 5 dias', 'conjuntivite labio rachado'],
+    summary: 'Febre por 5 dias ou mais com conjuntivite, boca, exantema, extremidades ou linfonodo. Imunoglobulina e ácido acetilsalicílico.',
+    doses: ['imunoglobulina-iv', 'aas-kawasaki'],
+    steps: [
+      'Febre ≥ 5 dias e pelo menos 4 critérios: conjuntivite não purulenta, alteração de lábios ou língua, exantema, edema ou descamação de mãos e pés, linfonodo cervical.',
+      'Kawasaki incompleto existe, sobretudo no lactente. Febre prolongada sem foco pede essa hipótese e ecocardiograma.',
+      'Imunoglobulina EV 2 g/kg em dose única. Ácido acetilsalicílico 80–100 mg/kg/dia na fase aguda, só nesta doença.',
+      'Depois da fase aguda: ácido acetilsalicílico 3–5 mg/kg/dia. Não usar ácido acetilsalicílico para febre comum, varicela ou gripe.'
+    ],
+    note: 'Internar e envolver cardiologia pediátrica. A imunoglobulina e o ácido acetilsalicílico desta ficha são só para Kawasaki.'
+  },
+  {
+    id: 'coqueluche',
+    icon: '😮‍💨',
+    name: 'Coqueluche',
+    aliases: ['coqueluche', 'tosse comprida', 'guincho'],
+    summary: 'Tosse em crise, guincho ou vômito depois da tosse. Azitromicina. Lactente pequeno interna.',
+    doses: ['azitromicina', 'claritromicina', 'smx-tmp'],
+    steps: [
+      'Tosse prolongada em acessos, guincho, vômito ou apneia no lactente. Notificar.',
+      'Azitromicina a partir de 6 meses: 10 mg/kg no dia 1, máx. 500 mg, e 5 mg/kg/dia nos dias 2–5, máx. 250 mg, igual à calculadora.',
+      'Menor de 6 meses: azitromicina 10 mg/kg uma vez ao dia por 5 dias. Abaixo de 1 mês, essa é a opção preferida.',
+      'Alternativa a partir de 2 meses: sulfametoxazol-trimetoprima por 14 dias, pelo trimetoprima. Claritromicina 15 mg/kg/dia também é alternativa.',
+      'Lactente com apneia, cianose ou dificuldade para mamar: oxigênio, observação e internação. Tratar contactantes conforme a vigilância.'
+    ],
+    note: 'A linha geral de azitromicina da tabela segue a calculadora. Abaixo de 6 meses, a coqueluche usa 10 mg/kg/dia por 5 dias.'
+  },
+  {
+    id: 'meningite',
+    icon: '🧠',
+    name: 'Meningite bacteriana',
+    aliases: ['meningite', 'rigidez de nuca', 'petequias febre'],
+    summary: 'Febre, toxemia, cefaleia, vômito ou rigidez. Antibiótico o quanto antes. Não atrasar por exame se a criança estiver grave.',
+    psId: 'meningite-bacteriana',
+    doses: ['ceftriaxona-meningite', 'cefotaxima', 'vancomicina', 'ampicilina', 'dexametasona-meningite'],
+    steps: [
+      'Febre, irritabilidade ou rebaixamento, vômitos, cefaleia, fontanela ou rigidez. Petéquias e toxemia: meningococo até prova em contrário.',
+      'Hemocultura se não atrasar o antibiótico. Punção lombar quando a criança estiver estável e sem contraindicação.',
+      'Criança: ceftriaxona 100 mg/kg/dia, em geral 50 mg/kg 12/12 h, máx. 4 g/dia. Cefotaxima é alternativa pela tabela.',
+      'Dexametasona 0,15 mg/kg/dose 6/6 h, antes ou junto da primeira dose. Não usar a dose de 0,6 mg/kg do crupe.',
+      'Vancomicina se pneumococo resistente for preocupação do serviço. Recém-nascido: esquema da unidade, com ampicilina, fora desta tabela de rotina.'
+    ],
+    note: 'O protocolo de meningite do Pronto-socorro é o do adulto nas doses em gramas. Na criança, usar 100 mg/kg/dia de ceftriaxona e dexametasona 0,15 mg/kg.'
+  },
+  {
+    id: 'cad-pediatrica',
+    icon: '🩸',
+    name: 'Cetoacidose diabética',
+    aliases: ['cad', 'cetoacidose', 'diabetes descompensado'],
+    summary: 'Glicemia alta, acidose e cetose. Soro primeiro. Insulina em bomba, sem bolus, e vigiar edema cerebral.',
+    psId: 'cetoacidose-diabetica',
+    doses: ['insulina-regular'],
+    steps: [
+      'Suspeitar se poliúria, perda de peso, vômito, dor abdominal, respiração profunda ou rebaixamento. Confirmar glicemia, gasometria e cetonas.',
+      'Choque: SF 0,9% 20 mL/kg. Sem choque: 10–20 mL/kg em 20–30 min. Depois, repor déficit e manutenção ao longo de 24–48 h.',
+      'Insulina regular 0,05–0,1 U/kg/h, só depois de 1 h de soro e com potássio seguro. Não fazer bolus de insulina na criança.',
+      'Quando a glicemia cair, acrescentar glicose ao soro e manter a insulina até corrigir a acidose. Cefaleia, bradicardia ou piora neurológica: edema cerebral, emergência.',
+      'O protocolo de cetoacidose do Pronto-socorro tem doses adultas de bicarbonato e de insulina com bolus. Nesta criança, seguir esta ficha.'
+    ],
+    note: 'Referência pediátrica: ISPAD. Não copiar o bolus de insulina nem o bicarbonato de rotina do texto adulto.'
+  },
+  {
+    id: 'escorpionismo',
+    icon: '🦂',
+    name: 'Escorpionismo',
+    aliases: ['escorpiao', 'escorpionismo', 'picada de escorpiao'],
+    summary: 'Dor local. Criança, sobretudo abaixo de 7–10 anos, pode evoluir com vômitos, sudorese e choque. Soro se moderado ou grave.',
+    psId: 'escorpionismo',
+    doses: ['dipirona', 'ondansetrona', 'diazepam'],
+    steps: [
+      'Dor intensa no local. Na criança, observar vômitos repetidos, sudorese, agitação, alteração da frequência cardíaca ou da pressão.',
+      'Leve: analgesia por peso e observação. Criança picada: observar 6–12 h, mesmo se o quadro parecer local.',
+      'Moderado: soro antiescorpiônico ou antiaracnídico 3 frascos-ampolas EV. Grave: 6 frascos-ampolas. Não passar de 6.',
+      'Grave: oxigênio, acesso e suporte. Convulsão: diazepam 0,2 mg/kg EV. Soro não substitui o tratamento do choque e do edema pulmonar. Depois do soro, observar no mínimo 24 h.',
+      'Não fazer torniquete, corte ou sucção. O texto do Pronto-socorro cita analgesia adulta; na criança, dipirona por peso.'
+    ],
+    note: 'Número de frascos: Ministério da Saúde, PCDT de acidentes escorpiônicos. A dose é a mesma da gravidade, não por kg.'
+  },
+  {
+    id: 'acidente-ofidico',
+    icon: '🐍',
+    name: 'Acidente ofídico',
+    aliases: ['cobra', 'serpente', 'ofidico', 'jararaca'],
+    summary: 'Identificar o tipo pelo quadro. Soro específico, mesma quantidade da gravidade no adulto e na criança. Não fazer torniquete.',
+    psId: 'acidente-ofidico',
+    doses: ['dipirona', 'paracetamol'],
+    steps: [
+      'Botrópico, o mais comum: dor, edema e às vezes sangramento. Leve 3 ampolas, moderado 6, grave 12 de soro antibotrópico.',
+      'Laquético: quadro local com sangramento ou efeito vagal. Moderado 10 ampolas; grave 20. Crotálico: 5, 10 ou 20 conforme a gravidade neurológica e a urina.',
+      'Elapídico: ptose e fraqueza. Moderado 5 ampolas; grave 10. Leve elapídico observa, sem soro de imediato.',
+      'Soro EV, de uma vez, em ambiente hospitalar. A quantidade não muda pelo fato de ser criança.',
+      'Analgesia por peso. Tempo de coagulação, função renal e urina conforme o tipo. Sem torniquete, corte ou sucção.'
+    ],
+    note: 'Frascos: Ministério da Saúde, PCDT de acidentes ofídicos 2025. O protocolo do Pronto-socorro completa a classificação.'
+  },
+  {
+    id: 'intoxicacao',
+    icon: '☠️',
+    name: 'Intoxicação exógena',
+    aliases: ['intoxicacao', 'ingestao', 'envenenamento', 'remedio ingerido'],
+    summary: 'ABC, glicemia e o que foi ingerido. Carvão só se indicado e com via aérea protegida. Antídoto conforme o agente.',
+    psId: 'intoxicacoes-exogenas',
+    doses: ['carvao-ativado', 'glicose-10', 'diazepam'],
+    steps: [
+      'Via aérea, respiração, circulação e glicemia. Levar a embalagem. Anotar horário e quantidade.',
+      'Carvão ativado 1 g/kg, máx. 50 g, só se a via aérea estiver protegida, a ingestão for recente e o agente adsorver.',
+      'Não usar carvão em corrosivo, hidrocarboneto, álcool, metal ou obstrução. Não provocar vômito.',
+      'Convulsão: diazepam por peso. Contatar o centro de intoxicação para antídoto e tempo de observação.'
+    ],
+    note: 'O protocolo de intoxicações do Pronto-socorro orienta o agente. A dose de carvão da criança está nesta ficha.'
+  },
+  {
+    id: 'apendicite',
+    icon: '🫃',
+    name: 'Apendicite',
+    aliases: ['apendicite', 'dor fossa iliaca', 'dor abdominal migratoria'],
+    summary: 'Dor que migra para a fossa ilíaca direita, anorexia e febre. Cirurgia. Analgesia não atrapalha o diagnóstico.',
+    psId: 'apendicite-aguda',
+    doses: ['dipirona', 'paracetamol', 'ceftriaxona-grave', 'metronidazol', 'ondansetrona'],
+    steps: [
+      'Dor periumbilical que depois localiza à direita, vômito depois da dor, febre baixa e recusa a andar ou a pular.',
+      'Exame seriado. Lactente e pré-escolar perfuram mais e o quadro é menos típico.',
+      'Jejum, acesso, analgesia por peso e avaliação cirúrgica. Ultrassom se a dúvida persistir e o serviço dispuser.',
+      'Se o serviço iniciar antibiótico antes da cirurgia: ceftriaxona e metronidazol pelas doses por kg desta tabela.'
+    ],
+    note: 'Reutiliza o protocolo de apendicite do Pronto-socorro. As doses em gramas daquele texto são adultas; na criança, usar a tabela por kg.'
+  },
+  {
+    id: 'invaginacao',
+    icon: '🌀',
+    name: 'Invaginação intestinal',
+    aliases: ['invaginacao', 'dor em crise lactente', 'geleia de framboesa'],
+    summary: 'Lactente com dor em crise, palidez e vômito. Pode haver fezes em geleia. Ultrassom e redução, não é gastroenterite.',
+    doses: ['glicose-10', 'ondansetrona'],
+    steps: [
+      'Crises de dor com flexão das pernas, palidez e depois a criança fica quieta. Vômitos e, às vezes, sangue com muco.',
+      'Entre as crises o exame pode enganar. Abdome, hidratação e ultrassom.',
+      'Estável: redução pneumática ou hidrostática conforme o serviço. Peritonite, choque ou falha da redução: cirurgia.',
+      'Corrigir desidratação. Não tratar só como virose.'
+    ],
+    note: 'Não há ficha própria no Pronto-socorro. Esta orientação é de plantão pediátrico.'
+  },
+  {
+    id: 'escroto-agudo',
+    icon: '⚠️',
+    name: 'Escroto agudo',
+    aliases: ['escroto agudo', 'torcao testicular', 'dor testicular'],
+    summary: 'Dor testicular súbita é torção até prova em contrário. Cirurgia sem atrasar por exame se a suspeita for alta.',
+    doses: ['dipirona', 'paracetamol'],
+    steps: [
+      'Dor súbita, náusea, testículo elevado ou horizontal, reflexo cremastérico ausente: torção.',
+      'Não esperar ultrassom se a suspeita clínica for alta. O tempo até a cirurgia define a viabilidade.',
+      'Orquiepididimite dói mais aos poucos, com sintomas urinários, e não exclui torção no início.',
+      'Analgesia por peso enquanto prepara a transferência ou a cirurgia. Não liberar para casa com dor aguda sem avaliação.'
+    ],
+    note: 'Não há ficha de escroto agudo no Pronto-socorro. Emergência cirúrgica.'
+  },
+  {
+    id: 'balanopostite',
+    icon: '🩺',
+    name: 'Balanopostite',
+    aliases: ['balanopostite', 'prepucio inchado', 'glande vermelha'],
+    summary: 'Glande e prepúcio vermelhos. Higiene e tratamento local. Febre ou celulite: antibiótico. Não forçar o prepúcio.',
+    psId: 'balanopostite',
+    doses: ['cefalexina', 'dipirona'],
+    steps: [
+      'Higiene com água, sem retrair à força. Secreção e edema do prepúcio.',
+      'Caso leve: cuidado local e retorno. Febre, celulite ou criança toxemiada: cefalexina 50 mg/kg/dia, máx. 3 g/dia.',
+      'Retenção urinária, dor intensa ou suspeita de parafimose: avaliação urgente, não só pomada.'
+    ],
+    note: 'Reutiliza o protocolo de balanopostite do Pronto-socorro. Antibiótico, se indicado, pela dose por kg.'
+  },
+  {
+    id: 'vulvovaginite-infantil',
+    icon: '🩺',
+    name: 'Vulvovaginite infantil',
+    aliases: ['vulvovaginite', 'corrimento menina', 'prurido genital'],
+    summary: 'Corrimento ou coceira na menina. Higiene primeiro. Tratar cândida ou bactéria só se o quadro indicar.',
+    psId: 'vulvovaginites',
+    doses: ['nistatina'],
+    steps: [
+      'Higiene, roupa folgada e evitar sabonete perfumado. Corpo estranho pode causar corrimento fétido ou com sangue.',
+      'Candidíase é menos comum antes da puberdade, salvo antibiótico ou fralda. Nistatina tópica se o quadro for de cândida.',
+      'Suspeita de abuso, secreção purulenta importante ou sangramento: avaliação cuidadosa, sem exame traumático repetido.'
+    ],
+    note: 'O protocolo de vulvovaginites do Pronto-socorro é voltado à adolescente e à adulta. Na menina, higiene e causa específica vêm primeiro.'
+  },
+  {
+    id: 'epistaxe',
+    icon: '🩸',
+    name: 'Epistaxe',
+    aliases: ['epistaxe', 'sangramento nasal', 'nariz sangrando'],
+    summary: 'Compressão da parte mole do nariz por 10–15 min, criança sentada e inclinada para frente. Sangramento posterior ou trauma: emergência.',
+    psId: 'epistaxe',
+    doses: [],
+    steps: [
+      'Sentar, inclinar para frente e comprimir as asas do nariz sem soltar por 10–15 min. Não deitar nem empinar a cabeça.',
+      'Depois de parar, evitar assoar e cutucar. Ressecamento: soro nasal.',
+      'Sangramento que não para, trauma, corpo estranho, palidez ou suspeita de discrasia: observação e investigação.',
+      'Não há dose de rotina. Se precisar de analgesia, usar a tabela por kg.'
+    ],
+    note: 'Reutiliza o protocolo de epistaxe do Pronto-socorro. A manobra é a mesma; o volume de perda pesa mais na criança.'
+  },
+  {
+    id: 'cefaleia',
+    icon: '🤕',
+    name: 'Cefaleia',
+    aliases: ['cefaleia', 'dor de cabeca', 'enxaqueca'],
+    summary: 'A maioria é benigna. Sinais de alarme: febre com rigidez, vômito em jato, piora ao acordar, déficit ou trauma.',
+    psId: 'cefaleias',
+    doses: ['dipirona', 'paracetamol', 'ibuprofeno', 'ondansetrona'],
+    steps: [
+      'Perguntar início, febre, vômito, trauma, visão e alteração de comportamento. Medir pressão.',
+      'Analgesia: dipirona ou paracetamol por peso. Ibuprofeno a partir de 6 meses.',
+      'Enxaqueca com vômito: ondansetrona 0,15 mg/kg, máx. 8 mg, se a idade permitir.',
+      'Rigidez, petéquias, papiledema, crise, déficit focal ou cefaleia progressiva: investigar, não só analgesiar.'
+    ],
+    note: 'O protocolo de cefaleias do Pronto-socorro inclui doses adultas de triptano e AINE. Na criança, analgesia por kg e sinais de alarme.'
+  },
+  {
+    id: 'queimadura',
+    icon: '🔥',
+    name: 'Queimadura',
+    aliases: ['queimadura', 'escaldadura', 'agua quente'],
+    summary: 'Resfriar com água corrente, analgesia por peso e estimar a área. Criança queima mais fundo e desidrata mais rápido.',
+    psId: 'queimaduras',
+    doses: ['dipirona', 'paracetamol', 'ibuprofeno'],
+    steps: [
+      'Afastar a fonte. Água corrente em temperatura ambiente por cerca de 20 min. Não usar gelo, pasta ou manteiga.',
+      'Estimar a área pela palma da criança, que equivale a cerca de 1%. Face, mão, pé, períneo, circular ou via aérea: referência.',
+      'Analgesia por peso. Queimadura extensa: acesso, analgesia venosa e reposição pela regra do serviço. Parkland pediátrico está nas calculadoras.',
+      'Suspeita de maus-tratos se a história não combina com a lesão.'
+    ],
+    note: 'Reutiliza o protocolo de queimaduras do Pronto-socorro e a calculadora de Parkland pediátrico.'
+  },
+  {
+    id: 'mordedura',
+    icon: '🐕',
+    name: 'Mordedura',
+    aliases: ['mordedura', 'mordida de cao', 'mordida de gato'],
+    summary: 'Lavar bem. Amoxicilina-clavulanato se a ferida for de risco. Avaliar raiva e tétano.',
+    psId: 'profilaxia-antirrabica',
+    doses: ['amox-clav', 'dipirona', 'paracetamol'],
+    steps: [
+      'Irrigar com soro ou água em abundância. Não fechar ferida puntiforme de mão ou face sem avaliação.',
+      'Antibiótico se mão, face, ferida profunda, gato, imunossupressão ou atraso no atendimento: amoxicilina-clavulanato 45 mg/kg/dia do componente amoxicilina, a mesma regra da calculadora.',
+      'Raiva: lavagem é a medida mais importante. Profilaxia conforme tipo de exposição, animal e protocolo municipal.',
+      'Tétano conforme carteira vacinal. Analgesia por peso.'
+    ],
+    note: 'A profilaxia antirrábica reutiliza o protocolo do Pronto-socorro. O antibiótico da criança é por kg.'
+  },
+  {
+    id: 'anemia-ferropriva',
+    icon: '🩸',
+    name: 'Anemia ferropriva',
+    aliases: ['anemia', 'ferro', 'palidez'],
+    summary: 'Palidez e cansaço. Confirmar com hemograma. Tratar com ferro e procurar a causa, inclusive parasitose e dieta.',
+    psId: 'anemia-ferropriva',
+    doses: ['sulfato-ferroso', 'albendazol'],
+    steps: [
+      'Palidez, irritabilidade ou cansaço. Hemograma com VCM baixo sugere ferropriva, mas confirmar.',
+      'Ferro elementar 3 mg/kg/dia, uma vez ao dia, longe do leite. Adolescente: 65 mg/dia. A gota depende da concentração do frasco.',
+      'Investigar dieta, perda e parasitose. Albendazol se houver indicação, pela faixa etária da tabela.',
+      'Anemia grave, sopro novo, icterícia ou sangramento: não tratar só como ferropriva ambulatorial.'
+    ],
+    note: 'Reutiliza o protocolo de anemia ferropriva do Pronto-socorro. A dose da criança é ferro elementar por kg.'
+  },
+  {
+    id: 'crise-falciforme',
+    icon: '🩸',
+    name: 'Crise falciforme',
+    aliases: ['falciforme', 'crise vaso oclusiva', 'anemia falciforme'],
+    summary: 'Dor vaso-oclusiva: hidratar, oxigenar se hipoxemia e analgesiar cedo. Febre na criança falciforme é emergência.',
+    psId: 'anemia-falciforme',
+    doses: ['dipirona', 'paracetamol', 'ibuprofeno', 'ceftriaxona-grave'],
+    steps: [
+      'Dor óssea ou abdominal, febre, palidez, icterícia ou falta de ar. Comparar com o basal da criança.',
+      'Hidratar. Oxigênio se saturação baixa, não de rotina se a saturação estiver normal.',
+      'Analgesia precoce por peso. Não atrasar opioide se a dor for intensa; a dose de opioide segue o protocolo do serviço.',
+      'Febre: hemocultura e ceftriaxona, porque a criança falciforme tem risco de infecção grave. Dor torácica ou dessaturação: síndrome torácica aguda.',
+      'Sequestro esplênico: palidez súbita, baço aumentado e choque. Transfusão e emergência.'
+    ],
+    note: 'Reutiliza o protocolo de anemia falciforme do Pronto-socorro. Analgesia simples e ceftriaxona saem da tabela por kg.'
+  },
+  {
+    id: 'corpo-estranho-aereo',
+    icon: '😮',
+    name: 'Corpo estranho em via aérea',
+    aliases: ['engasgo', 'corpo estranho', 'aspiracao'],
+    summary: 'Engasgo súbito, tosse ou sibilância unilateral. Obstrução grave: manobra de desengasgo. Não fazer varredura digital às cegas.',
+    doses: [],
+    steps: [
+      'História de engasgo com amendoim, brinquedo ou alimento. Tosse, estridor ou sibilância de um lado só.',
+      'Criança que tosse e fala: não interferir, observar e encaminhar. Obstrução grave, sem tosse eficaz: manobras de desengasgo conforme a idade.',
+      'Inconsciente: iniciar RCP e olhar a boca antes de ventilar, retirando só o que estiver visível.',
+      'Depois de estabilizar, a retirada é por broncoscopia. Radiografia normal não exclui.'
+    ],
+    note: 'Sem medicamento de rotina. A conduta é via aérea e encaminhamento.'
+  },
+  {
+    id: 'hordeolo',
+    icon: '👁️',
+    name: 'Hordéolo',
+    aliases: ['hordeolo', 'tersol', 'virola'],
+    summary: 'Nódulo doloroso na pálpebra. Compressa morna. Antibiótico tópico se o serviço usar. Não espremer.',
+    psId: 'hordeolo',
+    doses: ['dipirona', 'paracetamol'],
+    steps: [
+      'Compressa morna várias vezes ao dia e higiene da pálpebra. Não espremer.',
+      'Celulite ao redor, febre ou queda visual: reavaliar como infecção mais profunda.',
+      'Analgesia por peso se doer. O colírio ou pomada segue a apresentação do serviço.'
+    ],
+    note: 'Reutiliza o protocolo de hordéolo do Pronto-socorro.'
+  },
+  {
+    id: 'acidente-aranha',
+    icon: '🕷️',
+    name: 'Acidente por aranha',
+    aliases: ['aranha', 'armadeira', 'phoneutria', 'aranha marrom', 'loxosceles', 'aranismo'],
+    summary: 'Armadeira: dor intensa, parecida com escorpião. Marrom: lesão que pode necrosar e, se grave, hemólise. Soro só se moderado ou grave.',
+    doses: ['dipirona', 'paracetamol', 'prednisona'],
+    steps: [
+      'Armadeira (Phoneutria): dor local intensa. Leve: analgesia, sem soro. Moderado: soro antiaracnídico 3 ampolas. Grave: 6 ampolas. Criança pode evoluir com vômito, choque ou edema pulmonar.',
+      'Marrom (Loxosceles): lesão dolorosa que escurece. Leve: sem soro. Moderado: 5 ampolas. Grave, com hemólise: 10 ampolas. Preferir soro antiloxoscélico; o antiaracnídico só se aquele faltar.',
+      'Loxoscelismo moderado ou grave: prednisona 1 mg/kg/dia por 5 dias, junto do soro, conforme o Ministério da Saúde.',
+      'A quantidade de soro não muda por ser criança. Observar. Sem torniquete, corte ou sucção. Analgesia por peso.'
+    ],
+    note: 'Frascos: Ministério da Saúde, Guia de Vigilância de Animais Peçonhentos. Não há ficha isolada de aranha no Pronto-socorro.'
+  },
+  {
+    id: 'corpo-estranho-nasal',
+    icon: '👃',
+    name: 'Corpo estranho nasal',
+    aliases: ['corpo estranho nasal', 'nariz entupido um lado', 'objeto no nariz'],
+    summary: 'Secreção de um lado só, fétida ou com sangue. Retirar se estiver visível e a criança colaborar. Pilha e ímã são urgência.',
+    doses: [],
+    steps: [
+      'Suspeitar se coriza unilateral, odor ou sangramento. Olhar a narina com boa luz.',
+      'Objeto visível, criança quieta: retirada cuidadosa, sem empurrar para trás. Não irrigar matéria orgânica.',
+      'Pilha botão ou ímã: retirada imediata. Objeto que não sai, sangramento ou suspeita de via aérea: otorrino.',
+      'Não há antibiótico de rotina. Depois de retirar, reavaliar se a secreção continuar.'
+    ],
+    note: 'Sem dose de rotina. A conduta é retirada e encaminhamento se não sair.'
+  },
+  {
+    id: 'corpo-estranho-ouvido',
+    icon: '👂',
+    name: 'Corpo estranho no ouvido',
+    aliases: ['corpo estranho ouvido', 'objeto no ouvido', 'inseto no ouvido'],
+    summary: 'Dor, secreção ou diminuição da audição. Inseto vivo: imobilizar. Pilha é urgência. Não irrigar se o tímpano puder estar perfurado.',
+    doses: ['dipirona', 'paracetamol'],
+    steps: [
+      'Dor, plenitude ou secreção. Olhar o conduto antes de qualquer manobra.',
+      'Inseto vivo: imobilizar com óleo mineral ou lidocaína, se o tímpano estiver íntegro, e retirar.',
+      'Pilha botão: retirada imediata. Objeto pontiagudo, criança agitada ou tímpano não visto: otorrino.',
+      'Não irrigar vegetal, pilha ou se houver suspeita de perfuração. Analgesia por peso se doer.'
+    ],
+    note: 'Sem antibiótico de rotina. Otite externa só entra se houver infecção do conduto depois.'
+  },
+  {
+    id: 'corpo-estranho-ocular',
+    icon: '👁️',
+    name: 'Corpo estranho ocular',
+    aliases: ['corpo estranho ocular', 'cisco no olho', 'olho vermelho trauma'],
+    summary: 'Sensação de cisco, lacrimejamento e olho vermelho. Lavar. Não retirar objeto encravado. Queda visual ou trauma penetrante: oftalmologia.',
+    psId: 'corpo-estranho-ocular',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Lavar com soro. Everter a pálpebra se o cisco puder estar ali.',
+      'Não retirar objeto encravado nem usar anestésico para a criança levar para casa.',
+      'Dor intensa, fotofobia, queda visual, pupila irregular ou trauma com objeto em alta velocidade: oftalmologia.',
+      'Analgesia por peso. O colírio segue a apresentação do serviço.'
+    ],
+    note: 'Reutiliza o protocolo de corpo estranho ocular do Pronto-socorro.'
+  },
+  {
+    id: 'hernia-encarcerada',
+    icon: '⚠️',
+    name: 'Hérnia inguinal encarcerada',
+    aliases: ['hernia', 'hernia encarcerada', 'inguinoscrotal'],
+    summary: 'Abaulamento inguinal ou escrotal que não reduz, endurece e dói. Cirurgia. Não insistir na redução se houver sinais de sofrimento.',
+    doses: ['dipirona', 'paracetamol', 'ondansetrona'],
+    steps: [
+      'Choro, vômito e massa inguinal ou escrotal irredutível. No lactente, pode ser o primeiro sinal.',
+      'Sem sofrimento e com pouco tempo: o serviço pode tentar redução delicada. Dor intensa, hiperemia, vômito bilioso ou toxemia: não reduzir, cirurgia.',
+      'Jejum, acesso, analgesia por peso e avaliação cirúrgica. Hérnia redutível e criança bem pode aguardar consulta, com orientação de retorno se encarcerar.',
+      'Menina com massa inguinal: pensar também em ovário herniado.'
+    ],
+    note: 'Não há ficha própria no Pronto-socorro. Emergência cirúrgica se irredutível ou com sofrimento.'
+  },
+  {
+    id: 'estenose-piloro',
+    icon: '🍼',
+    name: 'Estenose hipertrófica de piloro',
+    aliases: ['piloro', 'estenose de piloro', 'vomito em jato lactente'],
+    summary: 'Lactente de 2–8 semanas com vômito em jato depois da mamada e fome. Não é refluxo. Corrigir desidratação e eletrólitos antes da cirurgia.',
+    doses: ['glicose-10'],
+    steps: [
+      'Vômito não bilioso, em jato, lactente faminto, perda de peso. Pode haver peristalse e oliva no epigástrio.',
+      'Desidratação, alcalose hipoclorêmica e potássio baixo. Não operar antes de corrigir o meio interno.',
+      'Jejum, acesso e soro conforme o serviço. Ultrassom confirma. Cirurgia depois da correção.',
+      'Vômito bilioso não é piloro: pensar em obstrução intestinal.'
+    ],
+    note: 'Não há ficha própria no Pronto-socorro. A glicose da tabela entra se houver hipoglicemia.'
+  },
+  {
+    id: 'tinha',
+    icon: '🦶',
+    name: 'Tinha e micoses de pele',
+    aliases: ['tinha', 'tinea', 'micose', 'impetigo de couro', 'tinha do couro'],
+    summary: 'Placa anular na pele: antifúngico tópico. Couro cabeludo ou kerion: precisa de antifúngico oral. Corticoide sozinho piora.',
+    psId: 'tinea',
+    doses: ['griseofulvina', 'terbinafina'],
+    steps: [
+      'Pele: placa circular com borda ativa. Antifúngico tópico por 2–4 semanas. Não usar corticoide isolado.',
+      'Couro cabeludo: falha de cabelo, descamação ou kerion. Tópico não resolve. Griseofulvina microsize 20–25 mg/kg/dia, máx. 1 g/dia.',
+      'Terbinafina por faixa: 10–20 kg, 62,5 mg/dia; 20–40 kg, 125 mg/dia; acima de 40 kg, 250 mg/dia. Preferir griseofulvina se o agente puder ser Microsporum.',
+      'Kerion com febre ou infecção bacteriana: reavaliar. Examinar contactantes e animais.'
+    ],
+    note: 'O protocolo de tinha do Pronto-socorro é o da pele. No couro cabeludo da criança, a dose oral está nesta ficha.'
+  },
+  {
+    id: 'leptospirose',
+    icon: '🦠',
+    name: 'Leptospirose',
+    aliases: ['leptospirose', 'enchente febre', 'rato urina'],
+    summary: 'Febre, cefaleia e mialgia depois de enchente, lama ou esgoto. Amoxicilina se leve. Internar se sinal de alerta.',
+    psId: 'leptospirose',
+    doses: ['amoxicilina', 'penicilina-leptospirose', 'ceftriaxona-meningite', 'paracetamol', 'dipirona'],
+    steps: [
+      'Febre, dor no corpo, panturrilha e exposição a água de enchente, lama ou esgoto nos 30 dias anteriores.',
+      'Sem sinal de alerta: amoxicilina 50 mg/kg/dia, máx. 3 g/dia, a mesma da calculadora, por 5–7 dias. Doxiciclina não se usa abaixo de 9 anos.',
+      'Sinal de alerta: falta de ar, oligúria, sangramento, icterícia, hipotensão ou vômitos frequentes. Internar.',
+      'Hospitalar, Ministério da Saúde: penicilina cristalina 50.000–100.000 UI/kg/dia, não a dose da tabela geral, ou ceftriaxona 80–100 mg/kg/dia. Evitar anti-inflamatório se houver risco de sangramento.'
+    ],
+    note: 'O protocolo de leptospirose do Pronto-socorro traz doses adultas. Na criança, usar as doses por kg desta ficha.'
+  },
+  {
+    id: 'bronquite-aguda',
+    icon: '🫁',
+    name: 'Bronquite aguda',
+    aliases: ['bronquite', 'tosse com chiado', 'traqueobronquite'],
+    summary: 'Tosse depois de resfriado, às vezes com chiado. Na maioria das vezes é viral. Antibiótico só se houver pneumonia ou outro foco bacteriano.',
+    psId: 'bronquite-aguda',
+    doses: ['paracetamol', 'dipirona', 'salbutamol'],
+    steps: [
+      'Tosse, coriza e às vezes chiado, sem toxemia. Auscultar e medir saturação.',
+      'Sem antibiótico de rotina. Antitérmico por peso se houver febre e desconforto.',
+      'Chiado com esforço: salbutamol pela tabela, como na crise de sibilância. Lactente com primeiro episódio: ver bronquiolite.',
+      'Taquipneia, tiragem, saturação baixa ou febre persistente: reavaliar como pneumonia.'
+    ],
+    note: 'Reutiliza o protocolo de bronquite do Pronto-socorro. Xarope antitussígeno não é rotina na criança pequena.'
+  },
+  {
+    id: 'colica-lactente',
+    icon: '👶',
+    name: 'Cólica do lactente',
+    aliases: ['colica', 'colica do lactente', 'choro do bebe'],
+    summary: 'Choro em lactente que mama bem e ganha peso. Examinar antes de chamar de cólica. Não há medicamento de rotina.',
+    doses: [],
+    steps: [
+      'Choro prolongado, em geral no fim do dia, em lactente com exame normal, mamadas e crescimento preservados.',
+      'Excluir febre, hérnia, torção, fissura, trauma e abdome doloroso. Choro com vômito bilioso ou sangue nas fezes não é cólica.',
+      'Orientar colo, ambiente calmo e técnica de mamada. Não indicar anticolinérgico, antiemético ou troca de fórmula de rotina.',
+      'Pouco ganho de peso, sangue nas fezes ou choro inconsolável com exame alterado: reavaliar.'
+    ],
+    note: 'Sem dose de rotina. O valor da ficha é não medicar e não deixar passar outra causa.'
+  },
+  {
+    id: 'chikungunya',
+    icon: '🦟',
+    name: 'Chikungunya',
+    aliases: ['chikungunya', 'febre dor articular', 'arbovirose'],
+    summary: 'Febre alta e dor articular. Hidratar e analgesiar. Não usar anti-inflamatório nem AAS enquanto dengue não for afastada.',
+    psId: 'chikungunya',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Febre súbita, dor e inchaço articular, às vezes exantema. Pensar também em dengue e zika.',
+      'Hidratação e paracetamol ou dipirona por peso. Não usar ibuprofeno, outro anti-inflamatório ou ácido acetilsalicílico até excluir dengue.',
+      'Lactente, dor intensa, sangramento, vômitos ou prostração: observar e reavaliar.',
+      'Dor articular pode durar semanas. Não há antibiótico.'
+    ],
+    note: 'O protocolo de chikungunya do Pronto-socorro traz analgesia adulta. Na criança, a dose é por kg.'
+  },
+  {
+    id: 'abdome-agudo',
+    icon: '🫃',
+    name: 'Abdome agudo',
+    aliases: ['abdome agudo', 'dor abdominal intensa', 'peritonite'],
+    summary: 'Dor abdominal com defesa, vômito bilioso, sangue ou toxemia. Jejum, analgesia e cirurgia. Não tratar como gastroenterite.',
+    psId: 'abdome-agudo',
+    doses: ['dipirona', 'paracetamol', 'ondansetrona'],
+    steps: [
+      'Dor intensa, defesa, distensão, vômito bilioso, sangue nas fezes ou criança que não anda. Lactente pode só estar irritado ou prostrado.',
+      'Pensar em apendicite, invaginação, hérnia encarcerada, torção e, na adolescente, causa ginecológica.',
+      'Jejum, acesso, analgesia por peso. Analgesia não impede o diagnóstico. Cirurgia se houver peritonite ou obstrução.',
+      'Não liberar com vômito bilioso ou dor que piora.'
+    ],
+    note: 'Reutiliza o protocolo de abdome agudo do Pronto-socorro. As doses daquele texto são adultas; na criança, usar a tabela por kg.'
+  },
+  {
+    id: 'insolacao',
+    icon: '☀️',
+    name: 'Insolação e intermação',
+    aliases: ['insolacao', 'intermacao', 'calor extremo', 'crianca no carro'],
+    summary: 'Hipertermia com alteração do sensório depois de calor. Resfriar já. Não é febre infecciosa e antitérmico não trata.',
+    psId: 'insolacao',
+    doses: ['glicose-10', 'diazepam'],
+    steps: [
+      'Temperatura alta, pele quente, confusão, convulsão ou coma depois de sol, exercício ou carro fechado.',
+      'Tirar a roupa, resfriar com água e ventilação, e medir a temperatura de novo. Glicemia.',
+      'Convulsão: diazepam por peso. Acesso e suporte. Não usar antitérmico como tratamento da insolação.',
+      'Criança só cansada, consciente e que melhora com sombra e líquido pode ser exaustão pelo calor, ainda assim observar.'
+    ],
+    note: 'Reutiliza o protocolo de insolação do Pronto-socorro. O resfriamento vem antes de qualquer antitérmico.'
+  },
+  {
+    id: 'trauma-ocular',
+    icon: '👁️',
+    name: 'Trauma ocular',
+    aliases: ['trauma ocular', 'olho roxo', 'pancada no olho'],
+    summary: 'Pancada, corte ou produto químico no olho. Lavar se for química. Queda visual, hifema ou suspeita de perfuração: oftalmologia, sem pressão no globo.',
+    psId: 'trauma-ocular',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Química: lavar já com soro ou água, por pelo menos 20 min, e só depois examinar.',
+      'Não pressionar o olho se houver suspeita de perfuração. Cobrir sem comprimir.',
+      'Hifema, pupila irregular, queda visual, corte palpebral profundo ou diplopia: oftalmologia.',
+      'Analgesia por peso. Trauma com história que não combina pede olhar abuso.'
+    ],
+    note: 'Reutiliza o protocolo de trauma ocular do Pronto-socorro.'
   }
 ];
 
