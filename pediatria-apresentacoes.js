@@ -555,7 +555,11 @@ function pedRxOpenCatalog () {
     ]),
     'metronidazol-pep': pedRxEntryFromDrug('metronidazol-pep', [
       { id: 'metro-pep-40', label: 'Suspensão 40 mg/mL', route: 'VO', kind: 'ml', conc: 40, source: 'Mesma suspensão 40 mg/mL já usada no metronidazol desta aba.' }
-    ])
+    ]),
+    'vitamina-a': pedRxEntryFromDrug('vitamina-a', [
+      { id: 'vita-100', label: 'Cápsula 100.000 UI', route: 'VO', kind: 'faixa', source: 'Cápsula 100.000 UI citada na Nota Técnica 02/2025 do Ministério da Saúde. Não partir a cápsula abaixo de 6 meses.' },
+      { id: 'vita-200', label: 'Cápsula 200.000 UI', route: 'VO', kind: 'faixa', source: 'Cápsula 200.000 UI citada na Nota Técnica 02/2025, para a dose a partir de 12 meses.' }
+    ], { notes: 'A dose do sarampo é por idade, em duas tomadas. Não é mg/kg.' })
   };
 }
 
@@ -795,6 +799,49 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
   const calc = drug && typeof drug.calc === 'function' ? drug.calc(peso) : null;
   const drugName = drug ? drug.name : drugId;
   const freq = drug ? drug.freq : '';
+
+  if (drugId === 'vitamina-a') {
+    if (idadeMeses == null) {
+      out.amountText = 'Informe a idade';
+      out.rxText = 'Vitamina A — a dose do sarampo é por idade, não pelo peso.';
+      return out;
+    }
+    let ui = 200000;
+    let faixa = 'a partir de 12 meses';
+    if (idadeMeses < 6) {
+      ui = 50000;
+      faixa = 'abaixo de 6 meses';
+    } else if (idadeMeses < 12) {
+      ui = 100000;
+      faixa = 'de 6 a 11 meses';
+    }
+    out.bandText = 'Faixa: ' + faixa + '. Repetir a mesma dose no dia seguinte.';
+    out.mgText = ui.toLocaleString('pt-BR') + ' UI';
+    if (idadeMeses < 6) {
+      out.amountText = '50.000 UI — não partir a cápsula';
+      out.rxText = 'Vitamina A — 50.000 UI VO no dia da suspeita e de novo no dia seguinte. Nota Técnica 02/2025: não partir a cápsula abaixo de 6 meses; usar a apresentação que o serviço tiver para essa dose.';
+      return out;
+    }
+    if (form.id === 'vita-200') {
+      if (ui !== 200000) {
+        out.allowed = false;
+        out.amountText = 'Usar a cápsula de 100.000 UI nesta idade';
+        out.rxText = 'Vitamina A — nesta idade a dose é 100.000 UI, não a cápsula de 200.000 UI.';
+        return out;
+      }
+      out.amountText = '1 cápsula';
+      out.rxText = 'Vitamina A cápsula 200.000 UI — 1 cápsula VO no dia da suspeita e 1 cápsula no dia seguinte.';
+      return out;
+    }
+    if (ui === 100000) {
+      out.amountText = '1 cápsula';
+      out.rxText = 'Vitamina A cápsula 100.000 UI — 1 cápsula VO no dia da suspeita e 1 cápsula no dia seguinte.';
+      return out;
+    }
+    out.amountText = '2 cápsulas';
+    out.rxText = 'Vitamina A cápsula 100.000 UI — 2 cápsulas VO no dia da suspeita e 2 cápsulas no dia seguinte, para 200.000 UI.';
+    return out;
+  }
 
   if (drugId === 'nistatina' && calc) {
     out.amountText = calc.doseText || calc.volumeText;
@@ -1166,9 +1213,59 @@ function pedRxConditionFitsAge (conditionId, idadeMeses) {
   return true;
 }
 
+function pedRxGroupComplaint (id, label, conditions, drugs) {
+  return { id: id, label: label, drugs: drugs || [], conditions: conditions };
+}
+
+function pedRxSpecialComplaint (q) {
+  if (q === 'manchas' || q === 'mancha' || q === 'exantema' || q === 'manchas na pele' || q === 'manchas pelo corpo') {
+    return pedRxGroupComplaint('grupo-manchas', 'Manchas e exantemas', [
+      'sarampo', 'rubeola', 'varicela', 'zika', 'dengue', 'chikungunya',
+      'exantema-subito', 'mao-pe-boca', 'escarlatina', 'kawasaki',
+      'henoch-schonlein', 'alergia-urticaria'
+    ]);
+  }
+  if (q === 'desidratacao' || q === 'desidratado' || q === 'crianca desidratada') {
+    return {
+      id: 'emerg:desidratacao-ped',
+      label: 'Desidratação e hidratação',
+      drugs: (PED_RX_EMERGENCY_DOSES['desidratacao-ped'] || []).slice(),
+      conditions: ['desidratacao-ped']
+    };
+  }
+  if (/(^| )(pilha|bateria|caustico|soda caustica|produto de limpeza)( |$)/.test(q) ||
+      q.indexOf('ingestao de corpo estranho') !== -1 ||
+      q.indexOf('corpo estranho digestivo') !== -1 ||
+      q.indexOf('engoliu pilha') !== -1 ||
+      q.indexOf('engoliu corpo estranho') !== -1) {
+    return {
+      id: 'cond:corpo-estranho-digestivo',
+      label: 'Ingestão de corpo estranho, pilha ou cáustico',
+      drugs: ['paracetamol', 'dipirona'],
+      conditions: ['corpo-estranho-digestivo']
+    };
+  }
+  if (q === 'trauma' || q === 'queda' || q === 'caiu' || q === 'trauma pediatrico') {
+    return pedRxGroupComplaint('grupo-trauma', 'Trauma e queda', [
+      'tce-pecarn', 'trauma-ocular', 'pronacao-dolorosa', 'crianca-que-manca'
+    ], ['paracetamol', 'dipirona']);
+  }
+  if (q === 'ictericia' || q === 'pele amarela' || q === 'olho amarelo') {
+    return {
+      id: 'cond:ictericia',
+      label: 'Icterícia fora do período neonatal',
+      drugs: ['paracetamol'],
+      conditions: ['ictericia']
+    };
+  }
+  return null;
+}
+
 function pedRxMatchComplaint (queixa) {
   const q = pedRxNormComplaint(queixa);
   if (!q) return null;
+  const special = pedRxSpecialComplaint(q);
+  if (special) return special;
   let best = null;
   let bestScore = 0;
   PED_RX_COMPLAINTS.forEach(complaint => {

@@ -77,7 +77,7 @@ try {
     'med-apresentacoes-vo.js', 'med-promoted-meta.js', 'pronto-socorro-interactive-drugs.js',
     'pronto-socorro-interactive-data.js', 'pronto-socorro-interactive-core.js',
     'pronto-socorro-content-1.js', 'pronto-socorro-content-2.js', 'pronto-socorro-content-3.js',
-    'pronto-socorro-content-4.js', 'pronto-socorro-content-5.js', 'pronto-socorro.js',
+    'pronto-socorro-content-4.js', 'pronto-socorro-content-5.js', 'pronto-socorro-content-6.js', 'pronto-socorro.js',
     'receituario-data.js', 'receituario-ps-bridge.js'
   ], ['rxGetCatalog']);
   const n = rx.rxGetCatalog ? rx.rxGetCatalog().length : 0;
@@ -90,7 +90,7 @@ try {
 try {
   const ps = runScripts([
     'pronto-socorro-content-1.js', 'pronto-socorro-content-2.js', 'pronto-socorro-content-3.js',
-    'pronto-socorro-content-4.js', 'pronto-socorro-content-5.js', 'pronto-socorro.js'
+    'pronto-socorro-content-4.js', 'pronto-socorro-content-5.js', 'pronto-socorro-content-6.js', 'pronto-socorro.js'
   ], ['PS_CONDITIONS', 'PS_CONTENT']);
   if (ps.PS_CONDITIONS?.length === 107) pass('Pronto-socorro', '107 condições');
   else fail('Pronto-socorro', (ps.PS_CONDITIONS?.length || 0) + ' condições');
@@ -182,7 +182,7 @@ const SCRIPTS = [
   'clinical-pathway-meta.js',
   'tratamento-hospitalar-content-1.js', 'tratamento-hospitalar-content-2.js', 'tratamento-hospitalar.js',
   'pronto-socorro-content-1.js', 'pronto-socorro-content-2.js', 'pronto-socorro-content-3.js',
-  'pronto-socorro-content-4.js', 'pronto-socorro-content-5.js', 'ps-drug-meta-gaps.js', 'med-promoted-meta.js',
+  'pronto-socorro-content-4.js', 'pronto-socorro-content-5.js', 'pronto-socorro-content-6.js', 'ps-drug-meta-gaps.js', 'med-promoted-meta.js',
   'pronto-socorro-interactive-drugs.js', 'pronto-socorro-interactive-data.js',
   'pronto-socorro-interactive-core.js',
   'pronto-socorro.js', 'medicacoes-classes.js', 'medicacoes-data.js', 'medicacoes-rename-loader.js', 'medicacoes.js',

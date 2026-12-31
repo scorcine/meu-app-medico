@@ -19,6 +19,7 @@ const CLINICAL_FILES = [
   'pronto-socorro-content-3.js',
   'pronto-socorro-content-4.js',
   'pronto-socorro-content-5.js',
+  'pronto-socorro-content-6.js',
   'pronto-socorro.js',
   'emergency-guide.js',
   'interpretacao-exame-data.js'

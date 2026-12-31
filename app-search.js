@@ -311,11 +311,20 @@ function medhubSearchScore (item, query) {
   const subtitle = medhubSearchNorm(item.subtitle || '');
   if (title === query) return 120;
   if (title.startsWith(query)) return 100;
-  if (title.includes(query)) return 80;
-  if (subtitle.includes(query)) return 60;
-  if (item.haystack.includes(query)) return 40;
+  const short = query.length < 4;
+  const hayTokens = String(item.haystack || '').split(/\s+/).filter(Boolean);
+  const titleTokens = title.split(/\s+/).filter(Boolean);
+  const has = function (text, token) {
+    if (!short) return text.includes(token);
+    return text.split(/\s+/).some(function (word) { return word === token; });
+  };
+  if (short ? titleTokens.some(function (word) { return word === query; }) : title.includes(query)) return 80;
+  if (has(subtitle, query)) return 60;
+  if (short ? hayTokens.some(function (word) { return word === query; }) : item.haystack.includes(query)) return 40;
   const tokens = query.split(/\s+/).filter(Boolean);
-  if (tokens.length > 1 && tokens.every(function (t) { return item.haystack.includes(t); })) return 35;
+  if (tokens.length > 1 && tokens.every(function (t) {
+    return short || t.length >= 4 ? item.haystack.includes(t) || hayTokens.indexOf(t) !== -1 : hayTokens.indexOf(t) !== -1;
+  })) return 35;
   return 0;
 }
 

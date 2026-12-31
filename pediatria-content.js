@@ -1729,6 +1729,21 @@ const PED_IV_ORAL_DRUGS = [
       const daily = peso < 45 ? Math.min(15 * peso, 2000) : 2000;
       return { doseText: pedHubFmt(daily / 3, 0) + ' mg/dose', volumeText: pedHubFmt(daily, 0) + ' mg/dia, 8/8 h por 7 dias' };
     }
+  },
+  {
+    id: 'vitamina-a',
+    name: 'Vitamina A — sarampo',
+    group: 'sintomatico',
+    routes: ['VO'],
+    doseLabel: 'Por idade, duas doses: no dia da suspeita e no dia seguinte',
+    maxLabel: '200.000 UI por dose a partir de 12 meses',
+    concLabel: 'Cápsula 100.000 UI · cápsula 200.000 UI',
+    freq: '1 vez no dia da suspeita e 1 vez no dia seguinte',
+    source: 'hub',
+    prep: 'Ministério da Saúde: abaixo de 6 meses 50.000 UI; de 6 a 11 meses 100.000 UI; a partir de 12 meses 200.000 UI. Nota Técnica 02/2025: não partir cápsula no menor de 6 meses. A dose não é por kg.',
+    calc (peso) {
+      return { doseText: 'Informe a idade para a dose de vitamina A', volumeText: 'A dose de vitamina A no sarampo é por idade, não por peso.' };
+    }
   }
 ];
 
@@ -1975,7 +1990,7 @@ const PED_CONDITIONS = [
     id: 'alergia-urticaria',
     icon: '🤧',
     name: 'Alergia e urticária',
-    aliases: ['alergia', 'urticaria', 'prurido alergico', 'angioedema'],
+    aliases: ['alergia', 'urticaria', 'prurido alergico', 'angioedema', 'manchas'],
     summary: 'Anti-histamínico por peso. Se via aérea, respiração ou choque, tratar como anafilaxia.',
     psId: 'alergia-anafilaxia',
     doses: ['loratadina', 'desloratadina', 'dexclorfeniramina', 'hidroxizina', 'prednisolona', 'adrenalina-anafilaxia'],
@@ -2224,7 +2239,7 @@ const PED_CONDITIONS = [
     id: 'diarreia',
     icon: '🚽',
     name: 'Diarreia e gastroenterite',
-    aliases: ['diarreia', 'gastroenterite', 'desidratacao', 'sro'],
+    aliases: ['diarreia', 'gastroenterite', 'sro'],
     summary: 'Soro de reidratação e zinco. Antibiótico não é rotina. Classificar desidratação.',
     psId: 'diarreia-gastroenterite',
     emergencyId: 'desidratacao-ped',
@@ -2357,7 +2372,7 @@ const PED_CONDITIONS = [
     id: 'dengue',
     icon: '🦟',
     name: 'Dengue',
-    aliases: ['dengue', 'dor no corpo', 'prova do laco'],
+    aliases: ['dengue', 'dor no corpo', 'prova do laco', 'manchas'],
     summary: 'Hidratação e classificação. Evitar ibuprofeno e ácido acetilsalicílico. Criança descompensa rápido.',
     psId: 'dengue',
     doses: ['paracetamol', 'dipirona'],
@@ -2390,7 +2405,7 @@ const PED_CONDITIONS = [
     id: 'varicela',
     icon: '🫧',
     name: 'Varicela',
-    aliases: ['varicela', 'catapora', 'vesicula'],
+    aliases: ['varicela', 'catapora', 'vesicula', 'manchas'],
     summary: 'Vesículas em vários estágios. Aciclovir se risco ou início precoce. Isolamento.',
     doses: ['aciclovir', 'paracetamol', 'hidroxizina', 'loratadina'],
     steps: [
@@ -2400,7 +2415,7 @@ const PED_CONDITIONS = [
       'Evitar ibuprofeno na varicela, pelo risco de infecção de pele. Não usar ácido acetilsalicílico.',
       'Dispneia, cefaleia intensa, lesão hemorrágica ou toxemia: complicação, avaliar internação e aciclovir venoso.'
     ],
-    note: 'Não há ficha específica de varicela no Pronto-socorro. Herpes-zóster é outro protocolo e não substitui esta orientação.'
+    note: 'A ficha adulta de varicela está no Pronto-socorro. Herpes-zóster é outro protocolo e não substitui esta orientação.'
   },
   {
     id: 'mononucleose',
@@ -2533,7 +2548,7 @@ const PED_CONDITIONS = [
     id: 'mao-pe-boca',
     icon: '🫧',
     name: 'Mão-pé-boca',
-    aliases: ['mao pe boca', 'coxsackie', 'vesicula boca'],
+    aliases: ['mao pe boca', 'coxsackie', 'vesicula boca', 'manchas'],
     summary: 'Febre, aftas e vesículas em mãos e pés. Tratamento de suporte. O risco é a criança parar de beber.',
     doses: ['paracetamol', 'dipirona', 'ibuprofeno'],
     steps: [
@@ -2548,7 +2563,7 @@ const PED_CONDITIONS = [
     id: 'exantema-subito',
     icon: '🌡️',
     name: 'Exantema súbito',
-    aliases: ['exantema subito', 'roseola', 'febre que some e mancha'],
+    aliases: ['exantema subito', 'roseola', 'febre que some e mancha', 'manchas', 'exantema'],
     summary: 'Lactente com febre alta por 3–5 dias e, quando a febre cede, exantema no tronco. Suporte.',
     doses: ['paracetamol', 'dipirona'],
     steps: [
@@ -2562,7 +2577,7 @@ const PED_CONDITIONS = [
     id: 'escarlatina',
     icon: '🦠',
     name: 'Escarlatina',
-    aliases: ['escarlatina', 'lingua em framboesa', 'exantema aspero'],
+    aliases: ['escarlatina', 'lingua em framboesa', 'exantema aspero', 'manchas'],
     summary: 'Faringite estreptocócica com exantema áspero. O antibiótico é o mesmo da faringite.',
     psId: 'amigdalite-bacteriana',
     doses: ['amoxicilina', 'benzilpenicilina-benzatina', 'azitromicina', 'dipirona', 'paracetamol'],
@@ -2578,7 +2593,7 @@ const PED_CONDITIONS = [
     id: 'kawasaki',
     icon: '❤️',
     name: 'Doença de Kawasaki',
-    aliases: ['kawasaki', 'febre 5 dias', 'conjuntivite labio rachado'],
+    aliases: ['kawasaki', 'febre 5 dias', 'conjuntivite labio rachado', 'manchas'],
     summary: 'Febre por 5 dias ou mais com conjuntivite, boca, exantema, extremidades ou linfonodo. Imunoglobulina e ácido acetilsalicílico.',
     doses: ['imunoglobulina-iv', 'aas-kawasaki'],
     steps: [
@@ -2733,7 +2748,7 @@ const PED_CONDITIONS = [
       'Orquiepididimite dói mais aos poucos, com sintomas urinários, e não exclui torção no início.',
       'Analgesia por peso enquanto prepara a transferência ou a cirurgia. Não liberar para casa com dor aguda sem avaliação.'
     ],
-    note: 'Não há ficha de escroto agudo no Pronto-socorro. Emergência cirúrgica.'
+    note: 'A ficha adulta de escroto agudo está no Pronto-socorro. Emergência cirúrgica.'
   },
   {
     id: 'balanopostite',
@@ -2866,7 +2881,7 @@ const PED_CONDITIONS = [
     id: 'corpo-estranho-aereo',
     icon: '😮',
     name: 'Corpo estranho em via aérea',
-    aliases: ['engasgo', 'corpo estranho', 'aspiracao'],
+    aliases: ['engasgo', 'corpo estranho via aerea', 'aspiracao', 'engasgou'],
     summary: 'Engasgo súbito, tosse ou sibilância unilateral. Obstrução grave: manobra de desengasgo. Não fazer varredura digital às cegas.',
     doses: [],
     steps: [
@@ -2905,7 +2920,7 @@ const PED_CONDITIONS = [
       'Loxoscelismo moderado ou grave: prednisona 1 mg/kg/dia por 5 dias, junto do soro, conforme o Ministério da Saúde.',
       'A quantidade de soro não muda por ser criança. Observar. Sem torniquete, corte ou sucção. Analgesia por peso.'
     ],
-    note: 'Frascos: Ministério da Saúde, Guia de Vigilância de Animais Peçonhentos. Não há ficha isolada de aranha no Pronto-socorro.'
+    note: 'Frascos: Ministério da Saúde, Guia de Vigilância de Animais Peçonhentos. A ficha adulta de aranha está no Pronto-socorro.'
   },
   {
     id: 'corpo-estranho-nasal',
@@ -3050,7 +3065,7 @@ const PED_CONDITIONS = [
     id: 'chikungunya',
     icon: '🦟',
     name: 'Chikungunya',
-    aliases: ['chikungunya', 'febre dor articular', 'arbovirose'],
+    aliases: ['chikungunya', 'febre dor articular', 'arbovirose', 'manchas'],
     summary: 'Febre alta e dor articular. Hidratar e analgesiar. Não usar anti-inflamatório nem AAS enquanto dengue não for afastada.',
     psId: 'chikungunya',
     doses: ['paracetamol', 'dipirona'],
@@ -3272,7 +3287,199 @@ const PED_CONDITIONS = [
       'Inchaço que avança, falha ou infecção mais extensa: amoxicilina-clavulanato 45 mg/kg/dia.',
       'Trismo, voz abafada, falta de ar, inchaço abaixo da mandíbula ou toxemia: via aérea, antibiótico venoso e cirurgia bucomaxilofacial.'
     ],
-    note: 'Não há ficha própria no Pronto-socorro. A dose oral, quando indicada, é a da calculadora pediátrica.'
+    note: 'A ficha adulta de abscesso dentário está no Pronto-socorro. A dose oral, quando indicada, é a da calculadora pediátrica.'
+  },
+  {
+    id: 'caxumba',
+    icon: '🦠',
+    name: 'Caxumba',
+    aliases: ['caxumba', 'parotidite', 'papeira', 'parotidite epidemica'],
+    summary: 'Parótida inchada e dolorosa. Suporte, isolamento e notificação. Orquite, vômitos ou sinal neurológico mudam o destino.',
+    doses: ['paracetamol', 'dipirona', 'ibuprofeno'],
+    steps: [
+      'Febre, mal-estar e aumento doloroso da parótida, com a orelha empurrada. Diagnóstico clínico.',
+      'Analgesia por peso. Não há antiviral. Antibiótico só se infecção bacteriana secundária.',
+      'Isolamento por gotículas até 5 dias após o início do aumento da parótida.',
+      'Orquite, dor abdominal com vômitos, cefaleia com rigidez ou surdez: complicação, não alta simples.',
+      'Notificar a vigilância. Ibuprofeno a partir de 6 meses, se a calculadora permitir nesta idade.'
+    ],
+    note: 'Ministério da Saúde, Guia de Vigilância em Saúde — caxumba. A ficha adulta está no Pronto-socorro.'
+  },
+  {
+    id: 'sarampo',
+    icon: '🦠',
+    name: 'Sarampo',
+    aliases: ['sarampo', 'koplik', 'manchas', 'exantema de sarampo'],
+    summary: 'Febre, tosse, coriza, conjuntivite e exantema que começa na face. Isolar, notificar e dar vitamina A pela idade.',
+    doses: ['vitamina-a', 'paracetamol', 'dipirona'],
+    steps: [
+      'Suspeita: febre e exantema, com tosse, coriza ou conjuntivite. Não esperar o exame para isolar.',
+      'Isolamento por aerossol desde a suspeita, até 4 dias após o início do exantema. Notificação imediata.',
+      'Vitamina A (palmitato de retinol) VO no dia da suspeita e no dia seguinte: abaixo de 6 meses 50.000 UI; de 6 a 11 meses 100.000 UI; a partir de 12 meses 200.000 UI. A nota técnica de 2025 pede não partir a cápsula no menor de 6 meses.',
+      'Antitérmico por peso. Não há antiviral. Antibiótico só se infecção secundária.',
+      'Pneumonia, estridor, desidratação ou toxemia: internar.'
+    ],
+    note: 'Doses de vitamina A: Ministério da Saúde, Guia de Vigilância e Nota Técnica 02/2025. A ficha adulta está no Pronto-socorro.'
+  },
+  {
+    id: 'rubeola',
+    icon: '🦠',
+    name: 'Rubéola',
+    aliases: ['rubeola', 'manchas', 'exantema roseo'],
+    summary: 'Exantema róseo e linfonodo atrás da orelha ou na nuca. Isolar e notificar. Gestante no domicílio muda a urgência do contato.',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Febre baixa, exantema que começa na face e adenomegalia retroauricular, occipital ou cervical.',
+      'Suporte e antitérmico por peso. Não há antiviral.',
+      'Isolamento por gotículas até 7 dias após o início do exantema.',
+      'Afastar gestante suscetível. Notificar a vigilância.',
+      'Não vacinar gestante. Contactante gestante: encaminhar ao pré-natal.'
+    ],
+    note: 'Ministério da Saúde, Guia de Vigilância em Saúde — rubéola. A ficha adulta está no Pronto-socorro.'
+  },
+  {
+    id: 'zika',
+    icon: '🦟',
+    name: 'Zika',
+    aliases: ['zika', 'virus zika', 'manchas'],
+    summary: 'Febre baixa, manchas, conjuntivite e dor articular. Sintomático. Não usar anti-inflamatório enquanto dengue não for afastada.',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Febre baixa ou ausente, exantema, conjuntivite não purulenta e artralgia. Diferenciar de dengue e chikungunya.',
+      'Hidratar. Paracetamol ou dipirona por peso. Não usar ibuprofeno nem ácido acetilsalicílico enquanto dengue não estiver afastada.',
+      'Gestante no domicílio ou adolescente gestante: notificar e encaminhar.',
+      'Fraqueza que sobe, sangramento ou prostração: não fechar como zika simples.',
+      'Notificar conforme a vigilância local.'
+    ],
+    note: 'Ministério da Saúde, vigilância de arboviroses. A ficha adulta está no Pronto-socorro.'
+  },
+  {
+    id: 'henoch-schonlein',
+    icon: '🦵',
+    name: 'Púrpura de Henoch-Schönlein',
+    aliases: ['henoch', 'henoch schonlein', 'purpura', 'manchas nas pernas', 'vasculite', 'manchas'],
+    summary: 'Manchas elevadas nas pernas e nádegas, com dor abdominal ou articular. Suporte. Corticoide só na dor abdominal intensa, depois de excluir invaginação.',
+    doses: ['paracetamol', 'dipirona', 'prednisolona'],
+    steps: [
+      'Púrpura palpável em pernas e nádegas, sem plaquetopenia como explicação. Pode haver artrite, dor abdominal e alteração urinária.',
+      'Suporte e analgesia por peso. Pressão, urina e função renal. A maioria melhora sem imunossupressão.',
+      'Dor abdominal intensa ou sangramento digestivo: excluir invaginação antes de corticoide. Prednisolona 1 mg/kg/dia, teto 60 mg, dentro da faixa publicada de 1–2 mg/kg/dia, por 1–2 semanas, só nesse quadro abdominal.',
+      'Não usar corticoide para prevenir nefrite. Hematúria, proteinúria ou hipertensão: seguimento.',
+      'Edema, oligúria, dor testicular ou abdome agudo: internar ou encaminhar.'
+    ],
+    note: 'Corticoide abdominal: SHARE e orientação de nefrite, prednisolona 1–2 mg/kg/dia, máximo 60 mg. A calculadora desta aba aplica 1 mg/kg com teto 60 mg. Não usar o corticoide para prevenir acometimento renal.'
+  },
+  {
+    id: 'corpo-estranho-digestivo',
+    icon: '⚠️',
+    name: 'Ingestão de corpo estranho, pilha ou cáustico',
+    aliases: ['ingestao de corpo estranho', 'corpo estranho digestivo', 'pilha', 'bateria', 'engoliu pilha', 'caustico', 'produto de limpeza', 'soda caustica'],
+    summary: 'O que foi engolido define a urgência. Pilha e cáustico não esperam. Isto não é corpo estranho de via aérea.',
+    doses: ['paracetamol', 'dipirona'],
+    steps: [
+      'Perguntar o objeto, o horário e se há saliva, dor, vômito ou falta de ar. Via aérea primeiro se houver estridor ou engasgo — aí a ficha é a de via aérea.',
+      'Pilha ou bateria: radiografia imediata e retirada urgente se estiver no esôfago. Não dar alimento para “empurrar”.',
+      'Cáustico ou produto de limpeza: não provocar vômito, não dar carvão e não neutralizar. Via aérea, jejum e endoscopia conforme o serviço. Levar a embalagem.',
+      'Moeda ou objeto rombo no esôfago, com sintoma: endoscopia. Objeto pontiagudo, ímãs ou objeto longo: cirurgia ou endoscopia sem atrasar.',
+      'Objeto que já passou ao estômago, criança sem sintoma e objeto pequeno e rombo: observação conforme o serviço. Dor, vômito ou febre: reavaliar.'
+    ],
+    note: 'Conduta de plantão. Não usar a ficha de corpo estranho em via aérea para ingestão. Analgesia, se houver dor e a via oral estiver liberada, sai da tabela por kg.'
+  },
+  {
+    id: 'pronacao-dolorosa',
+    icon: '💪',
+    name: 'Pronação dolorosa',
+    aliases: ['pronacao dolorosa', 'cotovelo de baba', 'puxou o braco', 'nao usa o braco'],
+    summary: 'Criança pequena que deixa de usar o braço depois de um puxão. Sem deformidade e sem queda com trauma direto, a redução costuma resolver na hora.',
+    doses: ['paracetamol', 'dipirona', 'ibuprofeno'],
+    steps: [
+      'História típica: puxão pelo braço, criança de 1 a 4 anos, braço junto ao corpo e recusa a usar a mão. Cotovelo e punho sem deformidade.',
+      'Se houver trauma direto, edema, deformidade ou dor óssea, não reduzir às cegas: radiografia e ortopedia.',
+      'Redução: cotovelo a 90 graus, pressão no rádio proximal e supinação com flexão, ou hiperpronação, conforme a técnica do serviço. O clique e o uso do braço em poucos minutos confirmam.',
+      'Sem melhora: radiografia. Não engessar de rotina a pronação típica que já voltou a usar o braço.',
+      'Analgesia por peso se ainda houver dor. Ibuprofeno a partir de 6 meses.'
+    ],
+    note: 'Conduta de plantão. Sem medicamento específico da redução. A dose útil é a do analgésico por kg, se precisar.'
+  },
+  {
+    id: 'abscesso-periamigdaliano',
+    icon: '🦠',
+    name: 'Abscesso periamigdaliano',
+    aliases: ['abscesso periamigdaliano', 'periamigdaliano', 'voz de batata quente', 'trismo amigdala'],
+    summary: 'Dor de garganta de um lado, voz abafada, úvula desviada e dificuldade para abrir a boca. Drenagem e antibiótico. Falta de ar é emergência.',
+    doses: ['amox-clav', 'amoxicilina', 'dipirona', 'paracetamol'],
+    steps: [
+      'Odinofagia intensa, trismo, voz abafada, úvula desviada e abaulamento de um lado. Diferenciar de amigdalite comum.',
+      'Via aérea: estridor, sialorreia ou criança que não consegue engolir saliva — emergência, não exame demorado.',
+      'Analgesia por peso. Encaminhar para drenagem. Antibiótico não substitui a drenagem.',
+      'Se o serviço iniciar antibiótico oral: amoxicilina-clavulanato 45 mg/kg/dia do componente amoxicilina, a mesma regra da calculadora. Amoxicilina simples segue 50 mg/kg/dia se o serviço usar.',
+      'Toxemia, extensão cervical ou falha: internação e antibiótico venoso.'
+    ],
+    note: 'As doses orais são as já usadas nesta aba para amoxicilina e amoxicilina-clavulanato. Não é abscesso de pele.'
+  },
+  {
+    id: 'crianca-que-manca',
+    icon: '🦵',
+    name: 'Criança que manca',
+    aliases: ['crianca que manca', 'manca', 'nao anda', 'claudicacao', 'dor no quadril', 'nao quer andar'],
+    summary: 'Mancar ou recusar andar. Separar sinovite, trauma e artrite séptica. Febre com quadril doloroso não vai para casa como “dor de crescimento”.',
+    doses: ['paracetamol', 'dipirona', 'ibuprofeno', 'ceftriaxona-grave'],
+    steps: [
+      'Idade, febre, trauma, tempo de evolução e se a criança apoia o pé. Examinar quadril, joelho, tornozelo e coluna. Dor no joelho pode vir do quadril.',
+      'Sem febre, após virose, e ainda apoia: pode ser sinovite transitória, com analgesia por peso e reavaliação. Piora ou febre: rever.',
+      'Febre, recusa a apoiar, quadril em flexão ou criança toxemiada: pensar em artrite séptica ou osteomielite. Não atrasar o encaminhamento.',
+      'Se o serviço iniciar antibiótico antes da drenagem, a ceftriaxona grave desta tabela é a referência por kg. A decisão é hospitalar.',
+      'Trauma com deformidade ou impossibilidade de andar: radiografia. Pronação dolorosa tem ficha própria se o braço é que não se mexe.'
+    ],
+    note: 'Conduta de plantão. Analgesia e, se o hospital iniciar, ceftriaxona saem das doses por kg desta aba. Não é só “dor no quadril” sem exame.'
+  },
+  {
+    id: 'profilaxia-tetano',
+    icon: '💉',
+    name: 'Profilaxia antitetânica',
+    aliases: ['tetano', 'profilaxia antitetanica', 'vacina antitetanica', 'soro antitetanico'],
+    summary: 'Ferida e carteira vacinal. A vacina é 0,5 mL. O soro, quando indicado, é 500 UI, a mesma dose já usada no tratamento hospitalar.',
+    doses: ['dipirona', 'paracetamol'],
+    steps: [
+      'Lavar a ferida e retirar corpo estranho. Mordedura também abre a ficha de mordedura, por causa da raiva.',
+      'Carteira completa e reforço em dia: em geral não precisa reforço. Reforço atrasado: vacina dT/dTpa 0,5 mL IM.',
+      'Ferida tetanígena com vacina incompleta, desconhecida ou sem reforço: soro antitetânico 500 UI IM ou EV, ou imunoglobulina antitetânica humana 250 UI IM, e vacina 0,5 mL no outro braço.',
+      'A dose do soro não muda por ser criança. Conferir o protocolo municipal se a imunoglobulina for a disponível.',
+      'Analgesia da ferida por peso.'
+    ],
+    note: 'Doses de vacina e soro já registradas no tratamento hospitalar de profilaxia antitetânica. A ficha adulta está no Pronto-socorro.'
+  },
+  {
+    id: 'parafimose',
+    icon: '⚠️',
+    name: 'Parafimose',
+    aliases: ['parafimose', 'prepucio preso', 'glande estrangulada'],
+    summary: 'Prepúcio retraído que não volta e aperta a glande. Redução urgente. Não é só balanopostite.',
+    doses: ['dipirona', 'paracetamol'],
+    steps: [
+      'Glande exposta, anel de prepúcio atrás da coroa, edema e dor.',
+      'Analgesia por peso. Comprimir a glande e o edema e trazer o prepúcio para a frente.',
+      'Não forçar se a criança não deixar examinar. Falha, pele escura ou dor que não cede: urologia.',
+      'Depois de reduzida, não retrair de novo sem necessidade.',
+      'Retenção urinária ou febre: reavaliar, não mandar só pomada.'
+    ],
+    note: 'A balanopostite só citava avaliação urgente. Esta ficha abre pelo nome e descreve a redução. A ficha adulta está no Pronto-socorro.'
+  },
+  {
+    id: 'ictericia',
+    icon: '🟡',
+    name: 'Icterícia fora do período neonatal',
+    aliases: ['ictericia', 'pele amarela', 'olho amarelo', 'coluria', 'ictericia na crianca'],
+    summary: 'Olho ou pele amarela depois do período neonatal. Procurar hepatite, hemólise, obstrução e infecção. Recém-nascido usa a ficha neonatal.',
+    doses: ['paracetamol'],
+    steps: [
+      'Confirmar icterícia em esclera, cor da urina e das fezes, febre, dor abdominal, palidez e viagem ou contato.',
+      'Recém-nascido, sobretudo nas primeiras 24 h ou com sucção ruim: ficha de UTI neonatal, não esta.',
+      'Criança maior: hidratação, função hepática, bilirrubinas, hemograma e urina. Dor em hipocôndrio direito com febre sugere via biliar ou hepatite.',
+      'Sonolência, sangramento, vômitos incoercíveis ou abdome agudo: emergência, não alta com antitérmico.',
+      'Evitar medicamento hepatotóxico. Paracetamol só na dose por kg se houver febre ou dor e o fígado não estiver em falência — na dúvida, não medicar e encaminhar.'
+    ],
+    note: 'Conduta de plantão. Não há dose de fototerapia nesta ficha: fototerapia é do recém-nascido e segue o serviço neonatal.'
   },
   {
     id: 'paralisia-bell',

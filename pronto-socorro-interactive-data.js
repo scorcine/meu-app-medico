@@ -1071,6 +1071,106 @@ Object.assign(PS_INTERACTIVE, {
   });
 
 Object.assign(PS_INTERACTIVE, {
+  caxumba: {
+    medications: [
+      { id: 'cax-dip', tier: '1ª linha', label: 'Dipirona 500 mg ou 1 g VO 6/6 h', drugs: [{ id: 'dipirona' }] },
+      { id: 'cax-para', tier: '1ª linha', label: 'Paracetamol 500–750 mg VO 6/6 h', drugs: [{ id: 'paracetamol' }] }
+    ]
+  },
+  varicela: {
+    medications: [
+      { id: 'var-aci', tier: '1ª linha', label: 'Aciclovir 800 mg VO 5 vezes ao dia · 7 dias, se indicado', drugs: [{ id: 'aciclovir' }] },
+      { id: 'var-para', tier: '1ª linha', label: 'Paracetamol 500–750 mg VO 6/6 h', drugs: [{ id: 'paracetamol' }] },
+      { id: 'var-dip', tier: 'Alternativa', label: 'Dipirona 500 mg ou 1 g VO 6/6 h', drugs: [{ id: 'dipirona' }] }
+    ]
+  },
+  sarampo: {
+    medications: [
+      { id: 'sar-para', tier: '1ª linha', label: 'Paracetamol 500–750 mg VO 6/6 h', drugs: [{ id: 'paracetamol' }] },
+      { id: 'sar-dip', tier: '1ª linha', label: 'Dipirona 500 mg ou 1 g VO 6/6 h', drugs: [{ id: 'dipirona' }] }
+    ]
+  },
+  rubeola: {
+    medications: [
+      { id: 'rub-para', tier: '1ª linha', label: 'Paracetamol 500–750 mg VO 6/6 h', drugs: [{ id: 'paracetamol' }] }
+    ]
+  },
+  zika: {
+    medications: [
+      { id: 'zik-para', tier: '1ª linha', label: 'Paracetamol 500–750 mg VO 6/6 h', drugs: [{ id: 'paracetamol' }] },
+      { id: 'zik-dip', tier: 'Alternativa', label: 'Dipirona 500 mg ou 1 g VO 6/6 h', drugs: [{ id: 'dipirona' }] }
+    ]
+  },
+  'acidente-aranha': {
+    medications: [
+      { id: 'ara-dip', tier: '1ª linha', label: 'Dipirona 1 g VO/EV/IM 6/6 h', drugs: [{ id: 'dipirona' }] },
+      { id: 'ara-para', tier: 'Alternativa', label: 'Paracetamol 750 mg VO 6/6 h', drugs: [{ id: 'paracetamol' }] }
+    ]
+  },
+  'escroto-agudo': {
+    medications: [
+      { id: 'esc-dip', tier: '1ª linha', label: 'Dipirona 1 g EV/IM 6/6 h', drugs: [{ id: 'dipirona' }] },
+      { id: 'esc-tram', tier: 'Dor intensa', label: 'Tramadol 50–100 mg EV lento', drugs: [{ id: 'tramadol' }] }
+    ]
+  },
+  'abscesso-dentario': {
+    medications: [
+      { id: 'den-dip', tier: '1ª linha', label: 'Dipirona 500 mg ou 1 g VO 6/6 h', drugs: [{ id: 'dipirona' }] },
+      { id: 'den-amox', tier: 'Se febre ou celulite', label: 'Amoxicilina 500 mg VO 8/8 h', drugs: [{ id: 'amoxicilina' }] },
+      { id: 'den-clav', tier: 'Alternativa', label: 'Amoxicilina-clavulanato 875/125 mg VO 12/12 h', drugs: [{ id: 'amoxicilina_clavulanato' }] }
+    ]
+  },
+  'gravidez-ectopica': {
+    medications: [
+      { id: 'ect-dip', tier: '1ª linha', label: 'Dipirona 1 g VO/EV se dor e sem contraindicação obstétrica', drugs: [{ id: 'dipirona' }] },
+      { id: 'ect-para', tier: 'Alternativa', label: 'Paracetamol 750 mg VO', drugs: [{ id: 'paracetamol' }] }
+    ]
+  },
+  dip: {
+    medications: [
+      { id: 'dip-cef', tier: '1ª linha', label: 'Ceftriaxona 500 mg IM dose única', drugs: [{ id: 'ceftriaxona' }] },
+      { id: 'dip-dox', tier: '1ª linha', label: 'Doxiciclina 100 mg VO 12/12 h · 14 dias', drugs: [{ id: 'doxiciclina' }] },
+      { id: 'dip-metro', tier: '1ª linha', label: 'Metronidazol 500 mg VO 12/12 h · 14 dias', drugs: [{ id: 'metronidazol' }] },
+      { id: 'dip-cefo', tier: 'Alternativa', label: 'Cefotaxima 500 mg IM dose única, no lugar da ceftriaxona', drugs: [{ id: 'cefotaxima' }] }
+    ]
+  },
+  pneumotorax: {
+    medications: [
+      { id: 'ptx-o2', tier: '1ª linha', label: 'Oxigênio se hipoxemia', drugs: [{ id: 'oxigenio' }] },
+      { id: 'ptx-dip', tier: '1ª linha', label: 'Dipirona 1 g EV/VO 6/6 h', drugs: [{ id: 'dipirona' }] }
+    ]
+  },
+  hdb: {
+    medications: [
+      { id: 'hdb-o2', tier: '1ª linha', label: 'Oxigênio se hipoperfusão ou hipoxemia, enquanto repõe volume', drugs: [{ id: 'oxigenio' }] }
+    ]
+  },
+  'retencao-urinaria': {
+    medications: [
+      { id: 'ret-dip', tier: '1ª linha', label: 'Dipirona 1 g VO/EV 6/6 h após o alívio, se ainda houver dor', drugs: [{ id: 'dipirona' }] }
+    ]
+  },
+  'profilaxia-tetano': {
+    medications: [
+      { id: 'tet-vac', tier: '1ª linha', label: 'Vacina dT/dTpa 0,5 mL IM se o reforço estiver atrasado', drugs: [{ id: 'vacina_tetano' }] },
+      { id: 'tet-sat', tier: 'Ferida tetanígena', label: 'Soro antitetânico 500 UI IM/EV se vacina incompleta', drugs: [{ id: 'soro_antitetanico' }] },
+      { id: 'tet-dip', tier: '1ª linha', label: 'Dipirona 1 g VO/IM 6/6 h', drugs: [{ id: 'dipirona' }] }
+    ]
+  },
+  'hiv-adulto': {
+    medications: [
+      { id: 'hiv-para', tier: '1ª linha', label: 'Paracetamol 500–750 mg VO se febre ou dor, enquanto encaminha', drugs: [{ id: 'paracetamol' }] }
+    ]
+  },
+  parafimose: {
+    medications: [
+      { id: 'par-dip', tier: '1ª linha', label: 'Dipirona 1 g VO/IM', drugs: [{ id: 'dipirona' }] },
+      { id: 'par-para', tier: 'Alternativa', label: 'Paracetamol 750 mg VO', drugs: [{ id: 'paracetamol' }] }
+    ]
+  }
+});
+
+Object.assign(PS_INTERACTIVE, {
   'paralisia-bell': {
     medications: [
       { id: 'bell-prednisona', tier: '1ª linha', label: 'Prednisona 60 mg VO 1 vez ao dia · 5 dias, depois reduzir em 5 dias', drugs: [{ id: 'prednisona' }] },
