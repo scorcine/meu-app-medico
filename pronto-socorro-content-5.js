@@ -587,5 +587,41 @@ const PS_CONTENT_5 = {
       <li>Culturas de tecido no desbridamento (não só swab superficial)</li>
     </ul>
     <p class="emerg-note">IDSA SSTI · Surviving Sepsis 2021. Conteúdo educacional — não substitui julgamento clínico nem protocolo institucional.</p>
+  `,
+
+  'paralisia-bell': `
+    <p class="muted">Paralisia facial periférica aguda, em geral unilateral. Bell é diagnóstico de exclusão: primeiro afastar AVC e outras causas. Corticoide precoce melhora a recuperação no adulto.</p>
+    <h4>Prescrições de pronto-socorro</h4>
+    <ol class="emerg-steps">
+      <li><strong>Reconhecer a periférica</strong> — fraqueza de toda a hemiface, inclusive a testa (não franze, lagoftalmo, sulco apagado), início em horas até 1–2 dias. Pode haver dor retroauricular, alteração do paladar ou hiperacusia.</li>
+      <li><strong>Não rotular Bell se houver sinal central</strong> — testa poupada, déficit de braço ou perna, fala alterada, diplopia, ataxia, cefaleia súbita ou rebaixamento. Acionar o fluxo de AVC.</li>
+      <li><strong>Outras causas</strong> — vesículas no pavilhão ou conduto (Ramsay Hunt); otite, otorreia, mastoidite; trauma; paralisia bilateral (Lyme, Guillain-Barré, sarcoidose); recorrente; massa parotídea.</li>
+      <li><strong>Olho</strong> — lágrimas artificiais de dia, pomada lubrificante à noite e oclusão se não fecha. Dor ocular ou hiperemia: oftalmologia.</li>
+      <li><strong>Corticoide, de preferência em até 72 h</strong> (AAO-HNS 2013 / AAN 2012 / SBO 2023), se ≥ 16 anos e sem contraindicação:
+        <ul class="ps-med-options">
+          <li><strong>1ª linha:</strong> prednisona 60 mg VO 1 vez ao dia por 5 dias, depois reduzir ao longo de 5 dias</li>
+          <li><strong>Alternativa:</strong> prednisolona 50 mg VO 1 vez ao dia por 10 dias</li>
+          <li><strong>Olho:</strong> lágrimas artificiais 4–6 vezes ao dia</li>
+          <li><strong>Se vesículas (Ramsay Hunt):</strong> aciclovir 800 mg VO 5 vezes ao dia por 7 dias, junto do corticoide</li>
+        </ul>
+      </li>
+      <li><strong>Antiviral isolado não trata Bell.</strong> Associação ao corticoide é opcional; o benefício motor adicional não está estabelecido. Gestante, diabetes descompensado ou contraindicação a corticoide: individualizar.</li>
+    </ol>
+    <h4>Sinais de alarme</h4>
+    <ul>
+      <li>Testa poupada ou qualquer déficit central · início hiperagudo com cefaleia intensa</li>
+      <li>Vesículas, otorreia, mastoidite, trauma · paralisia bilateral · progressão além de 3 semanas</li>
+    </ul>
+    <h4>Alta / ambulatorial</h4>
+    <ul>
+      <li>Bell típica, sem alarme: corticoide, proteção ocular e retorno em 1–2 semanas.</li>
+      <li>Sem recuperação importante ou com novo sinal: reavaliar e considerar imagem.</li>
+    </ul>
+    <h4>Exames / investigação</h4>
+    <ul>
+      <li>Bell típica: exame clínico basta. Glicemia se houver dúvida.</li>
+      <li>Sinal central, trauma, otite complicada ou evolução atípica: imagem e especialista.</li>
+    </ul>
+    <p class="emerg-note">AAN 2012 · AAO-HNS 2013 · Sociedade Brasileira de Otologia 2023. Conteúdo educacional — não substitui julgamento clínico.</p>
   `
 };

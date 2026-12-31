@@ -867,6 +867,13 @@ const CLINICAL_PATHWAY_BY_ID = {
     outcomes: ['alta'],
     homeRx: 'curated'
   },
+  'paralisia-bell': {
+    scores: [],
+    reassessment: null,
+    outcomes: ['alta', 'observacao', 'internacao'],
+    homeRx: 'none',
+    notes: 'Bell típica pode sair com corticoide e proteção ocular. Sinal central, trauma ou complicação otológica não seguem alta só com esta ficha.'
+  },
   'anemia-ferropriva': {
     scores: [],
     reassessment: null,

@@ -1069,3 +1069,14 @@ Object.assign(PS_INTERACTIVE, {
       ]
     }
   });
+
+Object.assign(PS_INTERACTIVE, {
+  'paralisia-bell': {
+    medications: [
+      { id: 'bell-prednisona', tier: '1ª linha', label: 'Prednisona 60 mg VO 1 vez ao dia · 5 dias, depois reduzir em 5 dias', drugs: [{ id: 'prednisona' }] },
+      { id: 'bell-prednisolona', tier: 'Alternativa', label: 'Prednisolona 50 mg VO 1 vez ao dia · 10 dias', drugs: [{ id: 'prednisolona' }] },
+      { id: 'bell-lagrimas', tier: '1ª linha', label: 'Lágrimas artificiais 4–6 vezes ao dia; pomada e oclusão à noite se não fecha o olho', drugs: [{ id: 'lagrimas_artificiais' }] },
+      { id: 'bell-aciclovir', tier: 'Se vesículas', label: 'Aciclovir 800 mg VO 5 vezes ao dia · 7 dias se Ramsay Hunt', drugs: [{ id: 'aciclovir' }] }
+    ]
+  }
+});
