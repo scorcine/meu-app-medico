@@ -1096,16 +1096,40 @@ const RX_HOME_COMPLEX = [
     id: 'sindrome-vestibular',
     name: 'Síndrome vestibular periférica (alta ambulatorial)',
     icon: '🌀',
-    aliases: ['vertigem', 'labirintite', 'sindrome vestibular'],
+    aliases: ['vertigem', 'labirintite', 'sindrome vestibular', 'labirin', 'labirim', 'betaistina'],
     groups: [{
       id: 'vest-sintomatico',
       label: 'Sintomáticos — após excluir central',
       options: [
-        rxAltaOption('vest-antiemetico', '1ª linha', 'Antivertiginoso — escolha um', [
-          rxAltaMed('vest-dimenidrinato', 'Dimenidrinato 50 mg — 1 comprimido VO a cada 6 a 8 horas, se vertigem, por até 3 a 5 dias', ['antiemetic'], 'vest-tx'),
-          rxAltaMed('vest-meclizina', 'Meclizina 25 mg — 1 comprimido VO a cada 8 a 12 horas, se vertigem, por até 3 a 5 dias', ['antiemetic'], 'vest-tx'),
-          rxAltaMed('vest-ondansetrona', 'Ondansetrona 4 a 8 mg — VO a cada 8 horas, se náusea intensa, por até 3 dias', ['antiemetic'], 'vest-tx')
+        rxAltaOption('vest-labirin-opt', '1ª linha', 'Labirin — escolha uma apresentação', [
+          rxAltaMed('vest-labirin', 'Labirin® (betaistina) 24 mg — 1 comprimido VO a cada 12 horas, nas refeições, por 7 a 14 dias (labirintite / vertigem vestibular)', [], 'vest-tx'),
+          rxAltaMed('vest-labirin-16', 'Labirin® (betaistina) 16 mg — 1 comprimido VO a cada 8 horas, nas refeições, por 7 a 14 dias (máximo 48 mg/dia)', [], 'vest-tx')
+        ], 'Cautela se úlcera péptica ou asma; não usar se feocromocitoma.'),
+        rxAltaOption('vest-antiemetico', 'Sintomático', 'Crise — escolha um antivertiginoso curto', [
+          rxAltaMed('vest-dimenidrinato', 'Dimenidrinato 50 mg — 1 comprimido VO a cada 6 a 8 horas, se vertigem, por até 3 a 5 dias', ['antiemetic'], 'vest-crise'),
+          rxAltaMed('vest-meclizina', 'Meclizina 25 mg — 1 comprimido VO a cada 8 a 12 horas, se vertigem, por até 3 a 5 dias', ['antiemetic'], 'vest-crise'),
+          rxAltaMed('vest-ondansetrona', 'Ondansetrona 4 a 8 mg — VO a cada 8 horas, se náusea intensa, por até 3 dias', ['antiemetic'], 'vest-crise')
         ], 'Déficit neurológico focal, cefaleia súbita, diplopia ou ataxia progressiva impedem alta simples. Evitar sedativos prolongados em idosos.')
+      ]
+    }]
+  },
+  {
+    id: 'labirintite',
+    name: 'Labirintite (alta ambulatorial)',
+    icon: '🌀',
+    aliases: ['labirintite', 'labirin', 'labirim', 'betaistina', 'vertigem vestibular'],
+    groups: [{
+      id: 'lab-sintomatico',
+      label: 'Labirin e sintomáticos — após excluir causa central',
+      options: [
+        rxAltaOption('lab-labirin-opt', '1ª linha', 'Labirin — escolha uma apresentação', [
+          rxAltaMed('lab-labirin-24', 'Labirin® (betaistina) 24 mg — 1 comprimido VO a cada 12 horas, nas refeições, por 7 a 14 dias', [], 'lab-tx'),
+          rxAltaMed('lab-labirin-16', 'Labirin® (betaistina) 16 mg — 1 comprimido VO a cada 8 horas, nas refeições, por 7 a 14 dias (máximo 48 mg/dia)', [], 'lab-tx')
+        ], 'Cautela se úlcera péptica ou asma; não usar se feocromocitoma.'),
+        rxAltaOption('lab-crise-opt', 'Sintomático', 'Crise — escolha um antivertiginoso curto', [
+          rxAltaMed('lab-dimenidrinato', 'Dimenidrinato 50 mg — 1 comprimido VO a cada 6 a 8 horas, se vertigem ou náusea, por até 3 a 5 dias', ['antiemetic'], 'lab-crise'),
+          rxAltaMed('lab-meclizina', 'Meclizina 25 mg — 1 comprimido VO a cada 8 a 12 horas, se vertigem, por até 3 a 5 dias', ['antiemetic'], 'lab-crise')
+        ], 'Déficit neurológico focal, cefaleia súbita, diplopia ou ataxia progressiva impedem alta simples. Evitar dirigir até resolução da vertigem.')
       ]
     }]
   },

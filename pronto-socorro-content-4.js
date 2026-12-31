@@ -466,7 +466,14 @@ const PS_CONTENT_4 = {
           <li><strong>Refractário:</strong> reabilitação vestibular precoce; TC crânio se HINTS anormal.</li>
         </ul>
       </li>
-      <li><strong>Labirintite aguda</strong> — antiemético + suporte; ATB apenas se mastoidite suspeita.</li>
+      <li><strong>Labirintite aguda</strong>
+        <ul class="ps-med-options">
+          <li><strong>1ª linha:</strong> Labirin® (betaistina) 24 mg VO 12/12 h ou 16 mg VO 8/8 h + dimenidrinato 50 mg VO 6/6 h se náusea.</li>
+          <li><strong>Alternativa:</strong> meclizina 25 mg VO 8/8 h · 3 dias se vertigem intensa.</li>
+          <li><strong>Alérgico:</strong> ondansetrona 4 mg VO/EV 8/8 h se vômitos; evitar Labirin se feocromocitoma.</li>
+          <li><strong>Refratário:</strong> hidratação EV; ATB só se mastoidite/otite complicada; TC se sinal central.</li>
+        </ul>
+      </li>
       <li><strong>Hidratação</strong> — SF EV se vômitos impedem VO.</li>
     </ol>
     <h4>Alta / ambulatorial</h4>
@@ -480,6 +487,42 @@ const PS_CONTENT_4 = {
       <li>Audiometria ambulatorial se perda auditiva associada (doença de Ménière).</li>
     </ul>
     <p class="emerg-note">Referência: ABORL-CCF · AAO-HNS. Vertigem aguda contínua + HINTS central = AVC até prova em contrário. Benzodiazepínicos prolongam compensação vestibular.</p>`,
+
+  'labirintite': `
+    <p class="muted">Labirintite / vertigem vestibular periférica — crise aguda com náusea e desequilíbrio. Sempre descartar causa central (AVC posterior) se vertigem contínua, déficit focal ou HINTS anormal.</p>
+    <h4>Prescrições de pronto-socorro</h4>
+    <ol class="emerg-steps">
+      <li><strong>ABC</strong> — glicemia capilar; PA; exame neurológico e HINTS se vertigem aguda contínua.</li>
+      <li><strong>Sinais centrais</strong> — diplopia, disartria, ataxia truncal, cefaleia intensa ou déficit focal → TC de crânio urgente.</li>
+      <li><strong>Crise aguda (náusea / vômito)</strong>
+        <ul class="ps-med-options">
+          <li><strong>1ª linha:</strong> dimenidrinato 50 mg VO/IM 6/6 h se vertigem e náusea.</li>
+          <li><strong>Alternativa:</strong> meclizina 25 mg VO 8/8 h · até 3 dias.</li>
+          <li><strong>Alérgico:</strong> metoclopramida 10 mg EV/VO 8/8 h ou ondansetrona 4 mg EV/VO 8/8 h.</li>
+          <li><strong>Refratário:</strong> hidratação com SF 0,9% EV se vômitos impedem VO; reavaliar causa central.</li>
+        </ul>
+      </li>
+      <li><strong>Labirin® (betaistina) — tratamento da labirintite / vertigem vestibular</strong>
+        <ul class="ps-med-options">
+          <li><strong>1ª linha:</strong> Labirin® (dicloridrato de betaistina) 24 mg — 1 comprimido VO 12/12 h, de preferência nas refeições.</li>
+          <li><strong>Alternativa:</strong> Labirin® 16 mg — 1 comprimido VO 8/8 h (máximo 48 mg/dia).</li>
+          <li><strong>Alérgico:</strong> suspender betaistina; manter só antivertiginoso sintomático de curto prazo.</li>
+          <li><strong>Refratário:</strong> reabilitação vestibular; ORL se zumbido, hipoacusia ou crises recorrentes (Ménière).</li>
+        </ul>
+      </li>
+      <li><strong>Não usar de rotina</strong> — benzodiazepínico prolongado (atrasa compensação vestibular); ATB só se otite/mastoidite associada.</li>
+    </ol>
+    <h4>Alta / ambulatorial</h4>
+    <ul>
+      <li>Labirin® 24 mg VO 12/12 h; a melhora pode levar dias a semanas. Evitar dirigir até resolução.</li>
+      <li>Cautela se úlcera péptica ou asma; não usar se feocromocitoma.</li>
+    </ul>
+    <h4>Exames / investigação</h4>
+    <ul>
+      <li>TC de crânio se qualquer sinal central ou HINTS anormal.</li>
+      <li>Audiometria ambulatorial se perda auditiva ou zumbido associados.</li>
+    </ul>
+    <p class="emerg-note">Referência: bula Labirin® (Apsen) · ABORL-CCF. Conteúdo educacional — não substitui julgamento clínico.</p>`,
 
   'soluco-persistente': `
     <p class="muted">Contrações diafragmáticas involuntárias &gt; 48 h. Investigar causas secundárias (eletrólitos, infecção, medicamentos, irritação diafragmática).</p>

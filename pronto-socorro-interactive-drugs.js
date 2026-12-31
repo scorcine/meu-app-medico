@@ -207,7 +207,9 @@ const PS_DRUG_ALIASES = [
   ['fosfomicina', ['fosfomicina']],
   ['bromoprida', ['bromoprida', 'digesan']],
   ['gabapentina', ['gabapentina']],
-  ['pregabalina', ['pregabalina', 'lyrica']]
+  ['pregabalina', ['pregabalina', 'lyrica']],
+  ['betaistina', ['betaistina', 'dicloridrato de betaistina', 'labirin®', 'labirin (', 'labirim']],
+  ['meclizina', ['meclizina', 'meclizine']]
 ];
 
 if (typeof PS_DRUG_ALIASES_PROMOTED !== 'undefined') {

@@ -244,11 +244,30 @@ const CLINICAL_PATHWAY_BY_ID = {
     homeRx: 'none',
     hospitalOnly: true
   },
+  'gangrena-fournier': {
+    scores: [],
+    reassessment: null,
+    outcomes: ['internacao', 'transferencia'],
+    homeRx: 'none',
+    hospitalOnly: true,
+    notes: 'Fournier e fascite necrotizante não fecham com alta ambulatorial.'
+  },
   'sindrome-vestibular': {
     scores: [],
     reassessment: {
       trigger: 'after-initial-therapy',
       label: 'Reavaliar vertigem após sintomáticos',
+      question: 'Há melhora suficiente para alta ambulatorial?'
+    },
+    outcomes: ['alta', 'observacao', 'internacao'],
+    homeRx: 'curated',
+    requiresImprovementForDischarge: true
+  },
+  'labirintite': {
+    scores: [],
+    reassessment: {
+      trigger: 'after-initial-therapy',
+      label: 'Reavaliar labirintite após sintomáticos e Labirin',
       question: 'Há melhora suficiente para alta ambulatorial?'
     },
     outcomes: ['alta', 'observacao', 'internacao'],

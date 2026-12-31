@@ -1,6 +1,6 @@
 /* Prescrições de Pronto Socorro — condições e navegação */
 
-const MEDHUB_PS_BUILD = 'ps-fournier-v1';
+const MEDHUB_PS_BUILD = 'ps-labirintite-v1';
 
 const PS_CONTENT = Object.assign(
   {},
@@ -85,6 +85,7 @@ const PS_CONDITIONS = [
   { id: 'impetigo', name: 'Impetigo', icon: '🦠' },
   { id: 'insolacao', name: 'Insolação / queimadura solar', icon: '☀️', emerg: { topic: 'toxicologia', protocol: 'hipertermia-maligna-calor' } },
   { id: 'intoxicacoes-exogenas', name: 'Intoxicações exógenas (abordagem geral)', icon: '☠️', aliases: ['overdose', 'intoxicacao', 'intoxicacao exogena'], emerg: { topic: 'toxicologia' } },
+  { id: 'labirintite', name: 'Labirintite', icon: '🌀', aliases: ['labirintite', 'labirin', 'labirim', 'betaistina', 'vertigem vestibular', 'tontura labirintica'] },
   { id: 'pielonefrite', name: 'ITU alta / pielonefrite', icon: '💧' },
   { id: 'leptospirose', name: 'Leptospirose', icon: '🦠' },
   { id: 'micoses-superficiais', name: 'Micoses superficiais (tinea corporis, crural, onicomicose, pitiríase versicolor)', icon: '🦶' },
@@ -108,7 +109,7 @@ const PS_CONDITIONS = [
   { id: 'abstinencia-alcoolica', name: 'Síndrome de abstinência alcoólica', icon: '🍺' },
   { id: 'sepse-choque-septico', name: 'Síndrome do choque séptico & sepse (doses incluídas em ATB)', icon: '🩸', emerg: { topic: 'sepse' } },
   { id: 'sincope', name: 'Síncope / pré-síncope', icon: '💫' },
-  { id: 'sindrome-vestibular', name: 'Síndrome vestibular: tontura, vertigem, labirintite', icon: '🌀' },
+  { id: 'sindrome-vestibular', name: 'Síndrome vestibular: tontura, vertigem, labirintite', icon: '🌀', aliases: ['labirintite', 'labirin', 'labirim', 'betaistina', 'vertigem', 'tontura'] },
   { id: 'soluco-persistente', name: 'Soluço persistente', icon: '🫁' },
   { id: 'tep', name: 'Tromboembolismo pulmonar (TEP)', icon: '🫁' },
   { id: 'tinea', name: 'Tinea (pedis, crural, corporis)', icon: '🦶' },

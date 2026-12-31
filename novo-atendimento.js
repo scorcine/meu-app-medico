@@ -316,7 +316,7 @@ const NOVO_ATENDIMENTO_PS_ROUTES = [
   { aliases: ['nausea', 'vomito', 'emese', 'enjoo'], ps: ['vomitos-agudos', 'dispepsia-drge', 'diarreia-gastroenterite', 'cetoacidose-diabetica'] },
   { aliases: ['diarreia', 'gastroenterite', 'disenteria'], ps: ['diarreia-gastroenterite', 'parasitoses-intestinais', 'disturbios-eletroliticos', 'antiparasitarios'] },
   { aliases: ['tosse', 'expectoracao', 'catarro'], ps: ['tosse', 'bronquite-aguda', 'pneumonia-comunitaria', 'asma-broncoespasmo', 'gripe-influenza', 'tuberculose', 'dpoc-exacerbada'] },
-  { aliases: ['tontura', 'vertigem', 'labirintite', 'desequilibrio'], ps: ['sindrome-vestibular', 'sincope', 'anemia-ferropriva', 'crise-hipertensiva', 'disturbios-eletroliticos'] },
+  { aliases: ['tontura', 'vertigem', 'labirintite', 'desequilibrio', 'labirin', 'labirim'], ps: ['labirintite', 'sindrome-vestibular', 'sincope', 'anemia-ferropriva', 'crise-hipertensiva', 'disturbios-eletroliticos'] },
   { aliases: ['sincope', 'lipotimia', 'pre sincope'], ps: ['sincope', 'arritmias', 'disturbios-eletroliticos', 'anemia-ferropriva'] },
   { aliases: ['palpitacao', 'taquicardia', 'arritmia'], ps: ['arritmias', 'crise-tireotoxica', 'ansiedade-crise', 'cardioversao-eletrica'] },
   { aliases: ['disuria', 'polaciuria', 'urina com sangue', 'hematuria', 'infeccao urinaria', 'itu'], ps: ['cistite-itu-baixa', 'pielonefrite', 'colica-renal', 'gonorreia-clamidia'] },

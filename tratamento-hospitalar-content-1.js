@@ -235,10 +235,11 @@ const TH_CONTENT_1 = {
     </ul>`,
 
   'vertigem-vestibular': `
-    <p class="muted">Vertigem aguda / labirintite / síndrome vestibular — HINTS se suspeita central; antivertiginoso + hidratação.</p>
+    <p class="muted">Labirintite / vertigem vestibular aguda — HINTS se suspeita central; antivertiginoso + Labirin® (betaistina) + hidratação.</p>
     <h4>Medicação IM / EV</h4>
     <ul class="ps-med-options">
       <li><strong>1ª linha:</strong> dimenidrinato 1 amp (50 mg/1 mL) IM ou EV lento 6/6 h × 24–48 h</li>
+      <li><strong>Labirin® (betaistina) VO:</strong> 24 mg 12/12 h ou 16 mg 8/8 h nas refeições — manutenção da labirintite / vertigem vestibular</li>
       <li><strong>Antieméticos/antivertiginosos alternativos:</strong> metoclopramida 1 amp (10 mg/2 mL) IM ou EV · ondansetrona 1 amp (4 mg/2 mL) IM ou EV · prometazina 25 mg IM · meclizina 25 mg VO</li>
       <li><strong>Analgésicos (cefaleia associada):</strong> dipirona 1 amp IM ou EV · paracetamol 750 mg EV · cetoprofeno 1 amp IM · ketorolaco 30 mg IM</li>
       <li><strong>Corticoides (labirintite/neurite vestibular):</strong> dexametasona 1 amp IM ou EV · metilprednisolona 1 amp (125 mg) EV · prednisolona 1 mg/kg VO × 5–7 dias</li>

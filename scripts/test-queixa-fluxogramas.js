@@ -127,6 +127,7 @@ const variacoes = [
   ['dor ao urinar', 'ps:cistite-itu-baixa'],
   ['convulsão', 'ps:crise-convulsiva-em'],
   ['desmaio', 'ps:sincope'],
+  ['labirintite', 'ps:labirintite'],
   ['perna inchada', 'ps:tvp'],
   ['coceira na pele', 'ps:alergia-anafilaxia'],
   ['choque séptico', 'emerg:sepse:bundle-hora1'],

@@ -77,7 +77,7 @@ const RESIDUAL_IDS = [
 ];
 const COMPLEX_IDS = [
   'pneumonia-comunitaria', 'pielonefrite', 'tvp', 'dengue', 'chikungunya',
-  'edema-mmi', 'sindrome-vestibular', 'ansiedade-crise', 'desconforto-abdominal',
+    'edema-mmi', 'sindrome-vestibular', 'labirintite', 'ansiedade-crise', 'desconforto-abdominal',
   'alergia-anafilaxia', 'edema-angioneurotico', 'queimaduras',
   'antiparasitarios', 'ascaridiase', 'anemia-falciforme', 'tuberculose'
 ];
@@ -279,6 +279,7 @@ const checks = [
   ['raiva', /vacina do dia 0/i.test(textoLote('profilaxia-antirrabica'))],
   ['sangramento-uterino', /gestação negativo/i.test(textoLote('sangramento-uterino'))],
   ['sincope', /Não iniciar fludrocortisona ou midodrina/i.test(textoLote('sincope'))],
+  ['labirintite', /Labirin/i.test(textoLote('labirintite'))],
   ['pneumonia', /Com comorbidades, não usar beta-lactâmico isolado/i.test(textoLote('pneumonia-comunitaria'))],
   ['pielo', /Coletar urocultura/i.test(textoLote('pielonefrite'))],
   ['coqueluche', /250 mg VO 1 vez ao dia nos dias 2 a 5/i.test(textoLote('bronquite-aguda'))],

@@ -1,6 +1,6 @@
 /* Tratamento hospitalar — condições com medicação IM/EV e navegação */
 
-const MEDHUB_TH_BUILD = 'th-hiponatremia-v1';
+const MEDHUB_TH_BUILD = 'th-labirintite-v1';
 
 const TH_CONTENT = Object.assign(
   {},
@@ -56,7 +56,7 @@ const TH_CONDITIONS = [
   { id: 'profilaxia-tetano', name: 'Profilaxia antitetânica', icon: '💉', aliases: ['tetano', 'antitetanica'] },
   { id: 'queimadura', name: 'Queimadura — analgesia e hidratação', icon: '🔥', aliases: ['queimadura'] },
   { id: 'sepse-infeccao-grave', name: 'Sepse / infecção grave', icon: '🩸', aliases: ['sepse', 'sepsis', 'infeccao grave'] },
-  { id: 'vertigem-vestibular', name: 'Vertigem / síndrome vestibular aguda', icon: '🌀', aliases: ['vertigem', 'labirintite', 'tontura vestibular'] }
+  { id: 'vertigem-vestibular', name: 'Labirintite / vertigem vestibular aguda', icon: '🌀', aliases: ['vertigem', 'labirintite', 'tontura vestibular', 'labirin', 'labirim', 'betaistina'] }
 ];
 
 function thNormText (text) {

@@ -109,7 +109,7 @@ const curated = evalIn(`(() => {
     'flebite', 'varizes-mmi', 'ulcera-varicosa', 'ulceras-genitais',
     'soluco-persistente', 'mononucleose', 'diverticulite',
     'pneumonia-comunitaria', 'pielonefrite', 'tvp', 'dengue', 'chikungunya',
-    'edema-mmi', 'sindrome-vestibular', 'ansiedade-crise', 'desconforto-abdominal',
+    'edema-mmi', 'sindrome-vestibular', 'labirintite', 'ansiedade-crise', 'desconforto-abdominal',
     'alergia-anafilaxia', 'edema-angioneurotico', 'queimaduras',
     'antiparasitarios', 'ascaridiase', 'anemia-falciforme', 'tuberculose',
     'ameaca-aborto', 'corpo-estranho-ocular', 'epistaxe', 'hipoglicemia-grave',

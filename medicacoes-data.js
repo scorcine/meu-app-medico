@@ -1,9 +1,42 @@
 /* Medicações — catálogo clínico (gerado + revisado jun/2026) */
 /* eslint-disable max-len */
 
-const MEDHUB_MED_BUILD = 'med-v6-batch2';
+const MEDHUB_MED_BUILD = 'med-labirintite-v1';
 
 const MED_EXTRA_DRUGS = {
+  "betaistina": {
+    "name": "Betaistina (Labirin® / Labirim)",
+    "classes": [
+      "antivertigo"
+    ],
+    "indications": [
+      "Labirintite",
+      "Vertigem vestibular",
+      "Síndrome de Ménière"
+    ],
+    "ciAbs": [
+      "Hipersensibilidade à betaistina",
+      "Feocromocitoma"
+    ],
+    "ciRel": [
+      "Úlcera péptica",
+      "Asma",
+      "Gestação — só se indispensável"
+    ],
+    "presentations": [
+      "Labirin® 16 mg comprimido",
+      "Labirin® 24 mg comprimido",
+      "Labirin® 8 mg comprimido"
+    ],
+    "posologyVo": [
+      "24 mg VO 12/12 h nas refeições",
+      "16 mg VO 8/8 h (máximo 48 mg/dia)"
+    ],
+    "posologyHosp": [
+      "Uso oral; não há apresentação IM/EV de rotina"
+    ],
+    "notes": "Labirin® (Apsen). Busca comum: Labirim. Melhora da vertigem pode levar dias a semanas."
+  },
   "nitrofurantoina": {
     "name": "Nitrofurantoína",
     "classes": [

@@ -60,6 +60,7 @@ const RX_MANUAL_PRIORITY_IDS = new Set([
   'chikungunya',
   'edema-mmi',
   'sindrome-vestibular',
+  'labirintite',
   'ansiedade-crise',
   'desconforto-abdominal',
   'alergia-anafilaxia',

@@ -99,4 +99,6 @@ const PS_DRUG_META_GAPS = {
   miconazol: { name: 'Miconazol', classes: ["antibiotic"] },
   clotrimazol: { name: 'Clotrimazol', classes: ["antibiotic"] },
   neomicina_polimixina: { name: 'Neomicina-polimixina-hidrocortisona (ótico)', classes: ["antibiotic"] },
+  betaistina: { name: 'Betaistina (Labirin®)', classes: ["antivertigo"] },
+  meclizina: { name: 'Meclizina', classes: ["antivertigo"] },
 };
