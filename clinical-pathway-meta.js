@@ -905,7 +905,23 @@ const CLINICAL_PATHWAY_BY_ID = {
     outcomes: ['alta', 'observacao', 'internacao'],
     homeRx: 'curated',
     notes: 'RHZE sob programa de TB e notificação; não copiar esquema do PS automaticamente.'
-  }
+  },
+  caxumba: { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  varicela: { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  sarampo: { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  rubeola: { scores: [], reassessment: null, outcomes: ['alta', 'observacao'], homeRx: 'none' },
+  zika: { scores: [], reassessment: null, outcomes: ['alta', 'observacao'], homeRx: 'none' },
+  'acidente-aranha': { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  'escroto-agudo': { scores: [], reassessment: null, outcomes: ['observacao', 'internacao', 'transferencia'], homeRx: 'none' },
+  'abscesso-dentario': { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  'gravidez-ectopica': { scores: [], reassessment: null, outcomes: ['observacao', 'internacao', 'transferencia'], homeRx: 'none' },
+  dip: { scores: [], reassessment: { trigger: 'after-initial-therapy', label: 'Reavaliar em 72 h', question: 'Houve melhora da dor e da febre?' }, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  pneumotorax: { scores: [], reassessment: null, outcomes: ['observacao', 'internacao', 'transferencia'], homeRx: 'none' },
+  hdb: { scores: [], reassessment: null, outcomes: ['observacao', 'internacao', 'transferencia'], homeRx: 'none' },
+  'retencao-urinaria': { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' },
+  'profilaxia-tetano': { scores: [], reassessment: null, outcomes: ['alta', 'observacao'], homeRx: 'none' },
+  'hiv-adulto': { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao', 'transferencia'], homeRx: 'none' },
+  parafimose: { scores: [], reassessment: null, outcomes: ['alta', 'observacao', 'internacao'], homeRx: 'none' }
 };
 
 const CLINICAL_OUTCOME_LABELS = {

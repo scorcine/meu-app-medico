@@ -15,6 +15,7 @@ const files = [
   'pronto-socorro-content-3.js',
   'pronto-socorro-content-4.js',
   'pronto-socorro-content-5.js',
+  'pronto-socorro-content-6.js',
   'pronto-socorro-interactive-drugs.js',
   'pronto-socorro.js',
   'receituario-ps-bridge.js'
