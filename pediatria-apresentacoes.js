@@ -103,6 +103,7 @@ const PED_RX_EXTRA_WORDINGS = {
   malaria: ['malaria', 'febre na amazonia'],
   'violencia-sexual': ['abuso sexual', 'violencia sexual'],
   'abscesso-dentario': ['dor de dente', 'dente inchado'],
+  'paralisia-bell': ['paralisia de bell', 'paralisia facial', 'paralisia facial periferica', 'bell', 'boca torta', 'desvio de rima', 'nao fecha o olho'],
   'pcr-pediatrico': ['parada cardiaca', 'parada cardiorrespiratoria', 'pcr'],
   'bradicardia-ped': ['bradicardia', 'batimento lento'],
   'choque-ped': ['choque', 'sepse', 'choque septico'],
@@ -429,6 +430,13 @@ function pedRxRemainingCatalog () {
       { id: 'predn-5', label: 'Comprimido 5 mg', route: 'VO', kind: 'cp', strength: 5, source: 'Comprimido 5 mg já listado nesta aba.' },
       { id: 'predn-20', label: 'Comprimido 20 mg', route: 'VO', kind: 'cp', strength: 20, source: 'Comprimido 20 mg já listado nesta aba.' }
     ]),
+    'prednisolona-bell': pedRxEntryFromDrug('prednisolona-bell', [
+      { id: 'bell-pred-1', label: 'Solução oral 1 mg/mL', brands: 'Predsim, genéricos', route: 'VO', kind: 'ml', conc: 1, source: 'Bula Predsim 1 mg/mL: uso adulto e pediátrico. Máximo da bula 80 mg/dia.' },
+      { id: 'bell-pred-3', label: 'Solução oral 3 mg/mL', brands: 'Prelone', route: 'VO', kind: 'ml', conc: 3, source: 'Bula Prelone 3 mg/mL: 1 mL = 3 mg. Crianças: dose inicial 0,14–2 mg/kg/dia. Máximo 80 mg/dia.' },
+      { id: 'bell-pred-11', label: 'Gotas 11 mg/mL', brands: 'Prelone gotas, genéricos', route: 'VO', kind: 'gotas', conc: 11, mgPerDrop: 0.55, dropsPerMl: 20, source: 'Bula prednisolona gotas 11 mg/mL: 1 mL = 20 gotas, 1 gota = 0,55 mg. Dose média inicial 1 mg/kg/dia = 2 gotas/kg/dia. Máximo 80 mg/dia.' },
+      { id: 'bell-pred-cp-5', label: 'Comprimido 5 mg', brands: 'Prelone', route: 'VO', kind: 'cp', strength: 5, source: 'Registro ANVISA Prelone: comprimido 5 mg.' },
+      { id: 'bell-pred-cp-20', label: 'Comprimido 20 mg', brands: 'Prelone', route: 'VO', kind: 'cp', strength: 20, minKg: 15, source: 'Calculadora e registro ANVISA Prelone: comprimido 20 mg.' }
+    ], { notes: 'Paralisia de Bell: a prescrição escrita usa 1 mg/kg uma vez ao dia, teto 60 mg, por 10 dias. A faixa da bula 0,14–2 mg/kg/dia fica só como referência. As gotas seguem 1 gota = 0,55 mg.' }),
     'azitromicina-pep': pedRxEntryFromDrug('azitromicina-pep', [
       { id: 'azi-pep-40', label: 'Suspensão 40 mg/mL', route: 'VO', kind: 'ml', conc: 40, source: 'Mesma suspensão 200 mg/5 mL da azitromicina.' },
       { id: 'azi-pep-500', label: 'Comprimido 500 mg', route: 'VO', kind: 'cp', strength: 500, minKg: 25, source: 'Comprimido já citado nesta linha de profilaxia.' }
@@ -1045,11 +1053,16 @@ function pedRxCalcForm (drugId, form, peso, idadeMeses, chosenConc) {
     out.rxText = 'Zinco ' + form.label + ' — ' + out.amountText + ' VO 1 vez ao dia por 10–14 dias, junto com SRO.';
     return out;
   }
-  if (drugId === 'prednisolona' && form.kind === 'gotas' && Number.isFinite(peso)) {
+  if ((drugId === 'prednisolona' || drugId === 'prednisolona-bell') && form.kind === 'gotas' && Number.isFinite(peso)) {
     const mg = Math.min(1 * peso, 60);
     const drops = Math.max(1, Math.round(mg / form.mgPerDrop));
     out.mgText = pedRxFmt(mg, 1) + ' mg (1 mg/kg desta aba) · faixa da bula 0,14–2 mg/kg/dia';
     out.amountText = drops + ' gotas';
+    if (drugId === 'prednisolona-bell') {
+      out.rxText = 'Prednisolona gotas 11 mg/mL — ' + drops + ' gotas (1 gota = 0,55 mg) VO 1 vez ao dia pela manhã, por 10 dias, para ' + pedRxFmt(mg, 1) + ' mg (1 mg/kg). Máximo desta ficha 60 mg/dia; bula 80 mg/dia.';
+      out.refText = 'Dose média da bula: 2 gotas/kg/dia. A tabela em gotas/kg é referência; a quantidade a escrever é a de cima.';
+      return out;
+    }
     out.rxText = 'Prednisolona gotas 11 mg/mL — ' + drops + ' gotas (1 gota = 0,55 mg) para ' + pedRxFmt(mg, 1) + ' mg. Dose média da bula: 2 gotas/kg/dia. Máximo 80 mg/dia.';
     return out;
   }
@@ -1202,6 +1215,7 @@ function pedRxMatchComplaint (queixa) {
       );
     });
   }
+  if (q === 'paralisia' && best && String(best.id || '').indexOf('paralisia-bell') !== -1) return null;
   return bestScore > 0 ? best : null;
 }
 

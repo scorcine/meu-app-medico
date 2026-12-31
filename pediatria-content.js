@@ -1136,6 +1136,22 @@ const PED_IV_ORAL_DRUGS = [
     }
   },
   {
+    id: 'prednisolona-bell',
+    name: 'Prednisolona — paralisia de Bell',
+    group: 'sintomatico',
+    routes: ['VO'],
+    doseLabel: '1 mg/kg/dia',
+    maxLabel: '60 mg/dia (a bula limita 80 mg/dia)',
+    concLabel: '1 mg/mL · 3 mg/mL · gotas 11 mg/mL · comprimido 5 mg ou 20 mg',
+    freq: '1 vez ao dia, pela manhã, por 10 dias',
+    source: 'hub',
+    prep: 'Sociedade Brasileira de Otologia (2023): prednisona ou prednisolona 1 mg/kg por 10 dias na criança, se o corticoide for usado. Iniciar de preferência em até 72 h. A evidência pediátrica é limitada. Teto desta ficha 60 mg, abaixo do máximo de 80 mg/dia da bula. Não usar a frequência 12/24 h da asma.',
+    calc (peso) {
+      const mg = Math.min(1 * peso, 60);
+      return { doseText: pedHubFmt(mg, 1) + ' mg', volumeText: pedHubFmt(mg / 3, 1) + ' mL (3 mg/mL)' };
+    }
+  },
+  {
     id: 'adrenalina-nebulizada',
     name: 'Adrenalina nebulizada — crupe',
     group: 'emergencia',
@@ -3257,6 +3273,24 @@ const PED_CONDITIONS = [
       'Trismo, voz abafada, falta de ar, inchaço abaixo da mandíbula ou toxemia: via aérea, antibiótico venoso e cirurgia bucomaxilofacial.'
     ],
     note: 'Não há ficha própria no Pronto-socorro. A dose oral, quando indicada, é a da calculadora pediátrica.'
+  },
+  {
+    id: 'paralisia-bell',
+    icon: '😶',
+    name: 'Paralisia de Bell',
+    aliases: ['paralisia de bell', 'paralisia facial', 'paralisia facial periferica', 'bell', 'paralisia de bell periferica', 'boca torta', 'desvio de rima'],
+    summary: 'Fraqueza aguda de toda a hemiface, inclusive a testa. Proteger o olho. Corticoide por peso se o quadro for típico e recente.',
+    psId: 'paralisia-bell',
+    doses: ['prednisolona-bell'],
+    steps: [
+      'Paralisia facial periférica: início em horas até 1–2 dias, fraqueza da testa e da boca do mesmo lado, lagoftalmo, sulco apagado. Bell é diagnóstico de exclusão, mais comum depois dos 2 anos.',
+      'Causa central: testa poupada, fraqueza de braço ou perna, fala alterada, diplopia, ataxia, cefaleia súbita ou rebaixamento. Não tratar como Bell — seguir o fluxo de AVC e imagem.',
+      'Outras causas: otite, otorreia ou mastoidite; trauma de face ou crânio; vesículas no pavilhão ou no conduto (Ramsay Hunt); paralisia bilateral (Lyme-símile no Brasil, Guillain-Barré); palidez, equimose ou linfonodo (pensar em neoplasia); hipertensão. Abaixo de 2 anos o quadro idiopático é incomum.',
+      'Olho que não fecha: lágrima artificial durante o dia, pomada lubrificante à noite e oclusão para dormir. Encaminhar se houver dor ocular, hiperemia ou suspeita de abrasão.',
+      'Se Bell típica e início recente, de preferência em até 72 h: prednisolona 1 mg/kg/dia VO, 1 vez ao dia pela manhã, por 10 dias, máx. 60 mg/dia. Prednisona usa a mesma dose em mg. Não usar antiviral de rotina. Vesículas: aciclovir e otorrino — a dose desta aba é a de varicela, conferir o esquema do serviço.',
+      'Retorno em 1–2 semanas. Sem melhora importante, piora ou outro sinal neurológico: imagem e neurologia. Não iniciar corticoide se houver suspeita de leucemia até o hemograma.'
+    ],
+    note: 'Dose pediátrica: Sociedade Brasileira de Otologia, 2023, prednisona ou prednisolona 1 mg/kg por 10 dias. A calculadora desta aba já limita prednisolona a 60 mg; a bula limita 80 mg/dia. Em adultos a evidência sustenta corticoide; na criança o benefício é incerto, e a maioria recupera. A ficha adulta está no Pronto-socorro.'
   }
 ];
 

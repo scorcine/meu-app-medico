@@ -92,6 +92,7 @@ const PS_CONDITIONS = [
   { id: 'otite-externa', name: 'Otite externa', icon: '👂' },
   { id: 'otite-media', name: 'Otite média aguda', icon: '👂' },
   { id: 'parasitoses-intestinais', name: 'Parasitoses intestinais (giardíase, amebíase, oxiurose)', icon: '🪱' },
+  { id: 'paralisia-bell', name: 'Paralisia de Bell (paralisia facial periférica)', icon: '😶', aliases: ['paralisia de bell', 'paralisia facial', 'paralisia facial periferica', 'bell', 'boca torta', 'desvio de rima'] },
   { id: 'pediculose', name: 'Pediculose', icon: '🪲' },
   { id: 'pancreatite-aguda', name: 'Pancreatite aguda', icon: '🫃' },
   { id: 'pneumonia-comunitaria', name: 'Pneumonia comunitária (protocolos ambulatorial, enfermaria, UTI)', icon: '🫁' },

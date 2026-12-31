@@ -324,6 +324,7 @@ const NOVO_ATENDIMENTO_PS_ROUTES = [
   { aliases: ['confusao aguda', 'delirium', 'agitacao psicomotora', 'desorientacao'], ps: ['delirium', 'hipoglicemia-grave', 'hiponatremia', 'disturbios-eletroliticos', 'pielonefrite', 'intoxicacoes-exogenas'] },
   { aliases: ['odinofagia', 'faringite', 'amigdalite'], ps: ['amigdalite-bacteriana', 'mononucleose', 'gripe-influenza', 'afta-estomatite'] },
   { aliases: ['otalgia', 'otite', 'secrecao no ouvido'], ps: ['otite-media', 'otite-externa'] },
+  { aliases: ['paralisia de bell', 'paralisia facial', 'paralisia facial periferica', 'bell', 'boca torta', 'desvio de rima'], ps: ['paralisia-bell', 'avc'] },
   { aliases: ['obstrucao nasal', 'coriza', 'espirros', 'rinite', 'sinusite'], ps: ['rinite-alergica', 'sinusite-aguda', 'gripe-influenza'] },
   { aliases: ['hiperemia ocular', 'secrecao ocular', 'olho', 'conjuntivite', 'alteracao visual'], ps: ['conjuntivite', 'corpo-estranho-ocular', 'hordeolo', 'trauma-ocular'] },
   { aliases: ['lesao de pele', 'ferida', 'celulite', 'abscesso', 'pus na pele', 'erisipela'], ps: ['celulite', 'erisipela', 'abscesso-cutaneo', 'impetigo', 'furunculose', 'herpes-zoster', 'ulcera-varicosa'] },
